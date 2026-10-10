@@ -11,8 +11,8 @@ All seven spec phases are implemented and verified
       v4 + shadcn-style primitives + next-themes. Responsive shell (desktop
       sidebar / mobile bottom nav), header with quote strip + theme toggle,
       localStorage repository (`dailyos.v1`) behind `AppProvider`.
-      Theme tokens from ColorHunt `6d0808 · 2d0000 · 757d6f · eead7f`
-      (oxblood primary, maroon ink, sage secondary, peach accent).
+      Theme tokens from ColorHunt `790d16 · e5d3af · ff5efe · 1aec4d`
+      (light: tan/red/green; dark: black + #2A1A0E).
 - [x] **Phase 2 — Tasks & notes.** CRUD with Zod validation, detail drawer,
       timestamped notes (add/edit/delete), search, status/priority filters,
       due/priority/newest sort, overdue/today/upcoming grouping, list + board

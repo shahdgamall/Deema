@@ -15,6 +15,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 import { EmptyState, FieldError } from "@/components/ui/empty-state";
 import { Input, Textarea } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 type View = "list" | "board";
@@ -69,23 +70,41 @@ export default function TasksPage() {
           <Search size={15} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground rtl:-scale-x-100" aria-hidden />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.tasks.search} className="ps-8" aria-label={t.tasks.searchLabel} />
         </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} className="h-10 rounded-md border border-input bg-transparent px-2 text-sm" aria-label={t.tasks.filterStatus}>
-          <option value="all">{t.tasks.allStatuses}</option>
-          <option value="todo">{t.tasks.todo}</option>
-          <option value="in_progress">{t.tasks.inProgress}</option>
-          <option value="completed">{t.tasks.completed}</option>
-        </select>
-        <select value={priority} onChange={(e) => setPriority(e.target.value as PriorityFilter)} className="h-10 rounded-md border border-input bg-transparent px-2 text-sm" aria-label={t.tasks.filterPriority}>
-          <option value="all">{t.tasks.allPriorities}</option>
-          <option value="high">{t.tasks.high}</option>
-          <option value="medium">{t.tasks.medium}</option>
-          <option value="low">{t.tasks.low}</option>
-        </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-10 rounded-md border border-input bg-transparent px-2 text-sm" aria-label={t.tasks.sortLabel}>
-          <option value="due">{t.tasks.sortDue}</option>
-          <option value="priority">{t.tasks.sortPriority}</option>
-          <option value="created">{t.tasks.sortCreated}</option>
-        </select>
+        <Select
+          label={t.tasks.filterStatus}
+          value={status}
+          onChange={(v) => setStatus(v as StatusFilter)}
+          className="w-36"
+          options={[
+            { value: "all", label: t.tasks.allStatuses },
+            { value: "todo", label: t.tasks.todo },
+            { value: "in_progress", label: t.tasks.inProgress },
+            { value: "completed", label: t.tasks.completed },
+          ]}
+        />
+        <Select
+          label={t.tasks.filterPriority}
+          value={priority}
+          onChange={(v) => setPriority(v as PriorityFilter)}
+          className="w-32"
+          options={[
+            { value: "all", label: t.tasks.allPriorities },
+            { value: "high", label: t.tasks.high },
+            { value: "medium", label: t.tasks.medium },
+            { value: "low", label: t.tasks.low },
+          ]}
+        />
+        <Select
+          label={t.tasks.sortLabel}
+          value={sort}
+          onChange={(v) => setSort(v as typeof sort)}
+          className="w-40"
+          options={[
+            { value: "due", label: t.tasks.sortDue },
+            { value: "priority", label: t.tasks.sortPriority },
+            { value: "created", label: t.tasks.sortCreated },
+          ]}
+        />
         <div className="flex rounded-md border" role="group" aria-label={t.tasks.sortLabel}>
           <Button variant={view === "list" ? "secondary" : "ghost"} size="icon" onClick={() => setView("list")} aria-label={t.tasks.listView} aria-pressed={view === "list"}>
             <List size={17} />

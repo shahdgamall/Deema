@@ -44,6 +44,7 @@ export const noteSchema = z.object({
 export const preferencesSchema = z.object({
   theme: z.enum(["light", "dark", "system"]),
   locale: z.enum(["ar", "en"]),
+  digits: z.enum(["latn", "arab"]),
   focusDurationSec: z.number().int().min(60).max(4 * 3600),
   shortBreakSec: z.number().int().min(30).max(3600),
   longBreakSec: z.number().int().min(60).max(7200),

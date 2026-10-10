@@ -29,7 +29,7 @@ function toKey(d: Date): string {
 
 export default function AnalyticsPage() {
   const { sessions, tasks, habits, completions } = useApp();
-  const { t, locale } = useT();
+  const { t, locale, num } = useT();
   const [preset, setPreset] = useState<Preset>("week");
   const [customStart, setCustomStart] = useState(toKey(addDays(new Date(), -13)));
   const [customEnd, setCustomEnd] = useState(toKey(new Date()));
@@ -134,7 +134,7 @@ export default function AnalyticsPage() {
             <Kpi label={t.analytics.avgHabitRate} value={totals.avgHabitRate == null ? "—" : `${Math.round(totals.avgHabitRate * 100)}%`} delta={totals.avgHabitRate == null || prevTotals.avgHabitRate == null ? 0 : Math.round((totals.avgHabitRate - prevTotals.avgHabitRate) * 100)} format={(v) => `${v >= 0 ? "+" : ""}${v}`} />
           </div>
           <p className="text-[11px] text-muted-foreground">
-            {t.analytics.avgDaily} {formatDuration(totals.avgDailyFocusSec)} · {totals.activeDays} {t.analytics.activeDays} · {t.analytics.totalsNote} {formatDuration(totals.focusSec)}.
+            {t.analytics.avgDaily} {num(formatDuration(totals.avgDailyFocusSec))} · {num(totals.activeDays)} {t.analytics.activeDays} · {t.analytics.totalsNote} {num(formatDuration(totals.focusSec))}.
           </p>
 
           <Card>
@@ -190,14 +190,14 @@ export default function AnalyticsPage() {
 }
 
 function Kpi({ label, value, delta, format }: { label: string; value: string; delta: number; format: (v: number) => string }) {
-  const { t } = useT();
+  const { t, num } = useT();
   return (
     <Card>
       <CardContent className="pt-4">
         <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className="font-display mt-0.5 text-2xl font-black tabular-nums">{value}</p>
+        <p className="font-display mt-0.5 text-2xl font-black tabular-nums">{num(value)}</p>
         <p className={`text-[11px] font-medium tabular-nums ${delta > 0 ? "text-primary" : delta < 0 ? "text-destructive" : "text-muted-foreground"}`}>
-          {format(delta)} {t.analytics.vsPrevious}
+          {num(format(delta))} {t.analytics.vsPrevious}
         </p>
       </CardContent>
     </Card>

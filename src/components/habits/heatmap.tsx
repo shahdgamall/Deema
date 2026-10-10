@@ -12,7 +12,7 @@ const LEVEL_VAR = ["var(--heat-0)", "var(--heat-1)", "var(--heat-2)", "var(--hea
 
 export function Heatmap({ habits, completions }: { habits: Habit[]; completions: HabitCompletion[] }) {
   const thisYear = new Date().getFullYear();
-  const { t } = useT();
+  const { t, num } = useT();
   const [year, setYear] = useState(thisYear);
   const today = todayKey();
 
@@ -27,7 +27,7 @@ export function Heatmap({ habits, completions }: { habits: Habit[]; completions:
     <div>
       <div className="mb-2 flex items-center justify-between">
         <p className="text-xs text-muted-foreground">
-          {totalDone} {totalDone === 1 ? t.habits.perfectDays : t.habits.perfectDaysPl} {t.habits.inYear} {year} · {t.habits.requiredOnly}
+          {num(totalDone)} {totalDone === 1 ? t.habits.perfectDays : t.habits.perfectDaysPl} {t.habits.inYear} {year} · {t.habits.requiredOnly}
         </p>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" onClick={() => setYear((y) => y - 1)} aria-label={`${year - 1}`}>

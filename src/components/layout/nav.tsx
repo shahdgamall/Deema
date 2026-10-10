@@ -45,7 +45,7 @@ export function useTodaySummary() {
 
 export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
   const pathname = usePathname();
-  const { t } = useT();
+  const { t, num } = useT();
   const NAV = useNavItems();
   const { rate, streak } = useTodaySummary();
   return (
@@ -84,12 +84,12 @@ export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
       <div className="mt-auto flex flex-col gap-2 rounded-xl bg-secondary p-3">
         <div className="flex items-center gap-2 text-xs font-semibold">
           <Flame size={14} className="text-accent" aria-hidden />
-          {t.overview.streak}: {streak.hasRequiredHabits ? `${streak.current} ${t.overview.dayStreak}` : t.habits.noStreakTitle}
+          {t.overview.streak}: {streak.hasRequiredHabits ? `${num(streak.current)} ${t.overview.dayStreak}` : t.habits.noStreakTitle}
         </div>
         <p className="text-[11px] text-muted-foreground">
           {rate.total === 0
             ? t.overview.noHabitsToday
-            : `${rate.done} ${t.overview.of} ${rate.total} ${t.overview.habitsDone}`}
+            : `${num(rate.done)} ${t.overview.of} ${num(rate.total)} ${t.overview.habitsDone}`}
         </p>
         <Link href="/habits" className="text-[11px] font-medium text-primary underline-offset-2 hover:underline">
           {t.overview.heatmap}

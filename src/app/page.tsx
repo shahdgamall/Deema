@@ -26,7 +26,7 @@ function greetingKey(now = new Date()): "greetingMorning" | "greetingAfternoon" 
 export default function OverviewPage() {
   const { habits, completions, tasks, timers, sessions, toggleHabitDate, toggleTaskComplete, createTimer, startTimer } =
     useApp();
-  const { t } = useT();
+  const { t, num } = useT();
   const { openAdd } = useQuickAdd();
   const today = todayKey();
 
@@ -61,7 +61,7 @@ export default function OverviewPage() {
       <section className="rounded-xl border bg-card p-4 sm:p-5">
         <p className="text-xs font-medium text-muted-foreground">{t.overview[greetingKey()]}, {t.overview.daySubtitle}</p>
         <h2 className="font-display mt-1 text-2xl font-black tracking-tight sm:text-3xl">
-          {rate.total === 0 ? t.overview.planWin : `${rate.done} ${t.overview.of} ${rate.total} ${t.overview.habitsDone}`}
+          {rate.total === 0 ? t.overview.planWin : `${num(rate.done)} ${t.overview.of} ${num(rate.total)} ${t.overview.habitsDone}`}
         </h2>
         <p lang="ar" dir="rtl" className="mt-3 border-s-2 border-accent ps-3 text-right text-[15px] font-medium leading-relaxed">{quote.arabicText}</p>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -81,7 +81,7 @@ export default function OverviewPage() {
             </div>
             {rate.total > 0 && (
               <p className="text-sm font-semibold tabular-nums" aria-live="polite">
-                {rate.done} {t.overview.of} {rate.total} {t.overview.habitsDone} — {Math.round((rate.rate ?? 0) * 100)}% {t.overview.completedPct}
+                {num(rate.done)} {t.overview.of} {num(rate.total)} {t.overview.habitsDone} — {num(Math.round((rate.rate ?? 0) * 100))}% {t.overview.completedPct}
               </p>
             )}
             {rate.total > 0 && <Progress value={rate.rate ?? 0} />}
@@ -165,11 +165,11 @@ export default function OverviewPage() {
           <CardContent className="flex flex-col gap-2">
             <div className="flex items-baseline gap-2">
               <span className="text-4xl font-black tabular-nums">{formatDuration(focusSecToday)}</span>
-              <span className="text-xs text-muted-foreground">{todaysSessions.length} {todaysSessions.length === 1 ? t.overview.session : t.overview.sessions}</span>
+              <span className="text-xs text-muted-foreground">{num(todaysSessions.length)} {todaysSessions.length === 1 ? t.overview.session : t.overview.sessions}</span>
             </div>
             {running.length > 0 ? (
               <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
-                <Timer size={14} className="text-accent" /> {running.length} {running.length === 1 ? t.overview.timer : t.overview.timers} {t.overview.timersRunning}
+                <Timer size={14} className="text-accent" /> {num(running.length)} {running.length === 1 ? t.overview.timer : t.overview.timers} {t.overview.timersRunning}
               </p>
             ) : (
               <Link
@@ -202,12 +202,12 @@ export default function OverviewPage() {
                 <div className="flex items-center gap-2">
                   <Flame size={28} className="text-accent" aria-hidden />
                   <div>
-                    <p className="text-3xl font-black leading-none tabular-nums">{streak.current}</p>
+                    <p className="text-3xl font-black leading-none tabular-nums">{num(streak.current)}</p>
                     <p className="text-[11px] text-muted-foreground">{t.overview.dayStreak}</p>
                   </div>
                 </div>
                 <div>
-                  <p className="text-3xl font-black leading-none tabular-nums">{streak.best}</p>
+                  <p className="text-3xl font-black leading-none tabular-nums">{num(streak.best)}</p>
                   <p className="text-[11px] text-muted-foreground">{t.overview.best}</p>
                 </div>
                 <Badge tone={streak.todayVerdict === "success" ? "success" : "muted"}>

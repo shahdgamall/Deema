@@ -6,6 +6,7 @@ import type { Task } from "@/domain/types";
 import { todayKey } from "@/domain/dates";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
+import { firstFormError } from "@/i18n/validation";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/empty-state";
@@ -54,7 +55,15 @@ export function TaskDialog({
       tags: editing?.tags ?? [],
     });
     if (!parsed.success) {
-      setError(t.errors.checkForm);
+      setError(
+        firstFormError(parsed.error.issues, t, {
+          title: t.tasks.titleLabel,
+          priority: t.tasks.priorityLabel,
+          dueDate: t.tasks.dueDateLabel,
+          dueTime: t.tasks.dueTimeLabel,
+          category: t.tasks.categoryLabel,
+        }),
+      );
       return;
     }
     if (editing) {

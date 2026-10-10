@@ -255,6 +255,9 @@ export const en = {
     language: "Language",
     arabic: "العربية",
     english: "English",
+    digits: "Digits",
+    digitsArab: "Arabic ١٢٣",
+    digitsLatin: "Latin 123",
     focusPrefs: "Focus preferences",
     focusMin: "Focus (min)",
     shortMin: "Short break (min)",
@@ -286,6 +289,9 @@ export const en = {
   },
   errors: {
     checkForm: "Please check the form.",
+    required: "This field is required.",
+    invalid: "Invalid value.",
+    tooLong: "Value is too long.",
   },
 };
 

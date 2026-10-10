@@ -256,6 +256,9 @@ export const ar: Dict = {
     language: "اللغة",
     arabic: "العربية",
     english: "English",
+    digits: "الأرقام",
+    digitsArab: "عربية ١٢٣",
+    digitsLatin: "لاتينية 123",
     focusPrefs: "تفضيلات التركيز",
     focusMin: "التركيز (دقيقة)",
     shortMin: "راحة قصيرة (دقيقة)",
@@ -287,5 +290,8 @@ export const ar: Dict = {
   },
   errors: {
     checkForm: "يرجى مراجعة النموذج.",
+    required: "هذا الحقل مطلوب.",
+    invalid: "قيمة غير صالحة.",
+    tooLong: "القيمة طويلة جدًا.",
   },
 };

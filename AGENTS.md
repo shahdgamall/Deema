@@ -62,3 +62,7 @@ state lives in browser `localStorage` (`dailyos.v1`), no backend.
    (analytics retention). Deleting a habit deletes its completions.
 7. `npm install` may need `--legacy-peer-deps`; the `EBADENGINE` node-version
    warning (have 22.12, wants ^22.13) is harmless.
+8. **README flowcharts are load-bearing docs.** The Mermaid diagrams under
+   "How it works" mirror `src/domain/` + the store engine. Any commit that
+   changes scheduling, streak, timer, session, analytics, or persistence
+   logic must update the matching diagram in the same commit.

@@ -60,6 +60,74 @@ Business rules live in `src/domain/` and are covered by unit tests. UI
 components consume them via the `useApp()` store — never reimplement rules
 in components.
 
+## How it works
+
+> Convention: when domain logic changes, update these diagrams in the same
+> commit (see `AGENTS.md`). They render natively on GitHub.
+
+### Data flow
+
+```mermaid
+flowchart LR
+    UI["Pages & components"] -->|"actions: add/toggle/update"| Store["AppProvider store"]
+    Store -->|"setState"| State[("React state")]
+    State -->|"persist effect"| LS[("localStorage · dailyos.v1")]
+    LS -->|"hydrate on mount"| State
+    LS -->|"storage event"| State
+    State -->|"selectors"| UI
+```
+
+### Habit completion → streak → heatmap
+
+```mermaid
+flowchart TD
+    Toggle["User toggles habit for local date"] --> Rec{"Completion record\nexists?"}
+    Rec -->|"yes"| Del["Delete record (undo)"]
+    Rec -->|"no"| Add["Create record\nhabitId + localDate"]
+    Del --> Verdict
+    Add --> Verdict["verdictForDate per day"]
+    Verdict -->|"all required scheduled habits done"| S["success"]
+    Verdict -->|"eligible day ended incomplete"| F["failed"]
+    Verdict -->|"today still open"| P["pending"]
+    Verdict -->|"nothing required scheduled"| I["ineligible — skipped"]
+    S --> Streak["calculateStreak: walk back from today\n(or yesterday if pending)"]
+    F --> Streak
+    P --> Streak
+    I --> Streak
+    Streak --> Out["current + best → streak cards"]
+    Streak --> Heat["heatmapYear → level 0–4 cells"]
+```
+
+### Focus timer lifecycle
+
+```mermaid
+flowchart TD
+    Create["createTimer → idle"] --> Start["start: endsAt = now + remaining"]
+    Start --> Run["running: remaining = endsAt − now"]
+    Run --> Pause["pause: freeze remaining\naccrue elapsedActiveSec"]
+    Pause --> Resume["resume: endsAt = now + remaining"]
+    Resume --> Run
+    Run -->|"endsAt reached (1s engine)"| Done{"dedupe key seen?"}
+    Done -->|"no"| Sess["save session record"]
+    Done -->|"yes"| Next
+    Sess --> Next["advance mode: focus → break → focus\nlong break every N cycles"]
+    Run -->|"skip / remove"| Partial{"focus + elapsed ≥ 60s?"}
+    Partial -->|"yes"| PSess["save partial session"]
+    Partial -->|"no"| Discard["discard"]
+```
+
+### Analytics pipeline
+
+```mermaid
+flowchart LR
+    S[("sessions")] --> Agg["aggregateRange per local day"]
+    T[("tasks · completedAt")] --> Agg
+    H[("habits + completions")] --> Agg
+    Agg --> Tot["totalsOf: unique clock time\nvia interval merge"]
+    Tot --> KPI["KPIs + deltas vs previous period"]
+    Tot --> Charts["focus / habit / task charts"]
+```
+
 ## Data & persistence
 
 Stored locally under the `dailyos.v1` localStorage key (versioned JSON,

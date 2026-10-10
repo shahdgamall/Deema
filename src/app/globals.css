@@ -30,38 +30,37 @@
 }
 
 /*
- * DailyOS theme — ColorHunt 790d16 · e5d3af · ff5efe · 1aec4d
- * Light: tan neutrals, oxblood-red primary, leaf-green accent,
- *         magenta crowns perfect heatmap days.
- * Dark: pure black + #2A1A0E surfaces, tan primary, neon-green accent.
+ * DailyOS theme — ColorHunt 790d16 · e5d3af · f5efe1 · aec4d4
+ * Light: cream neutrals, deep-red primary, dusty-blue accent.
+ * Dark: pure black + #2A1A0E surfaces, tan primary, dusty-blue accent.
  */
 :root {
-  --background: #faf5ea;
-  --foreground: #33090f;
-  --card: #fffdf7;
-  --card-foreground: #33090f;
-  --popover: #fffdf7;
-  --popover-foreground: #33090f;
+  --background: #f5efe1;
+  --foreground: #3a0a10;
+  --card: #fdfaf2;
+  --card-foreground: #3a0a10;
+  --popover: #fdfaf2;
+  --popover-foreground: #3a0a10;
   --primary: #790d16;
-  --primary-foreground: #fdf3e4;
-  --secondary: #f0e3cb;
-  --secondary-foreground: #33090f;
-  --muted: #f2e9d5;
-  --muted-foreground: #6b5d4c;
-  --accent: #0e9e34;
-  --accent-foreground: #f4fbf1;
+  --primary-foreground: #f9f1e3;
+  --secondary: #e9dcc2;
+  --secondary-foreground: #3a0a10;
+  --muted: #ece2cc;
+  --muted-foreground: #6b5b45;
+  --accent: #7fa3b8;
+  --accent-foreground: #16202b;
   --destructive: #a32c1a;
   --destructive-foreground: #fdf3e7;
-  --border: #33090f1f;
-  --input: #33090f2e;
+  --border: #3a0a101f;
+  --input: #3a0a102e;
   --ring: #790d16;
   --radius: 0.75rem;
-  /* heatmap steps (light): tan ramp crowned with magenta */
-  --heat-0: #ebdfc8;
-  --heat-1: #d6be92;
-  --heat-2: #b07a45;
-  --heat-3: #8a2a33;
-  --heat-4: #d63cd0;
+  /* heatmap steps (light): tan ramp crowned with deep red */
+  --heat-0: #e7dcc4;
+  --heat-1: #d3c096;
+  --heat-2: #a98a5f;
+  --heat-3: #8a3b3b;
+  --heat-4: #790d16;
 }
 
 .dark {
@@ -77,19 +76,19 @@
   --secondary-foreground: #f5e8d5;
   --muted: #1a0f08;
   --muted-foreground: #c9ae8b;
-  --accent: #1aec4d;
-  --accent-foreground: #06280f;
+  --accent: #aec4d4;
+  --accent-foreground: #16202b;
   --destructive: #e0654a;
   --destructive-foreground: #000000;
   --border: #f5e8d524;
   --input: #f5e8d538;
-  --ring: #1aec4d;
-  /* heatmap steps (dark): warm ramp crowned with neon magenta */
+  --ring: #aec4d4;
+  /* heatmap steps (dark): warm ramp crowned with dusty blue */
   --heat-0: #2a1a0e;
   --heat-1: #4e3b28;
-  --heat-2: #8a5a3b;
-  --heat-3: #c44b9e;
-  --heat-4: #ff5efe;
+  --heat-2: #8a6a4a;
+  --heat-3: #7fa3b8;
+  --heat-4: #aec4d4;
 }
 
 * {

@@ -1,6 +1,6 @@
 import { defaultAppState, type AppState } from "@/domain/types";
 
-const STORAGE_KEY = "dailyos.v1";
+const STORAGE_KEY = "dailyos.v1"; // kept across the DailyOS→Deema rebrand so existing data survives
 
 /** Parse + validate raw storage payload. Never throws; falls back to defaults. */
 export function parseAppState(raw: string | null): AppState {

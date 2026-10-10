@@ -58,15 +58,22 @@ export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
   return (
     <aside
       className={cn(
-        "hidden shrink-0 flex-col gap-4 border-e bg-card p-3 text-card-foreground transition-[width] md:flex",
+        "group/sidebar hidden shrink-0 flex-col gap-4 border-e bg-card p-3 text-card-foreground transition-[width] md:flex",
         collapsed ? "w-[68px] items-center" : "w-64",
       )}
     >
       <div className={cn("flex w-full items-center gap-2", collapsed ? "flex-col" : "px-1")}>
         <Link href="/" className="flex items-center gap-2" aria-label={t.appName}>
-          <DeemaLogo className="h-14" />
-          {!collapsed && <span className="font-display text-lg font-bold tracking-tight opacity-0">{t.appName}</span>}
+          {collapsed ? (
+            <DeemaLogo variant="mark" className="h-8" />
+          ) : (
+            <>
+              <DeemaLogo className="h-14" />
+              <span className="font-display text-lg font-bold tracking-tight opacity-0">{t.appName}</span>
+            </>
+          )}
         </Link>
+        {/* collapse arrow reveals on hover (always visible on touch / keyboard focus) */}
         <Button
           variant="ghost"
           size="icon"
@@ -74,7 +81,10 @@ export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
           aria-label={collapsed ? t.nav.expand : t.nav.collapse}
           aria-expanded={!collapsed}
           title={collapsed ? t.nav.expand : t.nav.collapse}
-          className={cn(!collapsed && "ms-auto")}
+          className={cn(
+            "transition-opacity focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/sidebar:opacity-100",
+            !collapsed && "ms-auto",
+          )}
         >
           {collapsed ? (
             <PanelLeftOpen size={18} className="rtl:-scale-x-100" />

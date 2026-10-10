@@ -149,36 +149,52 @@ function TimerCard({ timer }: { timer: FocusTimer }) {
 
         <span className="sr-only" role="status">{announce}</span>
 
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-center gap-1">
           {timer.status === "idle" || timer.status === "completed" ? (
-            <Button size="sm" variant="accent" onClick={() => startTimer(timer.id)}>
-              <Play size={14} className="rtl:-scale-x-100" /> {t.focus.start}
-            </Button>
+            <button
+              onClick={() => startTimer(timer.id)}
+              aria-label={t.focus.start}
+              title={t.focus.start}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground hover:opacity-90"
+            >
+              <Play size={16} className="rtl:-scale-x-100" />
+            </button>
           ) : timer.status === "running" ? (
-            <Button size="sm" variant="secondary" onClick={() => pauseTimer(timer.id)}>
-              <Pause size={14} /> {t.focus.pause}
-            </Button>
+            <button
+              onClick={() => pauseTimer(timer.id)}
+              aria-label={t.focus.pause}
+              title={t.focus.pause}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:opacity-90"
+            >
+              <Pause size={16} />
+            </button>
           ) : (
-            <Button size="sm" variant="accent" onClick={() => resumeTimer(timer.id)}>
-              <Play size={14} className="rtl:-scale-x-100" /> {t.focus.resume}
-            </Button>
+            <button
+              onClick={() => resumeTimer(timer.id)}
+              aria-label={t.focus.resume}
+              title={t.focus.resume}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground hover:opacity-90"
+            >
+              <Play size={16} className="rtl:-scale-x-100" />
+            </button>
           )}
-          <Button size="sm" variant="ghost" onClick={() => resetTimer(timer.id)} aria-label={t.focus.resetTimer}>
-            <RotateCcw size={14} />
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => skipTimer(timer.id)} aria-label={t.focus.skipPhase}>
-            <SkipForward size={14} className="rtl:-scale-x-100" />
-          </Button>
+          <button onClick={() => resetTimer(timer.id)} aria-label={t.focus.resetTimer} title={t.focus.resetTimer} className="rounded-full p-2.5 hover:bg-secondary">
+            <RotateCcw size={15} />
+          </button>
+          <button onClick={() => skipTimer(timer.id)} aria-label={t.focus.skipPhase} title={t.focus.skipPhase} className="rounded-full p-2.5 hover:bg-secondary">
+            <SkipForward size={15} className="rtl:-scale-x-100" />
+          </button>
           <Link
             href={`/focus/session/${timer.id}`}
             aria-label={t.focus.openFull}
-            className="inline-flex h-8 items-center rounded-md px-2 text-sm hover:bg-secondary"
+            title={t.focus.openFull}
+            className="rounded-full p-2.5 hover:bg-secondary"
           >
-            <Maximize2 size={14} />
+            <Maximize2 size={15} />
           </Link>
-          <Button size="sm" variant="ghost" onClick={() => setConfirmRemove(true)} aria-label={t.focus.removeTimer}>
-            <Trash2 size={14} />
-          </Button>
+          <button onClick={() => setConfirmRemove(true)} aria-label={t.focus.removeTimer} title={t.focus.removeTimer} className="rounded-full p-2.5 hover:bg-secondary">
+            <Trash2 size={15} />
+          </button>
         </div>
       </CardContent>
       <ConfirmDialog

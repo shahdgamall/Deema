@@ -22,6 +22,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --font-sans: "Thmanyah Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Thmanyah Serif Display", "Thmanyah Sans", ui-serif, serif;
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -98,6 +100,23 @@ body {
   color: var(--foreground);
   font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Visual hierarchy: Display serif for headings, Sans everywhere else.
+   Arabic glyphs read small, so headings get extra size and line-height. */
+h1, h2, .font-display {
+  letter-spacing: 0;
+}
+
+html[lang="ar"] body {
+  line-height: 1.8;
+}
+
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] .font-display {
+  line-height: 1.6;
 }
 
 @media (prefers-reduced-motion: reduce) {

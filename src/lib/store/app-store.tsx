@@ -59,6 +59,7 @@ interface AppStore extends AppState {
   resetTimer: (id: string) => void;
   skipTimer: (id: string) => void;
   removeTimer: (id: string) => void;
+  assignTimerTask: (timerId: string, taskId?: string) => void;
   // prefs + data
   updatePreferences: (patch: Partial<UserPreferences>) => void;
   replaceAll: (state: AppState) => boolean;
@@ -410,6 +411,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
           }
           return { ...s, timers: s.timers.filter((x) => x.id !== id) };
         }),
+      assignTimerTask: (timerId, taskId) =>
+        patch((s) => ({
+          ...s,
+          timers: s.timers.map((x) => (x.id === timerId ? { ...x, taskId, updatedAt: now() } : x)),
+        })),
 
       updatePreferences: (p) => patch((s) => ({ ...s, preferences: { ...s.preferences, ...p } })),
       replaceAll: (next) => {

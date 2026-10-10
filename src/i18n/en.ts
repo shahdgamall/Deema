@@ -224,6 +224,8 @@ export const en = {
     removeMsg: "If this focus timer has 60+ seconds of real work recorded, a partial session is kept for analytics.",
     openFull: "Open fullscreen focus",
     sessionTask: "Focusing on",
+    chooseTask: "Choose a task for this session",
+    noTaskAssigned: "No task assigned — pick one to link this session",
   },
   analytics: {
     thisWeek: "This week",

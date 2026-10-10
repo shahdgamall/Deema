@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/deema-logo.svg" alt="" aria-hidden className="h-6 w-auto shrink-0 text-foreground md:hidden" />
+              <img src="/deema-logo.svg" alt="" aria-hidden className="h-6 w-auto shrink-0 text-black md:hidden dark:text-white" />
               <div className="min-w-0 flex-1">
                 <h1 className="font-display truncate text-xl font-bold">{current?.label ?? t.appName}</h1>
                 <p className="text-xs text-muted-foreground">{formatDisplayDate(today, locale)}</p>

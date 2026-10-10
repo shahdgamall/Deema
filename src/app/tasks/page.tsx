@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CheckCircle2, Circle, Clock, LayoutGrid, List, NotebookPen, Play, Plus, Search, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { CheckCircle2, Circle, Clock, LayoutGrid, List, NotebookPen, Play, Plus, Search, Trash2, Pencil, Timer as TimerIcon, Crosshair } from "lucide-react";
 import { todayKey } from "@/domain/dates";
 import { noteSchema } from "@/domain/schemas";
 import type { Task, TaskPriority, TaskStatus } from "@/domain/types";
@@ -18,17 +19,17 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-type View = "list" | "board";
 type StatusFilter = "all" | TaskStatus;
 type PriorityFilter = "all" | TaskPriority;
 
 const PRIORITY_ORDER: Record<TaskPriority, number> = { high: 0, medium: 1, low: 2 };
 
 export default function TasksPage() {
-  const { tasks } = useApp();
+  const { tasks, preferences, updatePreferences } = useApp();
   const { t, num } = useT();
   const { openAdd } = useQuickAdd();
-  const [view, setView] = useState<View>("list");
+  const view = preferences.tasksView ?? "board";
+  const setView = (v: "list" | "board") => updatePreferences({ tasksView: v });
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [priority, setPriority] = useState<PriorityFilter>("all");
@@ -173,6 +174,7 @@ function PriorityBadge({ priority }: { priority: TaskPriority }) {
 function TaskListRow({ task, statusLabel, onOpen }: { task: Task; statusLabel: string; onOpen: () => void }) {
   const { toggleTaskComplete, createTimer, startTimer } = useApp();
   const { t } = useT();
+  const router = useRouter();
   const { notes } = useApp();
   const hasNotes = notes.some((n) => n.taskId === task.id);
   const done = task.status === "completed";
@@ -204,11 +206,12 @@ function TaskListRow({ task, statusLabel, onOpen }: { task: Task; statusLabel: s
         onClick={() => {
           const tm = createTimer({ taskId: task.id, mode: "focus" });
           startTimer(tm.id);
+          router.push(`/focus/session/${tm.id}`);
         }}
         aria-label={`${t.tasks.startFocusFor} ${task.title}`}
         className="shrink-0 rounded-md p-1.5 hover:bg-secondary"
       >
-        <Play size={15} className="text-primary rtl:-scale-x-100" />
+        <Play size={15} className="text-primary" />
       </button>
     </div>
   );
@@ -217,6 +220,7 @@ function TaskListRow({ task, statusLabel, onOpen }: { task: Task; statusLabel: s
 function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
   const { updateTask, deleteTask, toggleTaskComplete, notes, addNote, updateNote, deleteNote, sessions, createTimer, startTimer } = useApp();
   const { t, num } = useT();
+  const router = useRouter();
   const { openEdit } = useQuickAdd();
   const [noteText, setNoteText] = useState("");
   const [noteError, setNoteError] = useState<string | null>(null);
@@ -256,22 +260,47 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
       </div>
       {task.description && <p dir="auto" className="mt-2 whitespace-pre-wrap text-sm">{task.description}</p>}
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" onClick={() => toggleTaskComplete(task.id)}>
-          {task.status === "completed" ? t.tasks.reopenTitle : t.tasks.completeTitle}
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => updateTask(task.id, { status: task.status === "in_progress" ? "todo" : "in_progress" })}>
-          {task.status === "in_progress" ? t.tasks.moveToTodo : t.tasks.startProgress}
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => { openEdit(task); onClose(); }}>
-          {t.common.edit}
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => { const tm = createTimer({ taskId: task.id, mode: "focus" }); startTimer(tm.id); onClose(); }}>
-          <Play size={13} className="rtl:-scale-x-100" /> {t.tasks.focusBtn}
-        </Button>
-        <Button size="sm" variant="destructive" onClick={() => setConfirmDelete(true)}>
-          <Trash2 size={13} /> {t.common.delete}
-        </Button>
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <button
+          onClick={() => toggleTaskComplete(task.id)}
+          aria-label={task.status === "completed" ? t.tasks.reopenTitle : t.tasks.completeTitle}
+          title={task.status === "completed" ? t.tasks.reopenTitle : t.tasks.completeTitle}
+          className="rounded-full border border-input p-2.5 hover:bg-secondary"
+        >
+          <CheckCircle2 size={16} className={task.status === "completed" ? "text-primary" : ""} />
+        </button>
+        <button
+          onClick={() => updateTask(task.id, { status: task.status === "in_progress" ? "todo" : "in_progress" })}
+          aria-label={task.status === "in_progress" ? t.tasks.moveToTodo : t.tasks.startProgress}
+          title={task.status === "in_progress" ? t.tasks.moveToTodo : t.tasks.startProgress}
+          className="rounded-full border border-input p-2.5 hover:bg-secondary"
+        >
+          <TimerIcon size={16} />
+        </button>
+        <button
+          onClick={() => { openEdit(task); onClose(); }}
+          aria-label={`${t.common.edit}`}
+          title={t.common.edit}
+          className="rounded-full border border-input p-2.5 hover:bg-secondary"
+        >
+          <Pencil size={16} />
+        </button>
+        <button
+          onClick={() => { const tm = createTimer({ taskId: task.id, mode: "focus" }); startTimer(tm.id); onClose(); router.push(`/focus/session/${tm.id}`); }}
+          aria-label={t.tasks.focusBtn}
+          title={t.tasks.focusBtn}
+          className="rounded-full border border-input p-2.5 hover:bg-secondary"
+        >
+          <Crosshair size={16} />
+        </button>
+        <button
+          onClick={() => setConfirmDelete(true)}
+          aria-label={t.common.delete}
+          title={t.common.delete}
+          className="rounded-full border border-input p-2.5 text-destructive hover:bg-secondary"
+        >
+          <Trash2 size={16} />
+        </button>
       </div>
 
       <h3 className="font-display mt-5 text-base font-bold">{t.tasks.notesCount} ({num(taskNotes.length)})</h3>

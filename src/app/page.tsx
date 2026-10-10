@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { ArrowRight, CheckCircle2, Circle, Flame, Play, Timer } from "lucide-react";
 import { todayKey } from "@/domain/dates";
@@ -11,6 +12,7 @@ import { quoteForMoment } from "@/domain/quotes";
 import { useApp } from "@/lib/store/app-store";
 import { useQuickAdd } from "@/components/tasks/quick-add";
 import { useT } from "@/i18n";
+import { Heatmap } from "@/components/habits/heatmap";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -27,6 +29,7 @@ export default function OverviewPage() {
   const { habits, completions, tasks, timers, sessions, toggleHabitDate, toggleTaskComplete, createTimer, startTimer } =
     useApp();
   const { t, num } = useT();
+  const router = useRouter();
   const { openAdd } = useQuickAdd();
   const today = todayKey();
 
@@ -46,12 +49,16 @@ export default function OverviewPage() {
   const doneToday = tasks.filter((x) => x.status === "completed").slice(0, 4);
 
   const focusOnTask = (taskId: string) => {
+    // Reuse an idle/paused timer for the task (startTimer also resumes),
+    // then open its fullscreen session already running.
     const existing = timers.find((x) => x.taskId === taskId && (x.status === "idle" || x.status === "paused"));
     if (existing) {
       startTimer(existing.id);
+      router.push(`/focus/session/${existing.id}`);
     } else {
       const timer = createTimer({ taskId, mode: "focus" });
       startTimer(timer.id);
+      router.push(`/focus/session/${timer.id}`);
     }
   };
 
@@ -224,6 +231,23 @@ export default function OverviewPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Streak heatmap closes the home page */}
+      {streak.hasRequiredHabits && (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>{t.habits.consistency}</CardTitle>
+              <Link href="/habits" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                {t.overview.allHabits} <ArrowRight size={12} className="rtl:rotate-180" />
+              </Link>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Heatmap habits={habits} completions={completions} />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

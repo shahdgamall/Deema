@@ -116,12 +116,15 @@ export type DigitShape = "latn" | "arab";
 
 export type TasksView = "list" | "board";
 
+export type SessionBg = "daily" | "random" | "custom";
+
 export interface UserPreferences {
   theme: ThemePreference;
   locale: Locale;
   digits: DigitShape;
   sidebarCollapsed: boolean;
   tasksView: TasksView;
+  sessionBg: SessionBg;
   focusDurationSec: number;
   shortBreakSec: number;
   longBreakSec: number;
@@ -149,6 +152,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   digits: "arab",
   sidebarCollapsed: false,
   tasksView: "board",
+  sessionBg: "daily",
   focusDurationSec: 25 * 60,
   shortBreakSec: 5 * 60,
   longBreakSec: 15 * 60,

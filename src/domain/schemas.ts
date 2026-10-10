@@ -47,6 +47,7 @@ export const preferencesSchema = z.object({
   digits: z.enum(["latn", "arab"]),
   sidebarCollapsed: z.boolean(),
   tasksView: z.enum(["list", "board"]),
+  sessionBg: z.enum(["daily", "random", "custom"]),
   focusDurationSec: z.number().int().min(60).max(4 * 3600),
   shortBreakSec: z.number().int().min(30).max(3600),
   longBreakSec: z.number().int().min(60).max(7200),

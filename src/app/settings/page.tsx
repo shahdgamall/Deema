@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Download, Monitor, Moon, Sun, Trash2, Upload } from "lucide-react";
 import { preferencesSchema } from "@/domain/schemas";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
 import { exportAppState, importAppState } from "@/lib/store/storage";
+import { clearCustomBackdrop, fileToBackdrop, loadCustomBackdrop, saveCustomBackdrop } from "@/lib/session-bg";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +28,32 @@ export default function SettingsPage() {
   const [importError, setImportError] = useState<string | null>(null);
   const [importOk, setImportOk] = useState(false);
   const [numError, setNumError] = useState<string | null>(null);
+  const [bgError, setBgError] = useState<string | null>(null);
+  const [bgSaved, setBgSaved] = useState(false);
+  const [hasCustomBg, setHasCustomBg] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read from browser storage
+    setHasCustomBg(loadCustomBackdrop() != null);
+  }, []);
+
+  const uploadBg = async (file: File | undefined) => {
+    setBgError(null);
+    setBgSaved(false);
+    if (!file) return;
+    try {
+      const dataUrl = await fileToBackdrop(file);
+      if (!saveCustomBackdrop(dataUrl)) {
+        setBgError(t.errors.checkForm);
+        return;
+      }
+      setHasCustomBg(true);
+      updatePreferences({ sessionBg: "custom" });
+      setBgSaved(true);
+    } catch {
+      setBgError(t.settings.bgError);
+    }
+  };
 
   const setNum = (key: "focusDurationSec" | "shortBreakSec" | "longBreakSec", minutes: string) => {
     const mins = Number(minutes);
@@ -130,6 +157,55 @@ export default function SettingsPage() {
                 </button>
               ))}
             </div>
+          </div>
+          <div>
+            <Label>{t.settings.sessionBg}</Label>
+            <div className="mt-1 flex gap-2">
+              {([
+                ["daily", t.settings.bgDaily],
+                ["random", t.settings.bgRandom],
+                ["custom", t.settings.bgCustom],
+              ] as const).map(([v, label]) => (
+                <button
+                  key={v}
+                  onClick={() => updatePreferences({ sessionBg: v })}
+                  aria-pressed={preferences.sessionBg === v}
+                  disabled={v === "custom" && !hasCustomBg}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40 ${preferences.sessionBg === v ? "border-primary bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-xs font-bold hover:bg-secondary">
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => {
+                    void uploadBg(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                {t.settings.bgUpload}
+              </label>
+              {hasCustomBg && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    clearCustomBackdrop();
+                    setHasCustomBg(false);
+                    if (preferences.sessionBg === "custom") updatePreferences({ sessionBg: "daily" });
+                  }}
+                >
+                  {t.settings.bgRemove}
+                </Button>
+              )}
+              {bgSaved && <span className="text-xs text-primary" role="status">{t.settings.bgSaved}</span>}
+            </div>
+            <FieldError message={bgError ?? undefined} />
           </div>
         </CardContent>
       </Card>

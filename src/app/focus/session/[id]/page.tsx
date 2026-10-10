@@ -20,6 +20,7 @@ import {
 import { todayKey } from "@/domain/dates";
 import { formatCountdown, progressOf, remainingSecOf } from "@/domain/timers";
 import { useApp, useNow } from "@/lib/store/app-store";
+import { loadCustomBackdrop } from "@/lib/session-bg";
 import { useT } from "@/i18n";
 import { useRotatingQuote } from "@/components/layout/quote-strip";
 import { Badge } from "@/components/ui/badge";
@@ -60,6 +61,7 @@ export default function FocusSessionPage() {
   const {
     timers, tasks, toggleTaskComplete, assignTimerTask,
     startTimer, pauseTimer, resumeTimer, resetTimer, skipTimer,
+    preferences,
   } = useApp();
   const { t, num } = useT();
 
@@ -68,7 +70,22 @@ export default function FocusSessionPage() {
   const [quoteNow] = useState(() => Date.now());
   const { quote, next } = useRotatingQuote(quoteNow);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const photo = photoForDay(todayKey());
+  const [photo, setPhoto] = useState<string>(() => `/backgrounds/${photoForDay(todayKey())}`);
+  const bgMode = preferences.sessionBg ?? "daily";
+  // Per-visit backdrop: randomize or load the custom upload client-side
+  // after mount (prerender stays deterministic — no hydration mismatch).
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (bgMode === "random") {
+      setPhoto(`/backgrounds/${PHOTOS[Math.floor(Math.random() * PHOTOS.length)]!}`);
+    } else if (bgMode === "custom") {
+      const custom = loadCustomBackdrop();
+      setPhoto(custom ?? `/backgrounds/${photoForDay(todayKey())}`);
+    } else {
+      setPhoto(`/backgrounds/${photoForDay(todayKey())}`);
+    }
+  }, [bgMode]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -120,12 +137,13 @@ export default function FocusSessionPage() {
       {/* full-bleed backdrop (absolute: stays above the wrapper background) */}
       <div className="absolute inset-0" aria-hidden>
         <Image
-          src={`/backgrounds/${photo}`}
+          src={photo}
           alt=""
           fill
           priority
           sizes="100vw"
           className="object-cover"
+          unoptimized={photo.startsWith("data:")}
         />
         <div className="absolute inset-0 bg-black/55" />
         <div
@@ -148,6 +166,7 @@ export default function FocusSessionPage() {
         </button>
       </div>
 
+<div>
       {/* stage — exactly the leftover space, flat white ring, no glow */}
       <div className="relative flex min-h-0 w-full items-center justify-center">
       <div
@@ -212,7 +231,7 @@ export default function FocusSessionPage() {
           <SkipForward size={18} className="rtl:-scale-x-100" />
         </button>
       </div>
-
+</div>
       {/* encouragement */}
       <figure className="relative min-h-0 w-full max-w-2xl overflow-hidden p-1 text-center" style={{ textShadow: "0 2px 18px rgba(0,0,0,.55)" }}>
         <QuoteIcon size={18} className="mx-auto text-white/85" aria-hidden />

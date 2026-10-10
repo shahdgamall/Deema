@@ -166,8 +166,9 @@ export default function FocusSessionPage() {
         </button>
       </div>
 
-<div>
+<div className="flex flex-col gap-9 ">
       {/* stage — exactly the leftover space, flat white ring, no glow */}
+   <div className="flex flex-col gap-4">
       <div className="relative flex min-h-0 w-full items-center justify-center">
       <div
         className="relative"
@@ -231,7 +232,7 @@ export default function FocusSessionPage() {
           <SkipForward size={18} className="rtl:-scale-x-100" />
         </button>
       </div>
-</div>
+    </div>
       {/* encouragement */}
       <figure className="relative min-h-0 w-full max-w-2xl overflow-hidden p-1 text-center" style={{ textShadow: "0 2px 18px rgba(0,0,0,.55)" }}>
         <QuoteIcon size={18} className="mx-auto text-white/85" aria-hidden />
@@ -245,14 +246,15 @@ export default function FocusSessionPage() {
           </button>
         </figcaption>
       </figure>
+</div>
 
       {/* compact task row */}
-      <div className="relative mt-auto w-full max-w-2xl pt-1">
+      <div className="relative mt-auto w-full max-w-2xl pt-1 border-2 border-solid rounded-md border-gray-300 px-3 ">
         <div className="relative">
           <div className="flex items-center gap-2 py-1.5">
             {task ? (
               <>
-                <div className="min-w-0 flex-1 ps-1">
+                <div className=" flex flex-row justify-between  min-w-0 flex-1 ps-1 ">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-white/65">{t.focus.sessionTask}</p>
                   <p dir="auto" className="truncate text-sm font-bold text-white">{task.title}</p>
                 </div>
@@ -320,6 +322,7 @@ export default function FocusSessionPage() {
           )}
         </div>
       </div>
+      
     </div>
   );
 }

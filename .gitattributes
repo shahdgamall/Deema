@@ -1,0 +1,7 @@
+# Force LF everywhere: the repo is edited from Windows and WSL side by side,
+# and CRLF flip-flops were polluting diffs.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.svg text eol=lf
+*.woff2 binary

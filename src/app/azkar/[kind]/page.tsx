@@ -199,7 +199,7 @@ export default function AzkarPage() {
                     </span>
                     {done && <CheckCircle2 size={16} className="text-primary" aria-hidden />}
                   </span>
-                  <span dir="auto" lang="ar" className="block text-[17px] font-medium leading-loose">
+                  <span dir="auto" lang="ar" className="block text-[15px] font-normal leading-[2.1]">
                     {e.text}
                   </span>
                 </button>

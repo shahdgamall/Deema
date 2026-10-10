@@ -1,4 +1,4 @@
-# Deema — Habits, Tasks & Focus
+# Demma — Habits, Tasks & Focus
 
 <img src="public/deema-logo.svg" alt="Deema logo" width="108" />
 

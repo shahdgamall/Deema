@@ -7,6 +7,7 @@ import { noteSchema } from "@/domain/schemas";
 import type { Task, TaskPriority, TaskStatus } from "@/domain/types";
 import { useApp } from "@/lib/store/app-store";
 import { useQuickAdd } from "@/components/tasks/quick-add";
+import { useT } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -23,6 +24,7 @@ const PRIORITY_ORDER: Record<TaskPriority, number> = { high: 0, medium: 1, low: 
 
 export default function TasksPage() {
   const { tasks } = useApp();
+  const { t } = useT();
   const { openAdd } = useQuickAdd();
   const [view, setView] = useState<View>("list");
   const [query, setQuery] = useState("");
@@ -32,19 +34,24 @@ export default function TasksPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showCompleted, setShowCompleted] = useState(true);
 
+  const statusLabels: Record<TaskStatus, string> = {
+    todo: t.tasks.todo,
+    in_progress: t.tasks.inProgress,
+    completed: t.tasks.completed,
+  };
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = tasks.filter((t) => {
-      if (status !== "all" && t.status !== status) return false;
-      if (priority !== "all" && t.priority !== priority) return false;
-      if (!showCompleted && t.status === "completed") return false;
-      if (q && !`${t.title} ${t.description ?? ""} ${t.category ?? ""}`.toLowerCase().includes(q)) return false;
+    const list = tasks.filter((x) => {
+      if (status !== "all" && x.status !== status) return false;
+      if (priority !== "all" && x.priority !== priority) return false;
+      if (!showCompleted && x.status === "completed") return false;
+      if (q && !`${x.title} ${x.description ?? ""} ${x.category ?? ""}`.toLowerCase().includes(q)) return false;
       return true;
     });
     return [...list].sort((a, b) => {
       if (sort === "priority") return PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
       if (sort === "created") return b.createdAt - a.createdAt;
-      // due: dated first (earliest), undated last
       if (!a.dueDate && !b.dueDate) return b.createdAt - a.createdAt;
       if (!a.dueDate) return 1;
       if (!b.dueDate) return -1;
@@ -52,77 +59,76 @@ export default function TasksPage() {
     });
   }, [tasks, query, status, priority, sort, showCompleted]);
 
-  const selected = tasks.find((t) => t.id === selectedId) ?? null;
+  const selected = tasks.find((x) => x.id === selectedId) ?? null;
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-40 flex-1">
-          <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tasks…" className="pl-8" aria-label="Search tasks" />
+          <Search size={15} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground rtl:-scale-x-100" aria-hidden />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.tasks.search} className="ps-8" aria-label={t.tasks.searchLabel} />
         </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} className="h-10 rounded-md border border-input bg-transparent px-2 text-sm" aria-label="Filter by status">
-          <option value="all">All statuses</option>
-          <option value="todo">To do</option>
-          <option value="in_progress">In progress</option>
-          <option value="completed">Completed</option>
+        <select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} className="h-10 rounded-md border border-input bg-transparent px-2 text-sm" aria-label={t.tasks.filterStatus}>
+          <option value="all">{t.tasks.allStatuses}</option>
+          <option value="todo">{t.tasks.todo}</option>
+          <option value="in_progress">{t.tasks.inProgress}</option>
+          <option value="completed">{t.tasks.completed}</option>
         </select>
-        <select value={priority} onChange={(e) => setPriority(e.target.value as PriorityFilter)} className="h-10 rounded-md border border-input bg-transparent px-2 text-sm" aria-label="Filter by priority">
-          <option value="all">All priorities</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
+        <select value={priority} onChange={(e) => setPriority(e.target.value as PriorityFilter)} className="h-10 rounded-md border border-input bg-transparent px-2 text-sm" aria-label={t.tasks.filterPriority}>
+          <option value="all">{t.tasks.allPriorities}</option>
+          <option value="high">{t.tasks.high}</option>
+          <option value="medium">{t.tasks.medium}</option>
+          <option value="low">{t.tasks.low}</option>
         </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-10 rounded-md border border-input bg-transparent px-2 text-sm" aria-label="Sort tasks">
-          <option value="due">Sort: due date</option>
-          <option value="priority">Sort: priority</option>
-          <option value="created">Sort: newest</option>
+        <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-10 rounded-md border border-input bg-transparent px-2 text-sm" aria-label={t.tasks.sortLabel}>
+          <option value="due">{t.tasks.sortDue}</option>
+          <option value="priority">{t.tasks.sortPriority}</option>
+          <option value="created">{t.tasks.sortCreated}</option>
         </select>
-        <div className="flex rounded-md border" role="group" aria-label="View">
-          <Button variant={view === "list" ? "secondary" : "ghost"} size="icon" onClick={() => setView("list")} aria-label="List view" aria-pressed={view === "list"}>
+        <div className="flex rounded-md border" role="group" aria-label={t.tasks.sortLabel}>
+          <Button variant={view === "list" ? "secondary" : "ghost"} size="icon" onClick={() => setView("list")} aria-label={t.tasks.listView} aria-pressed={view === "list"}>
             <List size={17} />
           </Button>
-          <Button variant={view === "board" ? "secondary" : "ghost"} size="icon" onClick={() => setView("board")} aria-label="Board view" aria-pressed={view === "board"}>
+          <Button variant={view === "board" ? "secondary" : "ghost"} size="icon" onClick={() => setView("board")} aria-label={t.tasks.boardView} aria-pressed={view === "board"}>
             <LayoutGrid size={17} />
           </Button>
         </div>
         <Button variant="accent" onClick={openAdd}>
-          <Plus size={16} /> New task
+          <Plus size={16} /> {t.common.newTask}
         </Button>
       </div>
 
       <label className="flex w-fit items-center gap-2 text-xs text-muted-foreground">
         <input type="checkbox" checked={showCompleted} onChange={(e) => setShowCompleted(e.target.checked)} className="h-4 w-4 accent-[#2c5745]" />
-        Show completed
+        {t.tasks.showCompleted}
       </label>
 
       {filtered.length === 0 ? (
         <EmptyState
           icon={CheckCircle2}
-          title={tasks.length === 0 ? "No tasks yet" : "No tasks match"}
-          message={tasks.length === 0 ? "Create your first task to get going. Keep it small and concrete." : "Try clearing the search or changing the filters."}
-          action={<Button variant="accent" size="sm" onClick={openAdd}><Plus size={14} /> Add task</Button>}
+          title={tasks.length === 0 ? t.tasks.noTasksYet : t.tasks.noTasksMatch}
+          message={tasks.length === 0 ? t.tasks.createFirst : t.tasks.clearFilters}
+          action={<Button variant="accent" size="sm" onClick={openAdd}><Plus size={14} /> {t.common.addTask}</Button>}
         />
       ) : view === "list" ? (
         <div className="flex flex-col gap-2">
-          {filtered.map((t) => (
-            <TaskListRow key={t.id} task={t} onOpen={() => setSelectedId(t.id)} />
+          {filtered.map((x) => (
+            <TaskListRow key={x.id} task={x} statusLabel={statusLabels[x.status]} onOpen={() => setSelectedId(x.id)} />
           ))}
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-3">
           {(["todo", "in_progress", "completed"] as TaskStatus[]).map((s) => (
             <div key={s} className="flex flex-col gap-2 rounded-xl bg-secondary/50 p-2">
-              <p className="px-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                {s === "todo" ? "To do" : s === "in_progress" ? "In progress" : "Completed"} · {filtered.filter((t) => t.status === s).length}
+              <p className="px-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                {statusLabels[s]} · {filtered.filter((x) => x.status === s).length}
               </p>
-              {filtered.filter((t) => t.status === s).map((t) => (
-                <button key={t.id} onClick={() => setSelectedId(t.id)} className="rounded-lg border bg-card p-3 text-left text-sm hover:shadow-sm">
-                  <span className="font-medium">{t.title}</span>
+              {filtered.filter((x) => x.status === s).map((x) => (
+                <button key={x.id} onClick={() => setSelectedId(x.id)} className="rounded-lg border bg-card p-3 text-start text-sm hover:shadow-sm">
+                  <span className="font-semibold">{x.title}</span>
                   <span className="mt-1.5 flex gap-1.5">
-                    <Badge tone={t.priority === "high" ? "warn" : t.priority === "medium" ? "default" : "muted"}>{t.priority}</Badge>
-                    {t.dueDate && <Badge tone="outline">{t.dueDate}</Badge>}
+                    <PriorityBadge priority={x.priority} />
+                    {x.dueDate && <Badge tone="outline">{x.dueDate}</Badge>}
                   </span>
                 </button>
               ))}
@@ -132,17 +138,21 @@ export default function TasksPage() {
       )}
 
       {selected && (
-        <TaskDetails
-          task={selected}
-          onClose={() => setSelectedId(null)}
-        />
+        <TaskDetails task={selected} onClose={() => setSelectedId(null)} />
       )}
     </div>
   );
 }
 
-function TaskListRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
+function PriorityBadge({ priority }: { priority: TaskPriority }) {
+  const { t } = useT();
+  const label = priority === "high" ? t.tasks.high : priority === "medium" ? t.tasks.medium : t.tasks.low;
+  return <Badge tone={priority === "high" ? "warn" : priority === "medium" ? "default" : "muted"}>{label}</Badge>;
+}
+
+function TaskListRow({ task, statusLabel, onOpen }: { task: Task; statusLabel: string; onOpen: () => void }) {
   const { toggleTaskComplete, createTimer, startTimer } = useApp();
+  const { t } = useT();
   const { notes } = useApp();
   const hasNotes = notes.some((n) => n.taskId === task.id);
   const done = task.status === "completed";
@@ -151,33 +161,34 @@ function TaskListRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
     <div className={cn("flex items-center gap-2 rounded-lg border bg-card px-3 py-2.5", done && "opacity-60")}>
       <button
         onClick={() => toggleTaskComplete(task.id)}
-        aria-label={done ? `Reopen ${task.title}` : `Complete ${task.title}`}
+        aria-label={done ? `${t.tasks.reopenTitle} ${task.title}` : `${t.tasks.completeTitle} ${task.title}`}
         className="shrink-0"
       >
         {done ? <CheckCircle2 size={20} className="text-primary" /> : <Circle size={20} className="text-muted-foreground" />}
       </button>
-      <button onClick={onOpen} className="min-w-0 flex-1 text-left">
-        <span className={cn("block truncate text-sm font-medium", done && "line-through")}>{task.title}</span>
+      <button onClick={onOpen} className="min-w-0 flex-1 text-start">
+        <span className={cn("block truncate text-sm font-semibold", done && "line-through")}>{task.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
           {task.dueDate && (
-            <span className={cn("inline-flex items-center gap-0.5", overdue && "font-semibold text-destructive")}>
+            <span className={cn("inline-flex items-center gap-0.5", overdue && "font-bold text-destructive")}>
               <Clock size={11} /> {task.dueDate}{task.dueTime ? ` ${task.dueTime}` : ""}
             </span>
           )}
           {task.category && <span>· {task.category}</span>}
-          {hasNotes && <NotebookPen size={12} aria-label="Has notes" />}
+          <span className="sr-only">{statusLabel}</span>
+          {hasNotes && <NotebookPen size={12} aria-label={t.tasks.hasNotes} />}
         </span>
       </button>
-      <Badge tone={task.priority === "high" ? "warn" : task.priority === "medium" ? "default" : "muted"}>{task.priority}</Badge>
+      <PriorityBadge priority={task.priority} />
       <button
         onClick={() => {
-          const t = createTimer({ taskId: task.id, mode: "focus" });
-          startTimer(t.id);
+          const tm = createTimer({ taskId: task.id, mode: "focus" });
+          startTimer(tm.id);
         }}
-        aria-label={`Start focus session for ${task.title}`}
+        aria-label={`${t.tasks.startFocusFor} ${task.title}`}
         className="shrink-0 rounded-md p-1.5 hover:bg-secondary"
       >
-        <Play size={15} className="text-primary" />
+        <Play size={15} className="text-primary rtl:-scale-x-100" />
       </button>
     </div>
   );
@@ -185,6 +196,7 @@ function TaskListRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
 
 function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
   const { updateTask, deleteTask, toggleTaskComplete, notes, addNote, updateNote, deleteNote, sessions, createTimer, startTimer } = useApp();
+  const { t } = useT();
   const { openEdit } = useQuickAdd();
   const [noteText, setNoteText] = useState("");
   const [noteError, setNoteError] = useState<string | null>(null);
@@ -192,13 +204,14 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
   const [editingContent, setEditingContent] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  const statusLabel = task.status === "todo" ? t.tasks.todo : task.status === "in_progress" ? t.tasks.inProgress : t.tasks.completed;
   const taskNotes = notes.filter((n) => n.taskId === task.id).sort((a, b) => b.createdAt - a.createdAt);
   const taskSessions = sessions.filter((s) => s.taskId === task.id).sort((a, b) => b.startedAt - a.startedAt);
 
   const saveNote = () => {
     const parsed = noteSchema.safeParse({ content: noteText });
     if (!parsed.success) {
-      setNoteError(parsed.error.issues[0]?.message ?? "Invalid note.");
+      setNoteError(t.errors.checkForm);
       return;
     }
     addNote(task.id, parsed.data.content);
@@ -216,10 +229,8 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
   return (
     <Dialog open onClose={onClose} title={task.title} wide>
       <div className="flex flex-wrap items-center gap-1.5">
-        <Badge tone={task.status === "completed" ? "success" : task.status === "in_progress" ? "accent" : "default"}>
-          {task.status === "todo" ? "To do" : task.status === "in_progress" ? "In progress" : "Completed"}
-        </Badge>
-        <Badge tone={task.priority === "high" ? "warn" : "muted"}>{task.priority}</Badge>
+        <Badge tone={task.status === "completed" ? "success" : task.status === "in_progress" ? "accent" : "default"}>{statusLabel}</Badge>
+        <PriorityBadge priority={task.priority} />
         {task.dueDate && <Badge tone="outline">{task.dueDate}{task.dueTime ? ` · ${task.dueTime}` : ""}</Badge>}
         {task.category && <Badge tone="outline">{task.category}</Badge>}
       </div>
@@ -227,43 +238,43 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
 
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => toggleTaskComplete(task.id)}>
-          {task.status === "completed" ? "Reopen" : "Complete"}
+          {task.status === "completed" ? t.tasks.reopenTitle : t.tasks.completeTitle}
         </Button>
         <Button size="sm" variant="outline" onClick={() => updateTask(task.id, { status: task.status === "in_progress" ? "todo" : "in_progress" })}>
-          {task.status === "in_progress" ? "Move to To do" : "Start progress"}
+          {task.status === "in_progress" ? t.tasks.moveToTodo : t.tasks.startProgress}
         </Button>
         <Button size="sm" variant="outline" onClick={() => { openEdit(task); onClose(); }}>
-          Edit
+          {t.common.edit}
         </Button>
-        <Button size="sm" variant="outline" onClick={() => { const t = createTimer({ taskId: task.id, mode: "focus" }); startTimer(t.id); onClose(); }}>
-          <Play size={13} /> Focus
+        <Button size="sm" variant="outline" onClick={() => { const tm = createTimer({ taskId: task.id, mode: "focus" }); startTimer(tm.id); onClose(); }}>
+          <Play size={13} className="rtl:-scale-x-100" /> {t.tasks.focusBtn}
         </Button>
         <Button size="sm" variant="destructive" onClick={() => setConfirmDelete(true)}>
-          <Trash2 size={13} /> Delete
+          <Trash2 size={13} /> {t.common.delete}
         </Button>
       </div>
 
-      <h3 className="mt-5 text-sm font-semibold">Notes ({taskNotes.length})</h3>
+      <h3 className="font-display mt-5 text-base font-bold">{t.tasks.notesCount} ({taskNotes.length})</h3>
       <div className="mt-2 flex gap-2">
-        <Textarea value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Add a note — progress, links, thoughts…" aria-label="New note" />
+        <Textarea value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder={t.tasks.newNotePh} aria-label={t.tasks.newNoteLabel} />
       </div>
       <FieldError message={noteError ?? undefined} />
       <div className="mt-2 flex justify-end">
         <Button size="sm" onClick={saveNote} disabled={!noteText.trim()}>
-          Add note
+          {t.tasks.addNote}
         </Button>
       </div>
       <div className="mt-2 flex flex-col gap-2">
-        {taskNotes.length === 0 && <p className="text-xs text-muted-foreground">No notes yet. Notes capture running thoughts; the description above explains what the task is.</p>}
+        {taskNotes.length === 0 && <p className="text-xs text-muted-foreground">{t.tasks.noNotes}</p>}
         {taskNotes.map((n) => (
           <Card key={n.id}>
             <CardContent className="pt-3">
               {editingNoteId === n.id ? (
                 <div className="flex flex-col gap-2">
-                  <Textarea value={editingContent} onChange={(e) => setEditingContent(e.target.value)} aria-label="Edit note" />
+                  <Textarea value={editingContent} onChange={(e) => setEditingContent(e.target.value)} aria-label={t.tasks.editNote} />
                   <div className="flex justify-end gap-2">
-                    <Button size="sm" variant="outline" onClick={() => setEditingNoteId(null)}>Cancel</Button>
-                    <Button size="sm" onClick={() => saveEdit(n.id)}>Save</Button>
+                    <Button size="sm" variant="outline" onClick={() => setEditingNoteId(null)}>{t.common.cancel}</Button>
+                    <Button size="sm" onClick={() => saveEdit(n.id)}>{t.common.save}</Button>
                   </div>
                 </div>
               ) : (
@@ -272,10 +283,10 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
                   <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
                     <span>{new Date(n.updatedAt).toLocaleString()}</span>
                     <button className="font-medium text-primary hover:underline" onClick={() => { setEditingNoteId(n.id); setEditingContent(n.content); }}>
-                      Edit
+                      {t.common.edit}
                     </button>
                     <button className="font-medium text-destructive hover:underline" onClick={() => deleteNote(n.id)}>
-                      Delete
+                      {t.common.delete}
                     </button>
                   </div>
                 </>
@@ -287,11 +298,11 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
 
       {taskSessions.length > 0 && (
         <>
-          <h3 className="mt-5 text-sm font-semibold">Focus sessions ({taskSessions.length})</h3>
+          <h3 className="font-display mt-5 text-base font-bold">{t.tasks.focusSessions} ({taskSessions.length})</h3>
           <ul className="mt-2 flex flex-col gap-1 text-xs text-muted-foreground">
             {taskSessions.slice(0, 6).map((s) => (
               <li key={s.id}>
-                {new Date(s.startedAt).toLocaleDateString()} · {Math.round(s.elapsedSec / 60)} min · {s.status}
+                {new Date(s.startedAt).toLocaleDateString()} · {Math.round(s.elapsedSec / 60)} {t.tasks.min} · {s.status}
               </li>
             ))}
           </ul>
@@ -301,8 +312,8 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
       <ConfirmDialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
-        title="Delete task?"
-        message={`“${task.title}” will be removed. Its notes will be removed too, but recorded focus sessions are kept for analytics.`}
+        title={t.tasks.deleteTitle}
+        message={`“${task.title}” ${t.tasks.deleteMsg}`}
         onConfirm={() => { deleteTask(task.id); onClose(); }}
       />
     </Dialog>

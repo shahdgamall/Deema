@@ -5,20 +5,13 @@ import { habitSchema, type HabitInput } from "@/domain/schemas";
 import type { Habit, Weekday } from "@/domain/types";
 import { todayKey } from "@/domain/dates";
 import { useApp } from "@/lib/store/app-store";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/empty-state";
 import { Input, Label, Textarea } from "@/components/ui/input";
 
-const DAYS: { v: Weekday; label: string }[] = [
-  { v: 0, label: "Sun" },
-  { v: 1, label: "Mon" },
-  { v: 2, label: "Tue" },
-  { v: 3, label: "Wed" },
-  { v: 4, label: "Thu" },
-  { v: 5, label: "Fri" },
-  { v: 6, label: "Sat" },
-];
+const DAY_VALUES: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
 
 /**
  * Mounted fresh on every open (parent renders conditionally), so initial
@@ -34,6 +27,7 @@ export function HabitDialog({
   editing?: Habit | null;
 }) {
   const { addHabit, updateHabit } = useApp();
+  const { t } = useT();
   const [name, setName] = useState(editing?.name ?? "");
   const [description, setDescription] = useState(editing?.description ?? "");
   const [icon, setIcon] = useState(editing?.icon ?? "");
@@ -59,7 +53,7 @@ export function HabitDialog({
       requiredForStreak: required,
     } satisfies HabitInput);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Please check the form.");
+      setError(t.errors.checkForm);
       return;
     }
     if (editing) {
@@ -80,35 +74,35 @@ export function HabitDialog({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title={editing ? "Edit habit" : "New habit"}>
+    <Dialog open={open} onClose={onClose} title={editing ? t.habits.editDialog : t.habits.newDialog}>
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-[1fr_80px] gap-2">
           <div>
-            <Label htmlFor="habit-name">Name</Label>
-            <Input id="habit-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Read 20 pages" autoFocus />
+            <Label htmlFor="habit-name">{t.habits.nameLabel}</Label>
+            <Input id="habit-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t.habits.namePh} autoFocus />
           </div>
           <div>
-            <Label htmlFor="habit-icon">Icon</Label>
+            <Label htmlFor="habit-icon">{t.habits.iconLabel}</Label>
             <Input id="habit-icon" value={icon} onChange={(e) => setIcon(e.target.value)} placeholder="📖" maxLength={12} />
           </div>
         </div>
         <div>
-          <Label htmlFor="habit-desc">Description</Label>
-          <Textarea id="habit-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Optional — what counts as done?" />
+          <Label htmlFor="habit-desc">{t.tasks.descLabel}</Label>
+          <Textarea id="habit-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t.habits.descPhHabit} />
         </div>
         <div>
-          <Label>Active days <span className="font-normal">(none selected = every day)</span></Label>
-          <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Active days">
-            {DAYS.map((d) => {
-              const on = days.includes(d.v);
+          <Label>{t.habits.activeDays} <span className="font-normal">{t.habits.activeDaysHint}</span></Label>
+          <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label={t.habits.activeDays}>
+            {DAY_VALUES.map((v) => {
+              const on = days.includes(v);
               return (
                 <button
-                  key={d.v}
-                  onClick={() => toggleDay(d.v)}
+                  key={v}
+                  onClick={() => toggleDay(v)}
                   aria-pressed={on}
                   className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${on ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:opacity-80"}`}
                 >
-                  {d.label}
+                  {t.habits.weekdaysShort[v]}
                 </button>
               );
             })}
@@ -116,29 +110,29 @@ export function HabitDialog({
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Label htmlFor="habit-start">Start date</Label>
+            <Label htmlFor="habit-start">{t.habits.startLabel}</Label>
             <Input id="habit-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
           </div>
           <div>
-            <Label htmlFor="habit-end">End date (optional)</Label>
+            <Label htmlFor="habit-end">{t.habits.endLabel}</Label>
             <Input id="habit-end" type="date" value={endDate} min={startDate} onChange={(e) => setEndDate(e.target.value)} />
           </div>
         </div>
         <div>
-          <Label htmlFor="habit-cat">Category</Label>
-          <Input id="habit-cat" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Learning" />
+          <Label htmlFor="habit-cat">{t.habits.categoryName}</Label>
+          <Input id="habit-cat" value={category} onChange={(e) => setCategory(e.target.value)} placeholder={t.habits.categoryPhHabit} />
         </div>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#2c5745]" />
           <span>
-            Required for main streak
-            <span className="block text-xs text-muted-foreground">Only required habits affect the streak and heatmap.</span>
+            {t.habits.requiredLabel}
+            <span className="block text-xs text-muted-foreground">{t.habits.requiredHint}</span>
           </span>
         </label>
         <FieldError message={error ?? undefined} />
         <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button variant="accent" onClick={submit}>{editing ? "Save changes" : "Create habit"}</Button>
+          <Button variant="outline" onClick={onClose}>{t.common.cancel}</Button>
+          <Button variant="accent" onClick={submit}>{editing ? t.common.saveChanges : t.habits.createHabit}</Button>
         </div>
       </div>
     </Dialog>

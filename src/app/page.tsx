@@ -10,21 +10,23 @@ import { formatDuration } from "@/domain/timers";
 import { quoteForMoment } from "@/domain/quotes";
 import { useApp } from "@/lib/store/app-store";
 import { useQuickAdd } from "@/components/tasks/quick-add";
+import { useT } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 
-function greeting(now = new Date()): string {
+function greetingKey(now = new Date()): "greetingMorning" | "greetingAfternoon" | "greetingEvening" | "greetingNight" {
   const h = now.getHours();
-  if (h < 5) return "Good night";
-  if (h < 12) return "Good morning";
-  if (h < 18) return "Good afternoon";
-  return "Good evening";
+  if (h < 5) return "greetingNight";
+  if (h < 12) return "greetingMorning";
+  if (h < 18) return "greetingAfternoon";
+  return "greetingEvening";
 }
 
 export default function OverviewPage() {
   const { habits, completions, tasks, timers, sessions, toggleHabitDate, toggleTaskComplete, createTimer, startTimer } =
     useApp();
+  const { t } = useT();
   const { openAdd } = useQuickAdd();
   const today = todayKey();
 
@@ -36,15 +38,15 @@ export default function OverviewPage() {
   const dayStart = useMemo(() => new Date(`${today}T00:00:00`).getTime(), [today]);
   const todaysSessions = sessions.filter((s) => s.startedAt >= dayStart);
   const focusSecToday = todaysSessions.reduce((a, s) => a + s.elapsedSec, 0);
-  const running = timers.filter((t) => t.status === "running");
+  const running = timers.filter((tm) => tm.status === "running");
 
-  const overdue = tasks.filter((t) => t.status !== "completed" && t.dueDate && t.dueDate < today);
-  const dueToday = tasks.filter((t) => t.status !== "completed" && (!t.dueDate || t.dueDate === today));
-  const upcoming = tasks.filter((t) => t.status !== "completed" && t.dueDate && t.dueDate > today).slice(0, 4);
-  const doneToday = tasks.filter((t) => t.status === "completed").slice(0, 4);
+  const overdue = tasks.filter((x) => x.status !== "completed" && x.dueDate && x.dueDate < today);
+  const dueToday = tasks.filter((x) => x.status !== "completed" && (!x.dueDate || x.dueDate === today));
+  const upcoming = tasks.filter((x) => x.status !== "completed" && x.dueDate && x.dueDate > today).slice(0, 4);
+  const doneToday = tasks.filter((x) => x.status === "completed").slice(0, 4);
 
   const focusOnTask = (taskId: string) => {
-    const existing = timers.find((t) => t.taskId === taskId && (t.status === "idle" || t.status === "paused"));
+    const existing = timers.find((x) => x.taskId === taskId && (x.status === "idle" || x.status === "paused"));
     if (existing) {
       startTimer(existing.id);
     } else {
@@ -56,12 +58,12 @@ export default function OverviewPage() {
   return (
     <div className="flex flex-col gap-4">
       {/* Welcome */}
-      <section className="rounded-xl border bg-card p-4">
-        <p className="text-xs text-muted-foreground">{greeting()}, here is your day.</p>
-        <h2 className="mt-0.5 text-xl font-bold tracking-tight">
-          {rate.total === 0 ? "Plan one small win today" : `${rate.done} of ${rate.total} habits done`}
+      <section className="rounded-xl border bg-card p-4 sm:p-5">
+        <p className="text-xs font-medium text-muted-foreground">{t.overview[greetingKey()]}, {t.overview.daySubtitle}</p>
+        <h2 className="font-display mt-1 text-2xl font-black tracking-tight sm:text-3xl">
+          {rate.total === 0 ? t.overview.planWin : `${rate.done} ${t.overview.of} ${rate.total} ${t.overview.habitsDone}`}
         </h2>
-        <p lang="ar" dir="rtl" className="mt-2 text-right text-sm">{quote.arabicText}</p>
+        <p lang="ar" dir="rtl" className="mt-3 border-s-2 border-accent ps-3 text-right text-[15px] font-medium leading-relaxed">{quote.arabicText}</p>
         <p className="mt-1 text-xs text-muted-foreground">
           “{quote.englishTranslation}” — {quote.scholar} <span className="opacity-70">({quote.source})</span>
         </p>
@@ -72,14 +74,14 @@ export default function OverviewPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Today&apos;s habits</CardTitle>
+              <CardTitle>{t.overview.todaysHabits}</CardTitle>
               <Link href="/habits" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                All habits <ArrowRight size={12} />
+                {t.overview.allHabits} <ArrowRight size={12} className="rtl:rotate-180" />
               </Link>
             </div>
             {rate.total > 0 && (
-              <p className="text-xs text-muted-foreground" aria-live="polite">
-                {rate.done} of {rate.total} habits completed — {Math.round((rate.rate ?? 0) * 100)}%
+              <p className="text-sm font-semibold tabular-nums" aria-live="polite">
+                {rate.done} {t.overview.of} {rate.total} {t.overview.habitsDone} — {Math.round((rate.rate ?? 0) * 100)}% {t.overview.completedPct}
               </p>
             )}
             {rate.total > 0 && <Progress value={rate.rate ?? 0} />}
@@ -87,7 +89,7 @@ export default function OverviewPage() {
           <CardContent className="flex flex-col gap-2">
             {habitRows.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                No habits scheduled today. <Link href="/habits" className="font-medium text-primary hover:underline">Create one</Link>.
+                {t.overview.noHabitsToday} <Link href="/habits" className="font-medium text-primary hover:underline">{t.overview.createOne}</Link>.
               </p>
             )}
             {habitRows.map(({ habit, state }) => (
@@ -95,7 +97,7 @@ export default function OverviewPage() {
                 key={habit.id}
                 onClick={() => toggleHabitDate(habit.id, today)}
                 aria-pressed={state === "completed"}
-                className="flex items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:bg-secondary"
+                className="flex items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:bg-secondary rtl:text-right"
               >
                 {state === "completed" ? (
                   <CheckCircle2 size={20} className="shrink-0 text-primary" aria-hidden />
@@ -103,12 +105,12 @@ export default function OverviewPage() {
                   <Circle size={20} className="shrink-0 text-muted-foreground" aria-hidden />
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className={state === "completed" ? "font-medium line-through opacity-70" : "font-medium"}>
+                  <span className={state === "completed" ? "font-medium line-through opacity-70" : "font-semibold"}>
                     {habit.icon ? `${habit.icon} ` : ""}{habit.name}
                   </span>
-                  {habit.category && <span className="ml-2 text-[11px] text-muted-foreground">{habit.category}</span>}
+                  {habit.category && <span className="ms-2 text-[11px] font-normal text-muted-foreground">{habit.category}</span>}
                 </span>
-                {!habit.requiredForStreak && <Badge tone="muted">optional</Badge>}
+                {!habit.requiredForStreak && <Badge tone="muted">{t.common.optional}</Badge>}
               </button>
             ))}
           </CardContent>
@@ -118,34 +120,34 @@ export default function OverviewPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Today&apos;s tasks</CardTitle>
+              <CardTitle>{t.overview.todaysTasks}</CardTitle>
               <Link href="/tasks" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                All tasks <ArrowRight size={12} />
+                {t.overview.allTasks} <ArrowRight size={12} className="rtl:rotate-180" />
               </Link>
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             {overdue.length > 0 && (
               <div>
-                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-destructive">Overdue</p>
-                {overdue.slice(0, 3).map((t) => (
-                  <TaskRow key={t.id} taskId={t.id} title={t.title} priority={t.priority} completed={false}
-                    onToggle={() => toggleTaskComplete(t.id)} onFocus={() => focusOnTask(t.id)} />
+                <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-destructive">{t.overview.overdue}</p>
+                {overdue.slice(0, 3).map((x) => (
+                  <TaskRow key={x.id} title={x.title} priority={x.priority}
+                    onToggle={() => toggleTaskComplete(x.id)} onFocus={() => focusOnTask(x.id)} />
                 ))}
               </div>
             )}
             {dueToday.length === 0 && overdue.length === 0 ? (
               <p className="text-xs text-muted-foreground">
-                Nothing due today. <button onClick={openAdd} className="font-medium text-primary hover:underline">Add a task</button>.
+                {t.overview.nothingDue} <button onClick={openAdd} className="font-medium text-primary hover:underline">{t.common.addTask}</button>.
               </p>
             ) : (
-              dueToday.slice(0, 5).map((t) => (
-                <TaskRow key={t.id} taskId={t.id} title={t.title} priority={t.priority} completed={false}
-                  onToggle={() => toggleTaskComplete(t.id)} onFocus={() => focusOnTask(t.id)} />
+              dueToday.slice(0, 5).map((x) => (
+                <TaskRow key={x.id} title={x.title} priority={x.priority}
+                  onToggle={() => toggleTaskComplete(x.id)} onFocus={() => focusOnTask(x.id)} />
               ))
             )}
             {upcoming.length > 0 && (
-              <p className="text-[11px] text-muted-foreground">{upcoming.length} upcoming · {doneToday.length} completed</p>
+              <p className="text-[11px] text-muted-foreground">{upcoming.length} {t.overview.upcomingNC} · {doneToday.length} {t.overview.completedN}</p>
             )}
           </CardContent>
         </Card>
@@ -154,27 +156,27 @@ export default function OverviewPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Focus today</CardTitle>
+              <CardTitle>{t.overview.focusToday}</CardTitle>
               <Link href="/focus" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                Open focus <ArrowRight size={12} />
+                {t.overview.openFocus} <ArrowRight size={12} className="rtl:rotate-180" />
               </Link>
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold tabular-nums">{formatDuration(focusSecToday)}</span>
-              <span className="text-xs text-muted-foreground">{todaysSessions.length} session{todaysSessions.length === 1 ? "" : "s"}</span>
+              <span className="text-4xl font-black tabular-nums">{formatDuration(focusSecToday)}</span>
+              <span className="text-xs text-muted-foreground">{todaysSessions.length} {todaysSessions.length === 1 ? t.overview.session : t.overview.sessions}</span>
             </div>
             {running.length > 0 ? (
               <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
-                <Timer size={14} className="text-accent" /> {running.length} timer{running.length === 1 ? "" : "s"} running
+                <Timer size={14} className="text-accent" /> {running.length} {running.length === 1 ? t.overview.timer : t.overview.timers} {t.overview.timersRunning}
               </p>
             ) : (
               <Link
                 href="/focus"
-                className="inline-flex h-8 w-fit items-center gap-2 rounded-md bg-accent px-3 text-xs font-medium text-accent-foreground hover:opacity-90"
+                className="inline-flex h-8 w-fit items-center gap-2 rounded-md bg-accent px-3 text-xs font-bold text-accent-foreground hover:opacity-90"
               >
-                <Play size={14} /> Start focusing
+                <Play size={14} /> {t.overview.startFocusing}
               </Link>
             )}
           </CardContent>
@@ -184,32 +186,32 @@ export default function OverviewPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Streak</CardTitle>
+              <CardTitle>{t.overview.streak}</CardTitle>
               <Link href="/habits" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                Heatmap <ArrowRight size={12} />
+                {t.overview.heatmap} <ArrowRight size={12} className="rtl:rotate-180" />
               </Link>
             </div>
           </CardHeader>
           <CardContent>
             {!streak.hasRequiredHabits ? (
               <p className="text-xs text-muted-foreground">
-                Mark a habit as “required for streak” to start your streak. <Link href="/habits" className="font-medium text-primary hover:underline">Set it up</Link>.
+                {t.overview.noStreakSetup} <Link href="/habits" className="font-medium text-primary hover:underline">{t.overview.setItUp}</Link>.
               </p>
             ) : (
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
                   <Flame size={28} className="text-accent" aria-hidden />
                   <div>
-                    <p className="text-2xl font-bold leading-none">{streak.current}</p>
-                    <p className="text-[11px] text-muted-foreground">day streak</p>
+                    <p className="text-3xl font-black leading-none tabular-nums">{streak.current}</p>
+                    <p className="text-[11px] text-muted-foreground">{t.overview.dayStreak}</p>
                   </div>
                 </div>
                 <div>
-                  <p className="text-2xl font-bold leading-none">{streak.best}</p>
-                  <p className="text-[11px] text-muted-foreground">best</p>
+                  <p className="text-3xl font-black leading-none tabular-nums">{streak.best}</p>
+                  <p className="text-[11px] text-muted-foreground">{t.overview.best}</p>
                 </div>
                 <Badge tone={streak.todayVerdict === "success" ? "success" : "muted"}>
-                  {streak.todayVerdict === "success" ? "Today complete" : streak.todayVerdict === "pending" ? "Today in progress" : streak.todayVerdict}
+                  {streak.todayVerdict === "success" ? t.overview.todayComplete : streak.todayVerdict === "pending" ? t.overview.todayInProgress : streak.todayVerdict}
                 </Badge>
               </div>
             )}
@@ -226,21 +228,21 @@ function TaskRow({
   onToggle,
   onFocus,
 }: {
-  taskId: string;
   title: string;
   priority: string;
-  completed: boolean;
   onToggle: () => void;
   onFocus: () => void;
 }) {
+  const { t } = useT();
+  const priorityLabel = priority === "high" ? t.tasks.high : priority === "medium" ? t.tasks.medium : t.tasks.low;
   return (
     <div className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
-      <button onClick={onToggle} aria-label={`Complete ${title}`} className="shrink-0">
+      <button onClick={onToggle} aria-label={`${t.overview.completeAction} ${title}`} className="shrink-0">
         <Circle size={18} className="text-muted-foreground" />
       </button>
-      <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
-      <Badge tone={priority === "high" ? "warn" : priority === "medium" ? "default" : "muted"}>{priority}</Badge>
-      <button onClick={onFocus} aria-label={`Focus on ${title}`} className="shrink-0 rounded-md p-1 hover:bg-secondary">
+      <span className="min-w-0 flex-1 truncate font-semibold">{title}</span>
+      <Badge tone={priority === "high" ? "warn" : priority === "medium" ? "default" : "muted"}>{priorityLabel}</Badge>
+      <button onClick={onFocus} aria-label={`${t.overview.focusOn} ${title}`} className="shrink-0 rounded-md p-1 hover:bg-secondary">
         <Play size={15} className="text-primary" />
       </button>
     </div>

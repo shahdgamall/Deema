@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
           <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
             <div className="flex min-w-0 flex-1 items-center gap-2">
-              <DeemaLogo className="h-6 md:hidden" />
+              <DeemaLogo variant="mark" className="h-7 md:hidden" />
               <div className="min-w-0 flex-1">
                 <h1 className="font-display truncate text-xl font-bold">{current?.label ?? t.appName}</h1>
                 <p className="text-xs text-muted-foreground">{formatDisplayDate(today, locale)}</p>

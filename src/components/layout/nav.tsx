@@ -7,6 +7,8 @@ import {
   CheckSquare,
   Flame,
   Home,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Repeat2,
   Settings,
@@ -46,22 +48,53 @@ export function useTodaySummary() {
 export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
   const pathname = usePathname();
   const { t, num } = useT();
+  const { preferences, updatePreferences } = useApp();
   const NAV = useNavItems();
   const { rate, streak } = useTodaySummary();
+  const collapsed = preferences.sidebarCollapsed ?? false;
+  const toggle = () => updatePreferences({ sidebarCollapsed: !collapsed });
+
   return (
-    <aside className="hidden w-64 shrink-0 flex-col gap-4 border-r bg-card p-4 text-card-foreground md:flex">
-      <Link href="/" className="flex items-center gap-2 px-1">
-        <span className="font-display flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-lg font-black text-primary-foreground">
-          D
-        </span>
-        <span className="font-display text-lg font-bold tracking-tight">{t.appName}</span>
-      </Link>
+    <aside
+      className={cn(
+        "hidden shrink-0 flex-col gap-4 border-e bg-card p-3 text-card-foreground transition-[width] md:flex",
+        collapsed ? "w-[68px] items-center" : "w-64",
+      )}
+    >
+      <div className={cn("flex w-full items-center gap-2", collapsed ? "flex-col" : "px-1")}>
+        <Link href="/" className="flex items-center gap-2" aria-label={t.appName}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/deema-logo.svg" alt="" aria-hidden className="h-7 w-auto shrink-0 text-foreground" />
+          {!collapsed && <span className="font-display text-lg font-bold tracking-tight">{t.appName}</span>}
+        </Link>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={toggle}
+          aria-label={collapsed ? t.nav.expand : t.nav.collapse}
+          aria-expanded={!collapsed}
+          title={collapsed ? t.nav.expand : t.nav.collapse}
+          className={cn(!collapsed && "ms-auto")}
+        >
+          {collapsed ? (
+            <PanelLeftOpen size={18} className="rtl:-scale-x-100" />
+          ) : (
+            <PanelLeftClose size={18} className="rtl:-scale-x-100" />
+          )}
+        </Button>
+      </div>
 
-      <Button variant="accent" onClick={onAddTask} className="w-full">
-        <Plus size={16} /> {t.common.addTask}
-      </Button>
+      {collapsed ? (
+        <Button variant="accent" size="icon" onClick={onAddTask} aria-label={t.common.addTask} title={t.common.addTask}>
+          <Plus size={18} />
+        </Button>
+      ) : (
+        <Button variant="accent" onClick={onAddTask} className="w-full">
+          <Plus size={16} /> {t.common.addTask}
+        </Button>
+      )}
 
-      <nav aria-label="Primary" className="flex flex-col gap-1">
+      <nav aria-label="Primary" className={cn("flex flex-col gap-1", collapsed && "items-center")}>
         {NAV.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (
@@ -69,32 +102,44 @@ export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
+              title={collapsed ? item.label : undefined}
+              aria-label={collapsed ? item.label : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                collapsed && "justify-center px-2.5",
                 active ? "bg-primary text-primary-foreground" : "hover:bg-secondary",
               )}
             >
               <item.icon size={18} aria-hidden />
-              {item.label}
+              {!collapsed && item.label}
             </Link>
           );
         })}
       </nav>
 
-      <div className="mt-auto flex flex-col gap-2 rounded-xl bg-secondary p-3">
-        <div className="flex items-center gap-2 text-xs font-semibold">
-          <Flame size={14} className="text-accent" aria-hidden />
-          {t.overview.streak}: {streak.hasRequiredHabits ? `${num(streak.current)} ${t.overview.dayStreak}` : t.habits.noStreakTitle}
+      {collapsed ? (
+        <div className="mt-auto flex flex-col items-center gap-1 rounded-xl bg-secondary p-2" title={`${t.overview.streak}: ${streak.hasRequiredHabits ? num(streak.current) : "—"}`}>
+          <Flame size={16} className="text-primary" aria-hidden />
+          <span className="text-[11px] font-black tabular-nums">
+            {streak.hasRequiredHabits ? num(streak.current) : "–"}
+          </span>
         </div>
-        <p className="text-[11px] text-muted-foreground">
-          {rate.total === 0
-            ? t.overview.noHabitsToday
-            : `${num(rate.done)} ${t.overview.of} ${num(rate.total)} ${t.overview.habitsDone}`}
-        </p>
-        <Link href="/habits" className="text-[11px] font-medium text-primary underline-offset-2 hover:underline">
-          {t.overview.heatmap}
-        </Link>
-      </div>
+      ) : (
+        <div className="mt-auto flex flex-col gap-2 rounded-xl bg-secondary p-3">
+          <div className="flex items-center gap-2 text-xs font-semibold">
+            <Flame size={14} className="text-primary" aria-hidden />
+            {t.overview.streak}: {streak.hasRequiredHabits ? `${num(streak.current)} ${t.overview.dayStreak}` : t.habits.noStreakTitle}
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            {rate.total === 0
+              ? t.overview.noHabitsToday
+              : `${num(rate.done)} ${t.overview.of} ${num(rate.total)} ${t.overview.habitsDone}`}
+          </p>
+          <Link href="/habits" className="text-[11px] font-medium text-primary underline-offset-2 hover:underline">
+            {t.overview.heatmap}
+          </Link>
+        </div>
+      )}
     </aside>
   );
 }

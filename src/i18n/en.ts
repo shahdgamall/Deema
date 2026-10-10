@@ -1,7 +1,7 @@
 /** English strings. `Dict` is the source of truth — ar.ts must satisfy it. */
 
 export const en = {
-  appName: "DailyOS",
+  appName: "Deema",
   nav: {
     overview: "Overview",
     tasks: "My Tasks",
@@ -9,6 +9,8 @@ export const en = {
     focus: "Focus",
     analytics: "Analytics",
     settings: "Settings",
+    expand: "Expand sidebar",
+    collapse: "Collapse sidebar",
   },
   common: {
     add: "Add",
@@ -27,8 +29,9 @@ export const en = {
     all: "All",
     optional: "optional",
     required: "required",
-    loading: "Loading DailyOS…",
+    loading: "Loading Deema…",
     today: "Today",
+    back: "Back",
   },
   header: {
     quickAdd: "Quick add task",
@@ -114,6 +117,7 @@ export const en = {
     editNote: "Edit note",
     noteEditedAt: "edited",
     focusSessions: "Focus sessions",
+    sessionPartial: "Partial",
     min: "min",
     moveToTodo: "Move to To do",
     startProgress: "Start progress",
@@ -218,6 +222,8 @@ export const en = {
     finishedAnnounce: "finished and the next phase is ready.",
     removeTitle: "Remove timer?",
     removeMsg: "If this focus timer has 60+ seconds of real work recorded, a partial session is kept for analytics.",
+    openFull: "Open fullscreen focus",
+    sessionTask: "Focusing on",
   },
   analytics: {
     thisWeek: "This week",
@@ -231,7 +237,7 @@ export const en = {
     comparedWith: "compared with",
     localDates: "local calendar dates",
     noData: "No data for this period",
-    noDataMsg: "Focus sessions, completed tasks and scheduled habits will appear here once you start using DailyOS.",
+    noDataMsg: "Focus sessions, completed tasks and scheduled habits will appear here once you start using Deema.",
     focusTime: "Focus time",
     focusSessionsKpi: "Focus sessions",
     tasksDone: "Tasks done",
@@ -282,7 +288,7 @@ export const en = {
     here: "here",
     importBtn: "Import & replace",
     importOk: "Import successful.",
-    resetTitle: "Reset all DailyOS data?",
+    resetTitle: "Reset all Deema data?",
     resetMsg: "This permanently deletes habits, tasks, notes, timers and analytics on this device. Export a backup first if you want to keep anything.",
     resetConfirm: "Reset everything",
     saveError: "Couldn't save data — browser storage may be full or blocked. Export a backup from below.",

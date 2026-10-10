@@ -2,7 +2,7 @@ import type { Dict } from "./en";
 
 /** Arabic strings — must satisfy Dict so keys can never drift. */
 export const ar: Dict = {
-  appName: "ديلي أو إس",
+  appName: "ديمة",
   nav: {
     overview: "نظرة عامة",
     tasks: "مهامي",
@@ -10,6 +10,8 @@ export const ar: Dict = {
     focus: "التركيز",
     analytics: "التحليلات",
     settings: "الإعدادات",
+    expand: "توسيع القائمة",
+    collapse: "طي القائمة",
   },
   common: {
     add: "إضافة",
@@ -28,8 +30,9 @@ export const ar: Dict = {
     all: "الكل",
     optional: "اختيارية",
     required: "أساسية",
-    loading: "جارٍ تحميل ديلي أو إس…",
+    loading: "جارٍ تحميل ديمة…",
     today: "اليوم",
+    back: "رجوع",
   },
   header: {
     quickAdd: "إضافة سريعة لمهمة",
@@ -115,6 +118,7 @@ export const ar: Dict = {
     editNote: "تعديل الملاحظة",
     noteEditedAt: "عُدلت",
     focusSessions: "جلسات التركيز",
+    sessionPartial: "جزئية",
     min: "دقيقة",
     moveToTodo: "نقل إلى للإنجاز",
     startProgress: "بدء التنفيذ",
@@ -219,6 +223,8 @@ export const ar: Dict = {
     finishedAnnounce: "انتهى والمرحلة التالية جاهزة.",
     removeTitle: "إزالة المؤقت؟",
     removeMsg: "إذا سجل مؤقت التركيز ٦٠ ثانية فأكثر من عمل حقيقي، تُحفظ جلسة جزئية للتحليلات.",
+    openFull: "فتح التركيز بملء الشاشة",
+    sessionTask: "تركيز على",
   },
   analytics: {
     thisWeek: "هذا الأسبوع",
@@ -232,7 +238,7 @@ export const ar: Dict = {
     comparedWith: "مقارنة مع",
     localDates: "التقويم المحلي",
     noData: "لا بيانات لهذه الفترة",
-    noDataMsg: "ستظهر جلسات التركيز والمهام المنجزة والعادات المجدولة هنا عندما تبدأ استخدام ديلي أو إس.",
+    noDataMsg: "ستظهر جلسات التركيز والمهام المنجزة والعادات المجدولة هنا عندما تبدأ استخدام ديمة.",
     focusTime: "وقت التركيز",
     focusSessionsKpi: "جلسات التركيز",
     tasksDone: "مهام منجزة",
@@ -283,7 +289,7 @@ export const ar: Dict = {
     here: "هنا",
     importBtn: "استيراد واستبدال",
     importOk: "تم الاستيراد بنجاح.",
-    resetTitle: "مسح كل بيانات ديلي أو إس؟",
+    resetTitle: "مسح كل بيانات ديمة؟",
     resetMsg: "سيحذف هذا نهائيًا العادات والمهام والملاحظات والمؤقتات والتحليلات على هذا الجهاز. صدّر نسخة أولًا إن أردت الاحتفاظ بشيء.",
     resetConfirm: "مسح كل شيء",
     saveError: "تعذر حفظ البيانات — قد تكون مساحة التخزين ممتلئة أو محظورة. صدّر نسخة من الأسفل.",

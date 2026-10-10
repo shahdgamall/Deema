@@ -18,16 +18,20 @@ import { todayKey } from "@/domain/dates";
 import { dailyCompletionRate } from "@/domain/habits";
 import { calculateStreak } from "@/domain/streak";
 import { useApp } from "@/lib/store/app-store";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 
-export const NAV = [
-  { href: "/", label: "Overview", icon: Home },
-  { href: "/tasks", label: "My Tasks", icon: CheckSquare },
-  { href: "/habits", label: "Habits", icon: Repeat2 },
-  { href: "/focus", label: "Focus", icon: Timer },
-  { href: "/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/settings", label: "Settings", icon: Settings },
-];
+export function useNavItems() {
+  const { t } = useT();
+  return [
+    { href: "/", label: t.nav.overview, icon: Home },
+    { href: "/tasks", label: t.nav.tasks, icon: CheckSquare },
+    { href: "/habits", label: t.nav.habits, icon: Repeat2 },
+    { href: "/focus", label: t.nav.focus, icon: Timer },
+    { href: "/analytics", label: t.nav.analytics, icon: BarChart3 },
+    { href: "/settings", label: t.nav.settings, icon: Settings },
+  ];
+}
 
 export function useTodaySummary() {
   const { habits, completions } = useApp();
@@ -41,18 +45,20 @@ export function useTodaySummary() {
 
 export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
   const pathname = usePathname();
+  const { t } = useT();
+  const NAV = useNavItems();
   const { rate, streak } = useTodaySummary();
   return (
     <aside className="hidden w-64 shrink-0 flex-col gap-4 border-r bg-card p-4 text-card-foreground md:flex">
       <Link href="/" className="flex items-center gap-2 px-1">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-lg font-bold text-primary-foreground">
+        <span className="font-display flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-lg font-black text-primary-foreground">
           D
         </span>
-        <span className="text-base font-bold tracking-tight">DailyOS</span>
+        <span className="font-display text-lg font-bold tracking-tight">{t.appName}</span>
       </Link>
 
       <Button variant="accent" onClick={onAddTask} className="w-full">
-        <Plus size={16} /> Add Task
+        <Plus size={16} /> {t.common.addTask}
       </Button>
 
       <nav aria-label="Primary" className="flex flex-col gap-1">
@@ -78,15 +84,15 @@ export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
       <div className="mt-auto flex flex-col gap-2 rounded-xl bg-secondary p-3">
         <div className="flex items-center gap-2 text-xs font-semibold">
           <Flame size={14} className="text-accent" aria-hidden />
-          Streak: {streak.hasRequiredHabits ? `${streak.current} day${streak.current === 1 ? "" : "s"}` : "not set up"}
+          {t.overview.streak}: {streak.hasRequiredHabits ? `${streak.current} ${t.overview.dayStreak}` : t.habits.noStreakTitle}
         </div>
         <p className="text-[11px] text-muted-foreground">
           {rate.total === 0
-            ? "No habits scheduled today."
-            : `${rate.done} of ${rate.total} habits done`}
+            ? t.overview.noHabitsToday
+            : `${rate.done} ${t.overview.of} ${rate.total} ${t.overview.habitsDone}`}
         </p>
         <Link href="/habits" className="text-[11px] font-medium text-primary underline-offset-2 hover:underline">
-          View heatmap
+          {t.overview.heatmap}
         </Link>
       </div>
     </aside>
@@ -95,6 +101,7 @@ export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
 
 export function BottomNav() {
   const pathname = usePathname();
+  const NAV = useNavItems();
   const items = NAV.slice(0, 5);
   return (
     <nav

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Quote as QuoteIcon, RefreshCw } from "lucide-react";
 import { ROTATION_WINDOW_MS, nextQuote, quoteForMoment, QUOTES } from "@/domain/quotes";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 
 /** Deterministic quote for an explicit moment — stable within each 3-hour window. */
@@ -20,6 +21,7 @@ export function useRotatingQuote(now: number) {
 
 export function QuoteStrip() {
   const [now] = useState(() => Date.now());
+  const { t } = useT();
   const { quote, next } = useRotatingQuote(now);
   return (
     <div className="flex items-start gap-2 rounded-xl bg-secondary px-3 py-2 text-xs">
@@ -32,7 +34,7 @@ export function QuoteStrip() {
           “{quote.englishTranslation}” — {quote.scholar}
         </p>
       </div>
-      <Button variant="ghost" size="icon" onClick={next} aria-label="Show another quote" className="h-7 w-7 shrink-0">
+      <Button variant="ghost" size="icon" onClick={next} aria-label={t.quote.next} className="h-7 w-7 shrink-0">
         <RefreshCw size={14} />
       </Button>
     </div>

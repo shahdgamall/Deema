@@ -30,7 +30,7 @@ export function QuoteStrip() {
         <p lang="ar" dir="rtl" className="truncate text-right font-medium" title={quote.arabicText}>
           {quote.arabicText}
         </p>
-        <p className="truncate text-muted-foreground">
+        <p dir="auto" className="truncate text-muted-foreground">
           “{quote.englishTranslation}” — {quote.scholar}
         </p>
       </div>

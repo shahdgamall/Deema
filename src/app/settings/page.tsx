@@ -49,7 +49,7 @@ export default function SettingsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `dailyos-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `deema-export-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -183,7 +183,7 @@ export default function SettingsPage() {
           {habits.filter((h) => h.status === "active").map((h) => (
             <label key={h.id} className="flex items-center gap-2 rounded-lg border px-3 py-2">
               <input type="checkbox" checked={h.requiredForStreak} onChange={(e) => updateHabit(h.id, { requiredForStreak: e.target.checked })} className="h-4 w-4 accent-primary" />
-              <span className="flex-1 font-semibold">{h.name}</span>
+              <span dir="auto" className="flex-1 font-semibold">{h.name}</span>
               <Badge tone={h.requiredForStreak ? "success" : "muted"}>{h.requiredForStreak ? t.common.required : t.common.optional}</Badge>
             </label>
           ))}

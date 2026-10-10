@@ -51,7 +51,7 @@ export function Dialog({
         )}
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold">{title}</h2>
+          <h2 className="font-display text-lg font-bold" dir="auto">{title}</h2>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label={t.common.close}>
             <X size={18} />
           </Button>

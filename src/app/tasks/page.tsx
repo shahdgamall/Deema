@@ -126,7 +126,7 @@ export default function TasksPage() {
               </p>
               {filtered.filter((x) => x.status === s).map((x) => (
                 <button key={x.id} onClick={() => setSelectedId(x.id)} className="rounded-lg border bg-card p-3 text-start text-sm hover:shadow-sm">
-                  <span className="font-semibold">{x.title}</span>
+                  <span dir="auto" className="font-semibold">{x.title}</span>
                   <span className="mt-1.5 flex gap-1.5">
                     <PriorityBadge priority={x.priority} />
                     {x.dueDate && <Badge tone="outline">{x.dueDate}</Badge>}
@@ -168,7 +168,7 @@ function TaskListRow({ task, statusLabel, onOpen }: { task: Task; statusLabel: s
         {done ? <CheckCircle2 size={20} className="text-primary" /> : <Circle size={20} className="text-muted-foreground" />}
       </button>
       <button onClick={onOpen} className="min-w-0 flex-1 text-start">
-        <span className={cn("block truncate text-sm font-semibold", done && "line-through")}>{task.title}</span>
+        <span dir="auto" className={cn("block truncate text-sm font-semibold", done && "line-through")}>{task.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
           {task.dueDate && (
             <span className={cn("inline-flex items-center gap-0.5", overdue && "font-bold text-destructive")}>
@@ -235,7 +235,7 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
         {task.dueDate && <Badge tone="outline">{task.dueDate}{task.dueTime ? ` · ${task.dueTime}` : ""}</Badge>}
         {task.category && <Badge tone="outline">{task.category}</Badge>}
       </div>
-      {task.description && <p className="mt-2 whitespace-pre-wrap text-sm">{task.description}</p>}
+      {task.description && <p dir="auto" className="mt-2 whitespace-pre-wrap text-sm">{task.description}</p>}
 
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => toggleTaskComplete(task.id)}>
@@ -280,7 +280,7 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
                 </div>
               ) : (
                 <>
-                  <p className="whitespace-pre-wrap text-sm">{n.content}</p>
+                  <p dir="auto" className="whitespace-pre-wrap text-sm">{n.content}</p>
                   <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
                     <span>{new Date(n.updatedAt).toLocaleString()}</span>
                     <button className="font-medium text-primary hover:underline" onClick={() => { setEditingNoteId(n.id); setEditingContent(n.content); }}>
@@ -303,7 +303,7 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
           <ul className="mt-2 flex flex-col gap-1 text-xs text-muted-foreground">
             {taskSessions.slice(0, 6).map((s) => (
               <li key={s.id}>
-                {new Date(s.startedAt).toLocaleDateString()} · {Math.round(s.elapsedSec / 60)} {t.tasks.min} · {s.status}
+                {new Date(s.startedAt).toLocaleDateString()} · {num(Math.round(s.elapsedSec / 60))} {t.tasks.min} · {s.status === "completed" ? t.tasks.completed : t.tasks.sessionPartial}
               </li>
             ))}
           </ul>

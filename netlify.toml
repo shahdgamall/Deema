@@ -1,0 +1,10 @@
+# Netlify build settings for Deema (Next.js 16 App Router).
+# The Next.js Runtime is auto-detected — do NOT set publish to out/ or build/.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Next 16 needs modern Node; the heap bump prevents OOM on large builds.
+  NODE_VERSION = "22"
+  NODE_OPTIONS = "--max-old-space-size=4096"

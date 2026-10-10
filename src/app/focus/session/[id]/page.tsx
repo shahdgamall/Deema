@@ -184,13 +184,10 @@ export default function FocusSessionPage() {
         </div>
       </div>
 
-      {/* icon-only controls, primary centered */}
-      <div className="relative flex items-center justify-center gap-2">
+      {/* icon-only controls: reset · PRIMARY · next, tight under the ring */}
+      <div className="relative flex items-center justify-center gap-5">
         <button onClick={() => resetTimer(timer.id)} aria-label={t.focus.resetTimer} title={t.focus.resetTimer} className="rounded-full p-2.5 text-white/85 hover:bg-white/10">
           <RotateCcw size={18} />
-        </button>
-        <button onClick={() => skipTimer(timer.id)} aria-label={t.focus.skipPhase} title={t.focus.skipPhase} className="rounded-full p-2.5 text-white/85 hover:bg-white/10">
-          <SkipForward size={18} className="rtl:-scale-x-100" />
         </button>
         {running ? (
           <button
@@ -211,8 +208,9 @@ export default function FocusSessionPage() {
             <Play size={24} />
           </button>
         )}
-        <span className="w-9" aria-hidden />
-        <span className="w-9" aria-hidden />
+        <button onClick={() => skipTimer(timer.id)} aria-label={t.focus.skipPhase} title={t.focus.skipPhase} className="rounded-full p-2.5 text-white/85 hover:bg-white/10">
+          <SkipForward size={18} className="rtl:-scale-x-100" />
+        </button>
       </div>
 
       {/* encouragement */}

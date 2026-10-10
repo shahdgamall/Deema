@@ -20,11 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // Fullscreen pomodoro sessions render edge-to-edge, outside the shell.
   if (pathname?.startsWith("/focus/session/")) {
-    return (
-      <div className="min-h-dvh bg-background p-2 sm:p-4">
-        <div className="mx-auto w-full max-w-4xl">{children}</div>
-      </div>
-    );
+    return <div className="min-h-dvh bg-background">{children}</div>;
   }
 
   return (

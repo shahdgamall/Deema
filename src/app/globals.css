@@ -121,13 +121,19 @@ html[lang="ar"] .font-display {
   line-height: 1.6;
 }
 
-/* Brand mark: pure black in light, pure white in dark — always.
+/* Brand mark swap: black artwork in light, white artwork in dark.
    Plain CSS (not utilities) so it can never lose a specificity battle. */
-.deema-logo {
-  color: #000;
+.logo-light-img {
+  display: inline;
 }
-.dark .deema-logo {
-  color: #fff;
+.logo-dark-img {
+  display: none;
+}
+.dark .logo-light-img {
+  display: none;
+}
+.dark .logo-dark-img {
+  display: inline;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Deema — Habits, Tasks & Focus",
   description:
     "A calm personal productivity system: daily habits, tasks, Pomodoro focus timers and real analytics.",
-  icons: { icon: "/deema-logo.svg" },
+  icons: { icon: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {

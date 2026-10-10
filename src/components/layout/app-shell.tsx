@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useNavItems, BottomNav, Sidebar } from "@/components/layout/nav";
+import { DeemaLogo } from "@/components/layout/deema-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LocaleToggle } from "@/components/layout/locale-toggle";
 import { useQuickAdd } from "@/components/tasks/quick-add";
@@ -33,8 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
           <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
             <div className="flex min-w-0 flex-1 items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/deema-logo.svg" alt="" aria-hidden className="deema-logo h-6 w-auto shrink-0 md:hidden" />
+              <DeemaLogo className="h-6 md:hidden" />
               <div className="min-w-0 flex-1">
                 <h1 className="font-display truncate text-xl font-bold">{current?.label ?? t.appName}</h1>
                 <p className="text-xs text-muted-foreground">{formatDisplayDate(today, locale)}</p>

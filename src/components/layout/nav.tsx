@@ -21,6 +21,7 @@ import { dailyCompletionRate } from "@/domain/habits";
 import { calculateStreak } from "@/domain/streak";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
+import { DeemaLogo } from "@/components/layout/deema-logo";
 import { Button } from "@/components/ui/button";
 
 export function useNavItems() {
@@ -63,8 +64,7 @@ export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
     >
       <div className={cn("flex w-full items-center gap-2", collapsed ? "flex-col" : "px-1")}>
         <Link href="/" className="flex items-center gap-2" aria-label={t.appName}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/deema-logo.svg" alt="" aria-hidden className="deema-logo h-14 w-auto shrink-0" />
+          <DeemaLogo className="h-14" />
           {!collapsed && <span className="font-display text-lg font-bold tracking-tight opacity-0">{t.appName}</span>}
         </Link>
         <Button

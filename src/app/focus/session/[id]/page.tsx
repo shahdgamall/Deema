@@ -116,7 +116,7 @@ export default function FocusSessionPage() {
   };
 
   return (
-    <div className="relative flex h-dvh flex-col items-center justify-between overflow-hidden px-4 pb-3 pt-2 text-white">
+    <div className="relative grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto_auto_auto] items-center justify-items-center overflow-hidden px-4 pb-3 pt-2 text-white">
       {/* full-bleed backdrop (absolute: stays above the wrapper background) */}
       <div className="absolute inset-0" aria-hidden>
         <Image
@@ -135,7 +135,7 @@ export default function FocusSessionPage() {
       </div>
 
       {/* top bar */}
-      <div className="flex w-full max-w-3xl shrink-0 items-center gap-2">
+      <div className="relative flex w-full max-w-3xl items-center gap-2">
         <Link href="/focus" aria-label={t.common.back} className="rounded-lg p-1.5 text-white/90 hover:bg-white/10">
           <ArrowLeft size={19} className="rtl:rotate-180" />
         </Link>
@@ -148,11 +148,11 @@ export default function FocusSessionPage() {
         </button>
       </div>
 
-      {/* stage — fills leftover space, flat white ring, no glow */}
-      <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+      {/* stage — exactly the leftover space, flat white ring, no glow */}
+      <div className="relative flex min-h-0 w-full items-center justify-center">
       <div
         className="relative"
-        style={{ height: "min(100%, 88vw, 460px)", aspectRatio: "1", maxWidth: "88vw" }}
+        style={{ height: "100%", aspectRatio: "1 / 1", maxWidth: "86vw", maxHeight: "52dvh" }}
         role="timer"
         aria-label={`${modeLabel}, ${formatCountdown(remaining)}`}
       >
@@ -171,7 +171,7 @@ export default function FocusSessionPage() {
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ textShadow: "0 2px 24px rgba(0,0,0,.5)" }}>
-          <span className="font-display font-black tabular-nums text-white" style={{ fontSize: "min(17vw, 10dvh, 96px)", lineHeight: 1 }}>
+          <span className="font-display font-black tabular-nums text-white" style={{ fontSize: "min(15vw, 8dvh, 80px)", lineHeight: 1 }}>
             {formatCountdown(remaining)}
           </span>
           <span className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/80">
@@ -185,7 +185,7 @@ export default function FocusSessionPage() {
       </div>
 
       {/* icon-only controls, primary centered */}
-      <div className="flex shrink-0 items-center justify-center gap-2 pt-1">
+      <div className="relative flex items-center justify-center gap-2">
         <button onClick={() => resetTimer(timer.id)} aria-label={t.focus.resetTimer} title={t.focus.resetTimer} className="rounded-full p-2.5 text-white/85 hover:bg-white/10">
           <RotateCcw size={18} />
         </button>
@@ -216,7 +216,7 @@ export default function FocusSessionPage() {
       </div>
 
       {/* encouragement */}
-      <figure className="mt-1 min-h-0 w-full max-w-2xl shrink p-1 text-center" style={{ textShadow: "0 2px 18px rgba(0,0,0,.55)" }}>
+      <figure className="relative min-h-0 w-full max-w-2xl overflow-hidden p-1 text-center" style={{ textShadow: "0 2px 18px rgba(0,0,0,.55)" }}>
         <QuoteIcon size={18} className="mx-auto text-white/85" aria-hidden />
         <blockquote lang="ar" dir="rtl" className="font-display mt-1 font-bold leading-snug text-white" style={{ fontSize: "min(7vw, 4.2dvh, 34px)" }}>
           {quote.arabicText}
@@ -230,7 +230,7 @@ export default function FocusSessionPage() {
       </figure>
 
       {/* compact task row */}
-      <div className="mt-auto w-full max-w-2xl shrink-0 pt-1">
+      <div className="relative mt-auto w-full max-w-2xl pt-1">
         <div className="relative">
           <div className="flex items-center gap-2 py-1.5">
             {task ? (

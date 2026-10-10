@@ -270,7 +270,19 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
           <CheckCircle2 size={16} className={task.status === "completed" ? "text-primary" : ""} />
         </button>
         <button
-          onClick={() => updateTask(task.id, { status: task.status === "in_progress" ? "todo" : "in_progress" })}
+          onClick={() => {
+            if (task.status === "in_progress") {
+              updateTask(task.id, { status: "todo" });
+            } else {
+              // Sending to execution starts real work: mark in-progress,
+              // spin up a focus timer, and land on its session running.
+              updateTask(task.id, { status: "in_progress" });
+              const tm = createTimer({ taskId: task.id, mode: "focus" });
+              startTimer(tm.id);
+              onClose();
+              router.push(`/focus/session/${tm.id}`);
+            }
+          }}
           aria-label={task.status === "in_progress" ? t.tasks.moveToTodo : t.tasks.startProgress}
           title={task.status === "in_progress" ? t.tasks.moveToTodo : t.tasks.startProgress}
           className="rounded-full border border-input p-2.5 hover:bg-secondary"

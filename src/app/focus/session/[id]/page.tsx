@@ -91,10 +91,10 @@ export default function FocusSessionPage() {
 
   return (
     <div
-      className="relative flex min-h-[calc(100dvh-32px)] flex-col items-center overflow-hidden rounded-3xl border px-4 pb-5 pt-3 sm:min-h-[calc(100dvh-64px)]"
+      className="relative flex min-h-[calc(100dvh-32px)] flex-col items-center overflow-hidden px-4 pb-5 pt-3 sm:min-h-[calc(100dvh-64px)]"
       style={{
         background:
-          "radial-gradient(62% 40% at 50% 0%, color-mix(in srgb, var(--primary) 18%, transparent), transparent), var(--card)",
+          "radial-gradient(64% 44% at 50% 6%, color-mix(in srgb, var(--primary) 20%, transparent), transparent)",
       }}
     >
       {/* top bar */}
@@ -115,7 +115,7 @@ export default function FocusSessionPage() {
 
       {/* stage */}
       <div
-        className="relative mt-3 h-64 w-64 shrink-0 sm:h-[360px] sm:w-[360px]"
+        className="relative mt-2 h-72 w-72 shrink-0 sm:h-[420px] sm:w-[420px]"
         role="timer"
         aria-label={`${modeLabel}, ${formatCountdown(remaining)}`}
         style={{ filter: "drop-shadow(0 14px 36px color-mix(in srgb, var(--primary) 30%, transparent))" }}
@@ -135,7 +135,7 @@ export default function FocusSessionPage() {
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-display text-7xl font-black tabular-nums sm:text-[96px] sm:leading-none">
+          <span className="font-display text-7xl font-black tabular-nums sm:text-[110px] sm:leading-none">
             {formatCountdown(remaining)}
           </span>
           <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
@@ -172,12 +172,12 @@ export default function FocusSessionPage() {
       </div>
 
       {/* encouragement */}
-      <figure className="mt-5 w-full max-w-2xl rounded-2xl border bg-background/60 p-5 text-center backdrop-blur">
-        <QuoteIcon size={20} className="mx-auto text-primary" aria-hidden />
-        <blockquote lang="ar" dir="rtl" className="font-display mt-2 text-2xl font-bold leading-relaxed sm:text-4xl">
+      <figure className="mt-6 w-full max-w-2xl p-2 text-center">
+        <QuoteIcon size={22} className="mx-auto text-primary" aria-hidden />
+        <blockquote lang="ar" dir="rtl" className="font-display mt-2 text-3xl font-bold leading-relaxed sm:text-5xl">
           {quote.arabicText}
         </blockquote>
-        <figcaption className="mt-2 text-sm text-muted-foreground">
+        <figcaption className="mt-3 text-sm text-muted-foreground">
           <span dir="auto" className="whitespace-nowrap">“{quote.englishTranslation}” — {quote.scholar}</span>
           <button onClick={next} aria-label={t.quote.next} className="ms-2 inline-flex items-center rounded-md p-1.5 align-middle hover:bg-secondary">
             <RefreshCw size={14} />
@@ -186,8 +186,8 @@ export default function FocusSessionPage() {
       </figure>
 
       {/* compact task row */}
-      <div className="sticky bottom-0 mt-auto w-full max-w-2xl pt-4">
-        <div className="relative rounded-2xl border bg-card shadow-xl">
+      <div className="mt-auto w-full max-w-2xl pt-5">
+        <div className="relative">
           <div className="flex items-center gap-2 p-2.5">
             {task ? (
               <>
@@ -208,9 +208,9 @@ export default function FocusSessionPage() {
                   onClick={() => setPickerOpen((o) => !o)}
                   aria-expanded={pickerOpen}
                   aria-label={t.focus.chooseTask}
-                  className="shrink-0 rounded-lg border border-input p-2 hover:bg-secondary"
+                  className="shrink-0 rounded-lg p-2 hover:bg-secondary"
                 >
-                  <ChevronDown size={16} className={cn("transition-transform", pickerOpen && "rotate-180")} />
+                  <ChevronDown size={18} className={cn("transition-transform", pickerOpen && "rotate-180")} />
                 </button>
               </>
             ) : (
@@ -220,12 +220,12 @@ export default function FocusSessionPage() {
                 className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-start text-sm hover:bg-secondary"
               >
                 <span className="flex-1 text-muted-foreground">{t.focus.noTaskAssigned}</span>
-                <ChevronDown size={16} className={cn("shrink-0 text-muted-foreground transition-transform", pickerOpen && "rotate-180")} />
+                <ChevronDown size={18} className={cn("shrink-0 text-muted-foreground transition-transform", pickerOpen && "rotate-180")} />
               </button>
             )}
           </div>
           {pickerOpen && (
-            <ul className="max-h-48 overflow-y-auto border-t p-1.5" role="listbox" aria-label={t.focus.chooseTask}>
+            <ul className="max-h-48 overflow-y-auto rounded-xl border bg-card p-1.5 shadow-xl" role="listbox" aria-label={t.focus.chooseTask}>
               <li>
                 <button
                   role="option"

@@ -7,7 +7,7 @@ import { Providers } from "@/components/providers";
 import { DeemaLoader } from "@/components/ui/deema-loader";
 
 export const metadata: Metadata = {
-  title: "Deema — Habits, Tasks & Focus",
+  title: "ديمة — عادات، مهام، تركيز",
   description:
     "A calm personal productivity system: daily habits, tasks, Pomodoro focus timers and real analytics.",
   icons: { icon: "/favicon.svg" },

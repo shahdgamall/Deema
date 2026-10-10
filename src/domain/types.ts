@@ -4,6 +4,8 @@ export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sunday
 
 export type HabitStatus = "active" | "archived";
 
+export type AzkarKind = "morning" | "evening";
+
 export interface Habit {
   id: string;
   name: string;
@@ -16,6 +18,8 @@ export interface Habit {
   startDate: string;
   endDate?: string;
   requiredForStreak: boolean;
+  /** Links the habit to the Hisn-Muslim reader (morning/evening azkar). */
+  azkarKind?: AzkarKind;
   status: HabitStatus;
   createdAt: number;
   updatedAt: number;
@@ -110,11 +114,14 @@ export type Locale = "ar" | "en";
 
 export type DigitShape = "latn" | "arab";
 
+export type TasksView = "list" | "board";
+
 export interface UserPreferences {
   theme: ThemePreference;
   locale: Locale;
   digits: DigitShape;
   sidebarCollapsed: boolean;
+  tasksView: TasksView;
   focusDurationSec: number;
   shortBreakSec: number;
   longBreakSec: number;
@@ -125,6 +132,8 @@ export interface UserPreferences {
 
 export interface AppState {
   version: 1;
+  /** Seed migrations applied (azkar defaults = 1). Never reset by UI actions. */
+  seedVersion: number;
   habits: Habit[];
   completions: HabitCompletion[];
   tasks: Task[];
@@ -139,6 +148,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   locale: "ar",
   digits: "arab",
   sidebarCollapsed: false,
+  tasksView: "board",
   focusDurationSec: 25 * 60,
   shortBreakSec: 5 * 60,
   longBreakSec: 15 * 60,
@@ -150,6 +160,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
 export function defaultAppState(): AppState {
   return {
     version: 1,
+    seedVersion: 0,
     habits: [],
     completions: [],
     tasks: [],

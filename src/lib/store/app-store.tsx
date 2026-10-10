@@ -12,6 +12,7 @@ import {
 } from "react";
 import { uid } from "@/lib/utils";
 import { todayKey } from "@/domain/dates";
+import { ensureAzkarSeeded } from "@/domain/azkar";
 import { nextModeAfter } from "@/domain/timers";
 import { defaultAppState } from "@/domain/types";
 import type {
@@ -86,12 +87,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     stateRef.current = state;
   }, [state]);
 
-  // One-time hydration from browser storage.
+  // One-time hydration from browser storage (plus one-time azkar seeding).
+  // Intentional client hydration from an external system, not derived state.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    stateRef.current = loadAppState();
-    setState(stateRef.current);
+    const loaded = ensureAzkarSeeded(loadAppState());
+    stateRef.current = loaded;
+    setState(loaded);
     setReady(true);
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Persist on change (skip first render; client-only).
   const first = useRef(true);
@@ -424,7 +429,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       },
       resetAll: () => {
         clearAppState();
-        setState(defaultAppState());
+        setState(ensureAzkarSeeded(defaultAppState()));
       },
     };
   }, [state, ready, saveError, patch]);

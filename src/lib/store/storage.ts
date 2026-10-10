@@ -11,6 +11,7 @@ export function parseAppState(raw: string | null): AppState {
     if (typeof data !== "object" || data === null) return fresh;
     return {
       version: 1,
+      seedVersion: typeof data.seedVersion === "number" ? data.seedVersion : 0,
       habits: Array.isArray(data.habits) ? data.habits : [],
       completions: Array.isArray(data.completions) ? data.completions : [],
       tasks: Array.isArray(data.tasks) ? data.tasks : [],

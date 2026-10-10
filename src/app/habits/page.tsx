@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Archive, Flame, Pencil, Plus, Repeat2, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Archive, BookOpen, Flame, Pencil, Plus, Repeat2, Trash2 } from "lucide-react";
 import { todayKey } from "@/domain/dates";
 import { habitsForDate } from "@/domain/habits";
 import { calculateStreak } from "@/domain/streak";
@@ -95,6 +96,17 @@ export default function HabitsPage() {
                 </span>
                 {habit.description && <span dir="auto" className="block truncate text-xs font-normal text-muted-foreground">{habit.description}</span>}
               </span>
+              {habit.azkarKind && (
+                <Link
+                  href={`/azkar/${habit.azkarKind}`}
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={`${t.azkar.read} ${habit.name}`}
+                  title={`${t.azkar.read} ${habit.name}`}
+                  className="shrink-0 rounded-md p-1.5 text-primary hover:bg-secondary"
+                >
+                  <BookOpen size={17} />
+                </Link>
+              )}
               {!habit.requiredForStreak && <Badge tone="muted">{t.common.optional}</Badge>}
             </label>
           ))}
@@ -139,6 +151,16 @@ export default function HabitsPage() {
               <Button variant="ghost" size="icon" onClick={() => { setEditing(h); setDialogOpen(true); }} aria-label={`${t.common.edit} ${h.name}`}>
                 <Pencil size={15} />
               </Button>
+              {h.azkarKind && (
+                <Link
+                  href={`/azkar/${h.azkarKind}`}
+                  aria-label={`${t.azkar.read} ${h.name}`}
+                  title={`${t.azkar.read} ${h.name}`}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md text-primary hover:bg-secondary"
+                >
+                  <BookOpen size={16} />
+                </Link>
+              )}
               <Button variant="ghost" size="icon" onClick={() => archiveHabit(h.id)} aria-label={`${t.habits.archiveAction} ${h.name}`}>
                 <Archive size={15} />
               </Button>

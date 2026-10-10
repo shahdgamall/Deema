@@ -150,40 +150,40 @@ function TimerCard({ timer }: { timer: FocusTimer }) {
         <span className="sr-only" role="status">{announce}</span>
 
         <div className="flex flex-wrap items-center justify-center gap-1">
-          {timer.status === "idle" || timer.status === "completed" ? (
-            <button
-              onClick={() => startTimer(timer.id)}
-              aria-label={t.focus.start}
-              title={t.focus.start}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground hover:opacity-90"
-            >
-              <Play size={16} className="rtl:-scale-x-100" />
-            </button>
-          ) : timer.status === "running" ? (
-            <button
-              onClick={() => pauseTimer(timer.id)}
-              aria-label={t.focus.pause}
-              title={t.focus.pause}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:opacity-90"
-            >
-              <Pause size={16} />
-            </button>
-          ) : (
-            <button
-              onClick={() => resumeTimer(timer.id)}
-              aria-label={t.focus.resume}
-              title={t.focus.resume}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground hover:opacity-90"
-            >
-              <Play size={16} className="rtl:-scale-x-100" />
-            </button>
-          )}
           <button onClick={() => resetTimer(timer.id)} aria-label={t.focus.resetTimer} title={t.focus.resetTimer} className="rounded-full p-2.5 hover:bg-secondary">
             <RotateCcw size={15} />
           </button>
           <button onClick={() => skipTimer(timer.id)} aria-label={t.focus.skipPhase} title={t.focus.skipPhase} className="rounded-full p-2.5 hover:bg-secondary">
             <SkipForward size={15} className="rtl:-scale-x-100" />
           </button>
+          {timer.status === "idle" || timer.status === "completed" ? (
+            <button
+              onClick={() => startTimer(timer.id)}
+              aria-label={t.focus.start}
+              title={t.focus.start}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-accent-foreground hover:opacity-90"
+            >
+              <Play size={17} />
+            </button>
+          ) : timer.status === "running" ? (
+            <button
+              onClick={() => pauseTimer(timer.id)}
+              aria-label={t.focus.pause}
+              title={t.focus.pause}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:opacity-90"
+            >
+              <Pause size={17} />
+            </button>
+          ) : (
+            <button
+              onClick={() => resumeTimer(timer.id)}
+              aria-label={t.focus.resume}
+              title={t.focus.resume}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-accent-foreground hover:opacity-90"
+            >
+              <Play size={17} />
+            </button>
+          )}
           <Link
             href={`/focus/session/${timer.id}`}
             aria-label={t.focus.openFull}

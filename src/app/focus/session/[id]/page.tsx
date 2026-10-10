@@ -50,9 +50,9 @@ function photoForDay(dateKey: string): string {
 }
 
 /**
- * Chromeless fullscreen pomodoro over a calming photo: glowing-free white
- * ring stage, large encouraging quote, one compact task row. Icon-only
- * controls with the primary pause/resume centered. Space toggles, Esc exits.
+ * Chromeless fullscreen pomodoro fitted to the viewport (no page scroll):
+ * full-bleed photo, viewport-scaled ring, icon-only centered controls,
+ * large quote, one compact task row. Space toggles, Esc exits.
  */
 export default function FocusSessionPage() {
   const params = useParams<{ id: string }>();
@@ -116,40 +116,42 @@ export default function FocusSessionPage() {
   };
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-32px)] flex-col items-center overflow-hidden px-4 pb-5 pt-3 text-white sm:min-h-[calc(100dvh-64px)]">
-      {/* backdrop */}
-      <Image
-        src={`/backgrounds/${photo}`}
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover"
-      />
-      <div className="absolute inset-0 bg-black/55" aria-hidden />
-      <div
-        className="absolute inset-0"
-        aria-hidden
-        style={{ background: "linear-gradient(to bottom, rgba(0,0,0,.25), transparent 30%, transparent 60%, rgba(0,0,0,.55))" }}
-      />
+    <div className="relative flex h-dvh flex-col items-center overflow-hidden px-4 pb-3 pt-2 text-white">
+      {/* full-bleed backdrop */}
+      <div className="fixed inset-0 -z-10" aria-hidden>
+        <Image
+          src={`/backgrounds/${photo}`}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-black/55" />
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,.3), transparent 28%, transparent 62%, rgba(0,0,0,.6))" }}
+        />
+      </div>
 
       {/* top bar */}
-      <div className="relative flex w-full max-w-3xl items-center gap-2">
-        <Link href="/focus" aria-label={t.common.back} className="rounded-lg p-2 text-white/90 hover:bg-white/10">
-          <ArrowLeft size={20} className="rtl:rotate-180" />
+      <div className="flex w-full max-w-3xl shrink-0 items-center gap-2">
+        <Link href="/focus" aria-label={t.common.back} className="rounded-lg p-1.5 text-white/90 hover:bg-white/10">
+          <ArrowLeft size={19} className="rtl:rotate-180" />
         </Link>
         <Badge tone={running ? "accent" : "muted"}>{modeLabel}</Badge>
         {timer.cycleCount > 0 && (
           <span className="text-xs font-bold tabular-nums text-white/70">×{num(timer.cycleCount + 1)}</span>
         )}
-        <button onClick={() => router.push("/focus")} aria-label={t.common.close} className="ms-auto rounded-lg p-2 text-white/90 hover:bg-white/10">
-          <X size={20} />
+        <button onClick={() => router.push("/focus")} aria-label={t.common.close} className="ms-auto rounded-lg p-1.5 text-white/90 hover:bg-white/10">
+          <X size={19} />
         </button>
       </div>
 
-      {/* stage — flat white ring, no glow */}
+      {/* stage — viewport-scaled, flat white ring, no glow */}
       <div
-        className="relative mt-2 h-72 w-72 shrink-0 sm:h-[420px] sm:w-[420px]"
+        className="relative min-h-0 shrink-[2] sm:shrink"
+        style={{ width: "min(74vw, 34dvh, 380px)", height: "min(74vw, 34dvh, 380px)" }}
         role="timer"
         aria-label={`${modeLabel}, ${formatCountdown(remaining)}`}
       >
@@ -168,102 +170,104 @@ export default function FocusSessionPage() {
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ textShadow: "0 2px 24px rgba(0,0,0,.5)" }}>
-          <span className="font-display text-7xl font-black tabular-nums text-white sm:text-[104px] sm:leading-none">
+          <span className="font-display font-black tabular-nums text-white" style={{ fontSize: "min(17vw, 9dvh, 88px)", lineHeight: 1 }}>
             {formatCountdown(remaining)}
           </span>
-          <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.2em] text-white/80">
+          <span className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/80">
             {modeLabel}
           </span>
-          <span className="mt-1 text-[11px] tabular-nums text-white/70" aria-live="polite">
+          <span className="mt-0.5 text-[11px] tabular-nums text-white/70" aria-live="polite">
             {num(Math.round(progress * 100))}%{endsAt ? ` · ${endsAt}` : ""}
           </span>
         </div>
       </div>
 
       {/* icon-only controls, primary centered */}
-      <div className="relative mt-3 flex items-center justify-center gap-3">
-        <button onClick={() => resetTimer(timer.id)} aria-label={t.focus.resetTimer} title={t.focus.resetTimer} className="rounded-full p-3 text-white/85 hover:bg-white/10">
-          <RotateCcw size={19} />
+      <div className="flex shrink-0 items-center justify-center gap-2 pt-1">
+        <button onClick={() => resetTimer(timer.id)} aria-label={t.focus.resetTimer} title={t.focus.resetTimer} className="rounded-full p-2.5 text-white/85 hover:bg-white/10">
+          <RotateCcw size={18} />
+        </button>
+        <button onClick={() => skipTimer(timer.id)} aria-label={t.focus.skipPhase} title={t.focus.skipPhase} className="rounded-full p-2.5 text-white/85 hover:bg-white/10">
+          <SkipForward size={18} className="rtl:-scale-x-100" />
         </button>
         {running ? (
           <button
             onClick={() => pauseTimer(timer.id)}
             aria-label={t.focus.pause}
             title={t.focus.pause}
-            className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-black shadow-2xl transition-transform hover:scale-105"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black shadow-2xl transition-transform hover:scale-105"
           >
-            <Pause size={26} />
+            <Pause size={24} />
           </button>
         ) : (
           <button
             onClick={() => (timer.status === "paused" ? resumeTimer(timer.id) : startTimer(timer.id))}
             aria-label={timer.status === "paused" ? t.focus.resume : t.focus.start}
             title={timer.status === "paused" ? t.focus.resume : t.focus.start}
-            className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-black shadow-2xl transition-transform hover:scale-105"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black shadow-2xl transition-transform hover:scale-105"
           >
-            <Play size={26} className="rtl:-scale-x-100" />
+            <Play size={24} />
           </button>
         )}
-        <button onClick={() => skipTimer(timer.id)} aria-label={t.focus.skipPhase} title={t.focus.skipPhase} className="rounded-full p-3 text-white/85 hover:bg-white/10">
-          <SkipForward size={19} className="rtl:-scale-x-100" />
-        </button>
+        <span className="w-9" aria-hidden />
+        <span className="w-9" aria-hidden />
       </div>
 
       {/* encouragement */}
-      <figure className="relative mt-5 w-full max-w-2xl p-2 text-center" style={{ textShadow: "0 2px 18px rgba(0,0,0,.55)" }}>
-        <QuoteIcon size={22} className="mx-auto text-white/85" aria-hidden />
-        <blockquote lang="ar" dir="rtl" className="font-display mt-2 text-3xl font-bold leading-relaxed text-white sm:text-5xl">
+      <figure className="mt-1 min-h-0 w-full max-w-2xl shrink p-1 text-center" style={{ textShadow: "0 2px 18px rgba(0,0,0,.55)" }}>
+        <QuoteIcon size={18} className="mx-auto text-white/85" aria-hidden />
+        <blockquote lang="ar" dir="rtl" className="font-display mt-1 font-bold leading-snug text-white" style={{ fontSize: "min(6.4vw, 3.4dvh, 30px)" }}>
           {quote.arabicText}
         </blockquote>
-        <figcaption className="mt-3 text-sm text-white/75">
+        <figcaption className="mt-1 text-xs text-white/75">
           <span dir="auto" className="whitespace-nowrap">“{quote.englishTranslation}” — {quote.scholar}</span>
-          <button onClick={next} aria-label={t.quote.next} title={t.quote.next} className="ms-2 inline-flex items-center rounded-md p-1.5 align-middle text-white/85 hover:bg-white/10">
-            <RefreshCw size={14} />
+          <button onClick={next} aria-label={t.quote.next} title={t.quote.next} className="ms-1.5 inline-flex items-center rounded-md p-1 align-middle text-white/85 hover:bg-white/10">
+            <RefreshCw size={13} />
           </button>
         </figcaption>
       </figure>
 
       {/* compact task row */}
-      <div className="relative mt-auto w-full max-w-2xl pt-4">
+      <div className="mt-auto w-full max-w-2xl shrink-0 pt-1">
         <div className="relative">
-          <div className="flex items-center gap-2 py-2">
+          <div className="flex items-center gap-2 py-1.5">
             {task ? (
               <>
                 <div className="min-w-0 flex-1 ps-1">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-white/65">{t.focus.sessionTask}</p>
-                  <p dir="auto" className="truncate text-base font-bold text-white">{task.title}</p>
+                  <p dir="auto" className="truncate text-sm font-bold text-white">{task.title}</p>
                 </div>
                 <button
                   onClick={() => toggleTaskComplete(task.id)}
                   aria-label={task.status === "completed" ? t.tasks.reopenTitle : t.tasks.completeTitle}
                   title={task.status === "completed" ? t.tasks.reopenTitle : t.tasks.completeTitle}
-                  className="shrink-0 rounded-full bg-white/15 p-2.5 text-white backdrop-blur hover:bg-white/25"
+                  className="shrink-0 rounded-full bg-white/15 p-2 text-white backdrop-blur hover:bg-white/25"
                 >
-                  {task.status === "completed" ? <Check size={16} /> : <CheckCircle2 size={16} />}
+                  {task.status === "completed" ? <Check size={15} /> : <CheckCircle2 size={15} />}
                 </button>
                 <button
                   onClick={() => setPickerOpen((o) => !o)}
                   aria-expanded={pickerOpen}
                   aria-label={t.focus.chooseTask}
                   title={t.focus.chooseTask}
-                  className="shrink-0 rounded-full p-2.5 text-white/85 hover:bg-white/10"
+                  className="shrink-0 rounded-full p-2 text-white/85 hover:bg-white/10"
                 >
-                  <ChevronDown size={18} className={cn("transition-transform", pickerOpen && "rotate-180")} />
+                  <ChevronDown size={17} className={cn("transition-transform", pickerOpen && "rotate-180")} />
                 </button>
               </>
             ) : (
               <button
                 onClick={() => setPickerOpen((o) => !o)}
                 aria-expanded={pickerOpen}
-                className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-start text-sm text-white/80 hover:bg-white/10"
+                className="flex w-full items-center gap-2 rounded-xl px-2 py-1 text-start text-sm text-white/80 hover:bg-white/10"
               >
                 <span className="flex-1">{t.focus.noTaskAssigned}</span>
-                <ChevronDown size={18} className={cn("shrink-0 transition-transform", pickerOpen && "rotate-180")} />
+                <ChevronDown size={17} className={cn("shrink-0 transition-transform", pickerOpen && "rotate-180")} />
               </button>
             )}
           </div>
           {pickerOpen && (
-            <ul className="max-h-48 overflow-y-auto rounded-xl border border-white/15 bg-black/70 p-1.5 text-white shadow-2xl backdrop-blur" role="listbox" aria-label={t.focus.chooseTask}>
+            <ul className="absolute inset-x-0 bottom-full z-30 mb-1 max-h-44 overflow-y-auto rounded-xl border border-white/15 bg-black/70 p-1.5 text-white shadow-2xl backdrop-blur" role="listbox" aria-label={t.focus.chooseTask}>
               <li>
                 <button
                   role="option"

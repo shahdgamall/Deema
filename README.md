@@ -1,34 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DailyOS — Habits, Tasks & Focus
 
-## Getting Started
+A calm, local-first personal productivity web app: daily habits with streaks,
+a task manager with notes, independent Pomodoro timers, and analytics computed
+from your real data. No account, no server — everything stays in your browser.
 
-First, run the development server:
+## Features
+
+- **Overview** — daily command center: greeting, rotating scholar quote,
+  today's habits, today's tasks, focus summary, streak card.
+- **Tasks** — full CRUD with priorities, due dates, categories, search,
+  status/priority filters, sorting, list + board views, per-task notes, and
+  linked focus sessions.
+- **Habits** — weekday recurrence schedules, required-vs-optional streak
+  flag, archive (keeps history) / delete (confirmed), GitHub-style yearly
+  contribution heatmap.
+- **Focus** — multiple independent Pomodoro timers with timestamp-based
+  countdowns (survive refresh/suspend), pause/resume/skip, auto phase
+  advance, completed + partial session records.
+- **Analytics** — week/month/custom ranges with previous-period comparison;
+  overlapping timers de-duplicated into unique clock time.
+- **Settings** — light/dark/system theme, timer durations, streak rules,
+  JSON export/import, guarded full reset.
+
+## Getting started
+
+Requirements: Node.js 20.19+ / 22.13+ recommended (`npm install` may need
+`--legacy-peer-deps` on older Node).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command          | What it does                              |
+| ---------------- | ----------------------------------------- |
+| `npm run dev`    | Development server                        |
+| `npm run build`  | Production build (typecheck + prerender)  |
+| `npm run start`  | Serve the production build                |
+| `npm run lint`   | ESLint — must be zero warnings            |
+| `npm test`       | Vitest suite (`src/**/*.test.ts`)         |
+| `npx tsc --noEmit` | Strict TypeScript check                 |
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```text
+src/
+  app/            # Routes: /, /tasks, /habits, /focus, /analytics, /settings
+  components/     # ui/ primitives · layout/ shell+nav · tasks/ · habits/
+  domain/         # Pure business logic (no React): habits, streak, heatmap,
+                  # timers, analytics, quotes, dates, schemas, types
+  lib/
+    store/        # app-store.tsx (AppProvider + actions) · storage.ts
+    utils.ts
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Business rules live in `src/domain/` and are covered by unit tests. UI
+components consume them via the `useApp()` store — never reimplement rules
+in components.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Data & persistence
 
-## Deploy on Vercel
+Stored locally under the `dailyos.v1` localStorage key (versioned JSON,
+validated on load, cross-tab synced). Key rules:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Habit completions are unique per `(habitId, localDate)`; all dates use the
+  device's local calendar.
+- The streak is computed from history, not a counter: a day counts only when
+  every *required* habit scheduled that day is done.
+- Deleting a task removes its notes but keeps its focus sessions for
+  analytics. Deleting a habit removes its completion history.
+- Focus timers derive remaining time from `endsAt` timestamps; pausing never
+  counts as focus time; early stops ≥ 60 s are kept as `partial` sessions.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `docs/DEVELOPMENT_ROADMAP.md` for implementation status and next steps.

@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf6e3" },
-    { media: "(prefers-color-scheme: dark)", color: "#1b1810" },
+    { media: "(prefers-color-scheme: light)", color: "#faf3e8" },
+    { media: "(prefers-color-scheme: dark)", color: "#170a0a" },
   ],
 };
 
@@ -27,8 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <Suspense
           fallback={
-            <div className="flex min-h-dvh items-center justify-center bg-[#faf6e3]">
-              <p className="text-sm font-semibold text-[#2e2910]">Loading DailyOS…</p>
+            <div className="flex min-h-dvh items-center justify-center bg-background">
+              <p className="text-sm font-semibold text-foreground">Loading DailyOS…</p>
             </div>
           }
         >

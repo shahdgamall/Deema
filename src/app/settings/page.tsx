@@ -97,20 +97,40 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader><CardTitle>{t.settings.language}</CardTitle></CardHeader>
-        <CardContent className="flex gap-2">
-          {([
-            ["ar", t.settings.arabic],
-            ["en", t.settings.english],
-          ] as const).map(([v, label]) => (
-            <button
-              key={v}
-              onClick={() => updatePreferences({ locale: v })}
-              aria-pressed={preferences.locale === v}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-bold ${preferences.locale === v ? "border-primary bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
-            >
-              {label}
-            </button>
-          ))}
+        <CardContent className="flex flex-col gap-3">
+          <div className="flex gap-2">
+            {([
+              ["ar", t.settings.arabic],
+              ["en", t.settings.english],
+            ] as const).map(([v, label]) => (
+              <button
+                key={v}
+                onClick={() => updatePreferences({ locale: v })}
+                aria-pressed={preferences.locale === v}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-bold ${preferences.locale === v ? "border-primary bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div>
+            <Label>{t.settings.digits}</Label>
+            <div className="mt-1 flex gap-2">
+              {([
+                ["arab", t.settings.digitsArab],
+                ["latn", t.settings.digitsLatin],
+              ] as const).map(([v, label]) => (
+                <button
+                  key={v}
+                  onClick={() => updatePreferences({ digits: v })}
+                  aria-pressed={preferences.digits === v}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold ${preferences.digits === v ? "border-primary bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -137,7 +157,7 @@ export default function SettingsPage() {
             <Input id="set-interval" type="number" min={2} max={12} value={preferences.longBreakInterval} onChange={(e) => updatePreferences({ longBreakInterval: Math.min(12, Math.max(2, Number(e.target.value) || 4)) })} className="max-w-28" />
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={preferences.soundEnabled} onChange={(e) => updatePreferences({ soundEnabled: e.target.checked })} className="h-4 w-4 accent-[#2c5745]" />
+            <input type="checkbox" checked={preferences.soundEnabled} onChange={(e) => updatePreferences({ soundEnabled: e.target.checked })} className="h-4 w-4 accent-primary" />
             {t.settings.sound}
           </label>
           <label className="flex items-center gap-2 text-sm">
@@ -147,7 +167,7 @@ export default function SettingsPage() {
                 try { await Notification.requestPermission(); } catch { /* denied */ }
               }
               updatePreferences({ notificationsEnabled: on });
-            }} className="h-4 w-4 accent-[#2c5745]" />
+            }} className="h-4 w-4 accent-primary" />
             {t.settings.notif}
           </label>
         </CardContent>
@@ -162,7 +182,7 @@ export default function SettingsPage() {
           {habits.length === 0 && <p className="text-xs text-muted-foreground">{t.settings.noHabitsSetup}</p>}
           {habits.filter((h) => h.status === "active").map((h) => (
             <label key={h.id} className="flex items-center gap-2 rounded-lg border px-3 py-2">
-              <input type="checkbox" checked={h.requiredForStreak} onChange={(e) => updateHabit(h.id, { requiredForStreak: e.target.checked })} className="h-4 w-4 accent-[#2c5745]" />
+              <input type="checkbox" checked={h.requiredForStreak} onChange={(e) => updateHabit(h.id, { requiredForStreak: e.target.checked })} className="h-4 w-4 accent-primary" />
               <span className="flex-1 font-semibold">{h.name}</span>
               <Badge tone={h.requiredForStreak ? "success" : "muted"}>{h.requiredForStreak ? t.common.required : t.common.optional}</Badge>
             </label>

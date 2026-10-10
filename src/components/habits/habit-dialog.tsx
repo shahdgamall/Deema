@@ -6,6 +6,7 @@ import type { Habit, Weekday } from "@/domain/types";
 import { todayKey } from "@/domain/dates";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
+import { firstFormError } from "@/i18n/validation";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/empty-state";
@@ -53,7 +54,13 @@ export function HabitDialog({
       requiredForStreak: required,
     } satisfies HabitInput);
     if (!parsed.success) {
-      setError(t.errors.checkForm);
+      setError(
+        firstFormError(parsed.error.issues, t, {
+          name: t.habits.nameLabel,
+          startDate: t.habits.startLabel,
+          endDate: t.habits.endLabel,
+        }),
+      );
       return;
     }
     if (editing) {
@@ -123,7 +130,7 @@ export function HabitDialog({
           <Input id="habit-cat" value={category} onChange={(e) => setCategory(e.target.value)} placeholder={t.habits.categoryPhHabit} />
         </div>
         <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#2c5745]" />
+          <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} className="mt-0.5 h-4 w-4 accent-primary" />
           <span>
             {t.habits.requiredLabel}
             <span className="block text-xs text-muted-foreground">{t.habits.requiredHint}</span>

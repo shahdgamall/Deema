@@ -11,7 +11,8 @@ All seven spec phases are implemented and verified
       v4 + shadcn-style primitives + next-themes. Responsive shell (desktop
       sidebar / mobile bottom nav), header with quote strip + theme toggle,
       localStorage repository (`dailyos.v1`) behind `AppProvider`.
-      Theme tokens from ColorHunt `2e2910 · 2c5745 · ebe3a7 · eb7d00`.
+      Theme tokens from ColorHunt `6d0808 · 2d0000 · 757d6f · eead7f`
+      (oxblood primary, maroon ink, sage secondary, peach accent).
 - [x] **Phase 2 — Tasks & notes.** CRUD with Zod validation, detail drawer,
       timestamped notes (add/edit/delete), search, status/priority filters,
       due/priority/newest sort, overdue/today/upcoming grouping, list + board
@@ -29,6 +30,11 @@ All seven spec phases are implemented and verified
       recorded timer totals, focus/habit/task charts (Recharts), empty states.
 - [x] **Phase 6 — Quotes.** 8 sourced entries; rotation serves verified ones
       only, stable per 3-hour window, manual next, Arabic RTL + attribution.
+- [x] **Phase 8 — Arabic/English + Thmanyah type.** AR/EN dictionaries with
+      type-checked parity, persisted locale + digit-shape preferences
+      (Arabic-Indic stats, Latin countdowns/clocks/charts), RTL layout with
+      logical properties, localized validation messages, Thmanyah Sans body
+      + Serif Display headings with a real type scale.
 - [x] **Phase 7 — Polish & validation.** Light/dark/system themes, responsive
       layouts, empty/error states, confirm dialogs, keyboard-accessible
       controls, 26 domain unit tests.

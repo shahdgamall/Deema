@@ -30,65 +30,67 @@
 }
 
 /*
- * DailyOS theme — ColorHunt palette 2e2910 · 2c5745 · ebe3a7 · eb7d00
- * bark #2E2910 (ink) · pine #2C5745 (primary) ·
- * cream #EBE3A7 (warm neutral) · ember #EB7D00 (accent)
+ * DailyOS theme — ColorHunt palette 6d0808 · 2d0000 · 757d6f · eead7f
+ * oxblood #6D0808 (primary) · maroon-black #2D0000 (ink) ·
+ * sage #757D6F (secondary) · peach #EEAD7F (accent fills)
+ * Roles: primary red = actions, rings, streak flame; peach = filled
+ * accents/badges with dark text; sage = secondary surfaces, break rings.
  */
 :root {
-  --background: #faf6e3;
-  --foreground: #2e2910;
-  --card: #fffdf4;
-  --card-foreground: #2e2910;
-  --popover: #fffdf4;
-  --popover-foreground: #2e2910;
-  --primary: #2c5745;
-  --primary-foreground: #f7f3dd;
-  --secondary: #ece4b6;
-  --secondary-foreground: #2e2910;
-  --muted: #f0e9c8;
-  --muted-foreground: #6b6242;
-  --accent: #eb7d00;
-  --accent-foreground: #2e2910;
-  --destructive: #b3402a;
-  --destructive-foreground: #fdf8e7;
-  --border: #2e29101f;
-  --input: #2e29102e;
-  --ring: #2c5745;
+  --background: #faf3e8;
+  --foreground: #2d0000;
+  --card: #fffdf8;
+  --card-foreground: #2d0000;
+  --popover: #fffdf8;
+  --popover-foreground: #2d0000;
+  --primary: #6d0808;
+  --primary-foreground: #fbf3e6;
+  --secondary: #f0e2cc;
+  --secondary-foreground: #2d0000;
+  --muted: #f3e8d6;
+  --muted-foreground: #5a5f52;
+  --accent: #eead7f;
+  --accent-foreground: #2d0000;
+  --destructive: #a32c1a;
+  --destructive-foreground: #fdf3e7;
+  --border: #2d00001f;
+  --input: #2d00002e;
+  --ring: #6d0808;
   --radius: 0.75rem;
-  /* heatmap steps (light) */
-  --heat-0: #e7dfba;
-  --heat-1: #b9cdae;
-  --heat-2: #6f9c7f;
-  --heat-3: #2c5745;
-  --heat-4: #eb7d00;
+  /* heatmap steps (light): sage ramp crowned with oxblood */
+  --heat-0: #e9ddc9;
+  --heat-1: #c3c0a6;
+  --heat-2: #8b8f7a;
+  --heat-3: #757d6f;
+  --heat-4: #6d0808;
 }
 
 .dark {
-  --background: #1b1810;
-  --foreground: #ebe3a7;
-  --card: #26220f;
-  --card-foreground: #ebe3a7;
-  --popover: #26220f;
-  --popover-foreground: #ebe3a7;
-  --primary: #7fb493;
-  --primary-foreground: #16241d;
-  --secondary: #35300f;
-  --secondary-foreground: #ebe3a7;
-  --muted: #2b2615;
-  --muted-foreground: #b3a87e;
-  --accent: #eb7d00;
-  --accent-foreground: #1b1810;
+  --background: #170a0a;
+  --foreground: #f3e2cb;
+  --card: #2d0000;
+  --card-foreground: #f3e2cb;
+  --popover: #2d0000;
+  --popover-foreground: #f3e2cb;
+  --primary: #eead7f;
+  --primary-foreground: #2d0000;
+  --secondary: #3e2424;
+  --secondary-foreground: #f3e2cb;
+  --muted: #3a2121;
+  --muted-foreground: #c4a88f;
+  --accent: #c66a5a;
+  --accent-foreground: #170a0a;
   --destructive: #e0654a;
-  --destructive-foreground: #1b1810;
-  --border: #ebe3a724;
-  --input: #ebe3a738;
-  --ring: #7fb493;
-  /* heatmap steps (dark) */
-  --heat-0: #2b2615;
-  --heat-1: #2f4a3c;
-  --heat-2: #3f6b52;
-  --heat-3: #7fb493;
-  --heat-4: #eb7d00;
+  --destructive-foreground: #170a0a;
+  --border: #f3e2cb24;
+  --input: #f3e2cb38;
+  --ring: #eead7f;
+  /* heatmap steps (dark): warm ramp crowned with peach */
+  --heat-0: #3a2121;
+  --heat-1: #5c4438;
+  --heat-2: #8a6247;
+  --heat-3: #c66a5a;
+  --heat-4: #eead7f;
 }
 
 * {

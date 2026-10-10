@@ -19,7 +19,7 @@ import type { Habit } from "@/domain/types";
 
 export default function HabitsPage() {
   const { habits, completions, toggleHabitDate, archiveHabit, deleteHabit, updateHabit } = useApp();
-  const { t } = useT();
+  const { t, num } = useT();
   const today = todayKey();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Habit | null>(null);
@@ -55,11 +55,11 @@ export default function HabitsPage() {
           ) : (
             <div className="flex flex-1 flex-wrap items-center gap-5">
               <div>
-                <p className="text-3xl font-black leading-none tabular-nums">{streak.current}</p>
+                <p className="text-3xl font-black leading-none tabular-nums">{num(streak.current)}</p>
                 <p className="text-[11px] text-muted-foreground">{t.habits.currentStreak}</p>
               </div>
               <div>
-                <p className="text-3xl font-black leading-none tabular-nums">{streak.best}</p>
+                <p className="text-3xl font-black leading-none tabular-nums">{num(streak.best)}</p>
                 <p className="text-[11px] text-muted-foreground">{t.habits.bestStreak}</p>
               </div>
               <Badge tone={streak.todayVerdict === "success" ? "success" : "muted"}>{verdictLabel}</Badge>
@@ -73,7 +73,7 @@ export default function HabitsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t.habits.todayDoneOf} — {done} {t.overview.of} {rows.length} {t.habits.done}</CardTitle>
+          <CardTitle>{t.habits.todayDoneOf} — {num(done)} {t.overview.of} {num(rows.length)} {t.habits.done}</CardTitle>
           {rows.length > 0 && <Progress value={rows.length ? done / rows.length : 0} />}
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
@@ -86,7 +86,7 @@ export default function HabitsPage() {
                 type="checkbox"
                 checked={state === "completed"}
                 onChange={() => toggleHabitDate(habit.id, today)}
-                className="h-5 w-5 accent-[#2c5745]"
+                className="h-5 w-5 accent-primary"
                 aria-label={`${t.habits.markDone} ${habit.name} ${state === "completed" ? t.habits.markNotDone : t.habits.asDone}`}
               />
               <span className="min-w-0 flex-1">
@@ -116,7 +116,7 @@ export default function HabitsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t.habits.allHabits} ({active.length})</CardTitle>
+          <CardTitle>{t.habits.allHabits} ({num(active.length)})</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           {active.length === 0 && (
@@ -132,7 +132,7 @@ export default function HabitsPage() {
               <span className="min-w-0 flex-1">
                 <span className="font-semibold">{h.icon ? `${h.icon} ` : ""}{h.name}</span>
                 <span className="block text-[11px] font-normal text-muted-foreground">
-                  {h.activeDays.length === 0 ? t.habits.everyDay : `${h.activeDays.length} ${t.habits.daysPerWeek}`} · {t.habits.from} {h.startDate}
+                  {h.activeDays.length === 0 ? t.habits.everyDay : `${num(h.activeDays.length)} ${t.habits.daysPerWeek}`} · {t.habits.from} {h.startDate}
                   {h.endDate ? ` ${t.habits.to} ${h.endDate}` : ""} · {h.requiredForStreak ? t.common.required : t.common.optional}
                 </span>
               </span>
@@ -149,7 +149,7 @@ export default function HabitsPage() {
           ))}
           {archived.length > 0 && (
             <details className="mt-1 text-sm">
-              <summary className="cursor-pointer text-xs font-medium text-muted-foreground">{t.habits.archivedTitle} ({archived.length}) — {t.habits.archivedMsg}</summary>
+              <summary className="cursor-pointer text-xs font-medium text-muted-foreground">{t.habits.archivedTitle} ({num(archived.length)}) — {t.habits.archivedMsg}</summary>
               <div className="mt-2 flex flex-col gap-2">
                 {archived.map((h) => (
                   <div key={h.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 opacity-60">

@@ -8,6 +8,7 @@ import type { Task, TaskPriority, TaskStatus } from "@/domain/types";
 import { useApp } from "@/lib/store/app-store";
 import { useQuickAdd } from "@/components/tasks/quick-add";
 import { useT } from "@/i18n";
+import { firstFormError } from "@/i18n/validation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,7 +25,7 @@ const PRIORITY_ORDER: Record<TaskPriority, number> = { high: 0, medium: 1, low: 
 
 export default function TasksPage() {
   const { tasks } = useApp();
-  const { t } = useT();
+  const { t, num } = useT();
   const { openAdd } = useQuickAdd();
   const [view, setView] = useState<View>("list");
   const [query, setQuery] = useState("");
@@ -99,7 +100,7 @@ export default function TasksPage() {
       </div>
 
       <label className="flex w-fit items-center gap-2 text-xs text-muted-foreground">
-        <input type="checkbox" checked={showCompleted} onChange={(e) => setShowCompleted(e.target.checked)} className="h-4 w-4 accent-[#2c5745]" />
+        <input type="checkbox" checked={showCompleted} onChange={(e) => setShowCompleted(e.target.checked)} className="h-4 w-4 accent-primary" />
         {t.tasks.showCompleted}
       </label>
 
@@ -121,7 +122,7 @@ export default function TasksPage() {
           {(["todo", "in_progress", "completed"] as TaskStatus[]).map((s) => (
             <div key={s} className="flex flex-col gap-2 rounded-xl bg-secondary/50 p-2">
               <p className="px-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-                {statusLabels[s]} · {filtered.filter((x) => x.status === s).length}
+                {statusLabels[s]} · {num(filtered.filter((x) => x.status === s).length)}
               </p>
               {filtered.filter((x) => x.status === s).map((x) => (
                 <button key={x.id} onClick={() => setSelectedId(x.id)} className="rounded-lg border bg-card p-3 text-start text-sm hover:shadow-sm">
@@ -196,7 +197,7 @@ function TaskListRow({ task, statusLabel, onOpen }: { task: Task; statusLabel: s
 
 function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
   const { updateTask, deleteTask, toggleTaskComplete, notes, addNote, updateNote, deleteNote, sessions, createTimer, startTimer } = useApp();
-  const { t } = useT();
+  const { t, num } = useT();
   const { openEdit } = useQuickAdd();
   const [noteText, setNoteText] = useState("");
   const [noteError, setNoteError] = useState<string | null>(null);
@@ -211,7 +212,7 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
   const saveNote = () => {
     const parsed = noteSchema.safeParse({ content: noteText });
     if (!parsed.success) {
-      setNoteError(t.errors.checkForm);
+      setNoteError(firstFormError(parsed.error.issues, t, { content: t.tasks.newNoteLabel }));
       return;
     }
     addNote(task.id, parsed.data.content);
@@ -254,7 +255,7 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
         </Button>
       </div>
 
-      <h3 className="font-display mt-5 text-base font-bold">{t.tasks.notesCount} ({taskNotes.length})</h3>
+      <h3 className="font-display mt-5 text-base font-bold">{t.tasks.notesCount} ({num(taskNotes.length)})</h3>
       <div className="mt-2 flex gap-2">
         <Textarea value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder={t.tasks.newNotePh} aria-label={t.tasks.newNoteLabel} />
       </div>
@@ -298,7 +299,7 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
 
       {taskSessions.length > 0 && (
         <>
-          <h3 className="font-display mt-5 text-base font-bold">{t.tasks.focusSessions} ({taskSessions.length})</h3>
+          <h3 className="font-display mt-5 text-base font-bold">{t.tasks.focusSessions} ({num(taskSessions.length)})</h3>
           <ul className="mt-2 flex flex-col gap-1 text-xs text-muted-foreground">
             {taskSessions.slice(0, 6).map((s) => (
               <li key={s.id}>

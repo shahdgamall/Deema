@@ -106,8 +106,11 @@ export interface Quote {
 
 export type ThemePreference = "light" | "dark" | "system";
 
+export type Locale = "ar" | "en";
+
 export interface UserPreferences {
   theme: ThemePreference;
+  locale: Locale;
   focusDurationSec: number;
   shortBreakSec: number;
   longBreakSec: number;
@@ -129,6 +132,7 @@ export interface AppState {
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   theme: "system",
+  locale: "ar",
   focusDurationSec: 25 * 60,
   shortBreakSec: 5 * 60,
   longBreakSec: 15 * 60,

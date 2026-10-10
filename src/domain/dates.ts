@@ -1,4 +1,5 @@
 import { addDays, format, parseISO, startOfDay } from "date-fns";
+import { ar as arLocale } from "date-fns/locale";
 import type { Weekday } from "./types";
 
 /** Local calendar date key YYYY-MM-DD for the given instant. */
@@ -44,9 +45,11 @@ export function todayKey(now = new Date()): string {
   return toLocalDateKey(now);
 }
 
-export function formatDisplayDate(key: string): string {
+export function formatDisplayDate(key: string, locale?: "ar" | "en"): string {
   try {
-    return format(parseISO(`${key}T12:00:00`), "EEE, MMM d");
+    return format(parseISO(`${key}T12:00:00`), "EEE, MMM d", {
+      locale: locale === "ar" ? arLocale : undefined,
+    });
   } catch {
     return key;
   }

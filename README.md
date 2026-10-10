@@ -1,6 +1,6 @@
 # Deema — Habits, Tasks & Focus
 
-<img src="public/deema-logo-light.svg" alt="Deema logo" width="108" />
+<img src="public/deema-collapse-light.svg" alt="Deema logo" width="108" /> 
 
 A calm, local-first personal productivity web app: daily habits with streaks,
 a task manager with notes, independent Pomodoro timers, and analytics computed

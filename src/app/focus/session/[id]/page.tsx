@@ -116,9 +116,9 @@ export default function FocusSessionPage() {
   };
 
   return (
-    <div className="relative flex h-dvh flex-col items-center overflow-hidden px-4 pb-3 pt-2 text-white">
-      {/* full-bleed backdrop */}
-      <div className="fixed inset-0 -z-10" aria-hidden>
+    <div className="relative flex h-dvh flex-col items-center justify-between overflow-hidden px-4 pb-3 pt-2 text-white">
+      {/* full-bleed backdrop (absolute: stays above the wrapper background) */}
+      <div className="absolute inset-0" aria-hidden>
         <Image
           src={`/backgrounds/${photo}`}
           alt=""
@@ -148,10 +148,11 @@ export default function FocusSessionPage() {
         </button>
       </div>
 
-      {/* stage — viewport-scaled, flat white ring, no glow */}
+      {/* stage — fills leftover space, flat white ring, no glow */}
+      <div className="flex min-h-0 w-full flex-1 items-center justify-center">
       <div
-        className="relative min-h-0 shrink-[2] sm:shrink"
-        style={{ width: "min(74vw, 34dvh, 380px)", height: "min(74vw, 34dvh, 380px)" }}
+        className="relative"
+        style={{ height: "min(100%, 88vw, 460px)", aspectRatio: "1", maxWidth: "88vw" }}
         role="timer"
         aria-label={`${modeLabel}, ${formatCountdown(remaining)}`}
       >
@@ -170,7 +171,7 @@ export default function FocusSessionPage() {
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ textShadow: "0 2px 24px rgba(0,0,0,.5)" }}>
-          <span className="font-display font-black tabular-nums text-white" style={{ fontSize: "min(17vw, 9dvh, 88px)", lineHeight: 1 }}>
+          <span className="font-display font-black tabular-nums text-white" style={{ fontSize: "min(17vw, 10dvh, 96px)", lineHeight: 1 }}>
             {formatCountdown(remaining)}
           </span>
           <span className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/80">
@@ -179,6 +180,7 @@ export default function FocusSessionPage() {
           <span className="mt-0.5 text-[11px] tabular-nums text-white/70" aria-live="polite">
             {num(Math.round(progress * 100))}%{endsAt ? ` · ${endsAt}` : ""}
           </span>
+        </div>
         </div>
       </div>
 
@@ -216,7 +218,7 @@ export default function FocusSessionPage() {
       {/* encouragement */}
       <figure className="mt-1 min-h-0 w-full max-w-2xl shrink p-1 text-center" style={{ textShadow: "0 2px 18px rgba(0,0,0,.55)" }}>
         <QuoteIcon size={18} className="mx-auto text-white/85" aria-hidden />
-        <blockquote lang="ar" dir="rtl" className="font-display mt-1 font-bold leading-snug text-white" style={{ fontSize: "min(6.4vw, 3.4dvh, 30px)" }}>
+        <blockquote lang="ar" dir="rtl" className="font-display mt-1 font-bold leading-snug text-white" style={{ fontSize: "min(7vw, 4.2dvh, 34px)" }}>
           {quote.arabicText}
         </blockquote>
         <figcaption className="mt-1 text-xs text-white/75">

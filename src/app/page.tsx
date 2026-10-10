@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
-import { ArrowRight, CheckCircle2, Circle, Flame, Play, Timer } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Circle, Flame, Play, Timer } from "lucide-react";
 import { todayKey } from "@/domain/dates";
 import { dailyCompletionRate, habitsForDate } from "@/domain/habits";
 import { calculateStreak } from "@/domain/streak";
@@ -117,6 +117,17 @@ export default function OverviewPage() {
                   </span>
                   {habit.category && <span className="ms-2 text-[11px] font-normal text-muted-foreground">{habit.category}</span>}
                 </span>
+                {habit.azkarKind && (
+                  <Link
+                    href={`/azkar/${habit.azkarKind}`}
+                    onClick={(e) => e.stopPropagation()}
+                    aria-label={`${t.azkar.read} ${habit.name}`}
+                    title={`${t.azkar.read} ${habit.name}`}
+                    className="shrink-0 rounded-md p-1.5 text-primary hover:bg-secondary"
+                  >
+                    <BookOpen size={17} />
+                  </Link>
+                )}
                 {!habit.requiredForStreak && <Badge tone="muted">{t.common.optional}</Badge>}
               </button>
             ))}

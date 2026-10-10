@@ -58,7 +58,7 @@ export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
   return (
     <aside
       className={cn(
-        "group/sidebar hidden shrink-0 flex-col gap-4 border-e bg-card p-3 text-card-foreground transition-[width] md:flex",
+        "group/sidebar hidden shrink-0 flex-col gap-4 overflow-y-auto border-e bg-card p-3 text-card-foreground transition-[width] md:sticky md:top-0 md:flex md:h-dvh",
         collapsed ? "w-[68px] items-center" : "w-64",
       )}
     >

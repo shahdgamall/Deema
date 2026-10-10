@@ -19,7 +19,7 @@ export default function SettingsPage() {
   const { t } = useT();
   const {
     preferences, updatePreferences, habits, updateHabit,
-    tasks, notes, sessions, timers, completions,
+    tasks, notes, sessions, timers, completions, seedVersion,
     replaceAll, resetAll, saveError,
   } = useApp();
   const [confirmReset, setConfirmReset] = useState(false);
@@ -44,7 +44,7 @@ export default function SettingsPage() {
   };
 
   const doExport = () => {
-    const json = exportAppState({ version: 1, habits, completions, tasks, notes, timers, sessions, preferences });
+    const json = exportAppState({ version: 1, seedVersion, habits, completions, tasks, notes, timers, sessions, preferences });
     const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

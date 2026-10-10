@@ -88,6 +88,7 @@ flowchart TD
     Rec -->|"no"| Add["Create record\nhabitId + localDate"]
     Del --> Verdict
     Add --> Verdict["verdictForDate per day"]
+    Reader["azkar reader: counters → 0"] --> Add
     Verdict -->|"all required scheduled habits done"| S["success"]
     Verdict -->|"eligible day ended incomplete"| F["failed"]
     Verdict -->|"today still open"| P["pending"]

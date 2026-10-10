@@ -4,6 +4,7 @@ import "@dawod/thmanyah-font-web/sans.css";
 import "@dawod/thmanyah-font-web/serif-display.css";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { DeemaLoader } from "@/components/ui/deema-loader";
 
 export const metadata: Metadata = {
   title: "Deema — Habits, Tasks & Focus",
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense
           fallback={
             <div className="flex min-h-dvh items-center justify-center bg-background">
-              <p className="text-sm font-semibold text-foreground">Deema…</p>
+              <DeemaLoader />
             </div>
           }
         >

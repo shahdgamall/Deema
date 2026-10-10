@@ -35,6 +35,10 @@ All seven spec phases are implemented and verified
       (Arabic-Indic stats, Latin countdowns/clocks/charts), RTL layout with
       logical properties, localized validation messages, Thmanyah Sans body
       + Serif Display headings with a real type scale.
+- [x] **Phase 9 — Azkar + fullscreen polish.** Seeded morning/evening habits
+      with a Hisn-Muslim reader (repeat counters persisted per day,
+      auto-completes the habit), chromeless fit-to-viewport focus sessions
+      over a photo backdrop, board-default tasks, icon-only actions.
 - [x] **Phase 7 — Polish & validation.** Light/dark/system themes, responsive
       layouts, empty/error states, confirm dialogs, keyboard-accessible
       controls, 26 domain unit tests.

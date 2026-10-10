@@ -121,8 +121,7 @@ html[lang="ar"] .font-display {
   line-height: 1.6;
 }
 
-/* Brand mark swap: black artwork in light, white artwork in dark.
-   Plain CSS (not utilities) so it can never lose a specificity battle. */
+/* Brand logo swap: black artwork in light, white artwork in dark. */
 .logo-light-img {
   display: inline;
 }
@@ -134,6 +133,44 @@ html[lang="ar"] .font-display {
 }
 .dark .logo-dark-img {
   display: inline;
+}
+
+/* Brand loader: looping dashed ring around the mark. */
+.loader-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+}
+.loader-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 3px dashed var(--primary);
+  opacity: 0.65;
+  animation: loader-spin 2.4s linear infinite;
+}
+.loader-ring img {
+  animation: loader-pulse 2.4s ease-in-out infinite;
+}
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loader-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.8;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

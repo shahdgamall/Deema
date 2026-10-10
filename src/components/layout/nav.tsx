@@ -64,7 +64,7 @@ export function Sidebar({ onAddTask }: { onAddTask: () => void }) {
       <div className={cn("flex w-full items-center gap-2", collapsed ? "flex-col" : "px-1")}>
         <Link href="/" className="flex items-center gap-2" aria-label={t.appName}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/deema-logo.svg" alt="" aria-hidden className="h-14 w-auto shrink-0 text-black dark:text-white" />
+          <img src="/deema-logo.svg" alt="" aria-hidden className="deema-logo h-14 w-auto shrink-0" />
           {!collapsed && <span className="font-display text-lg font-bold tracking-tight opacity-0">{t.appName}</span>}
         </Link>
         <Button

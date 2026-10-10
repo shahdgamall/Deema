@@ -17,6 +17,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const current = NAV.find((n) => (n.href === "/" ? pathname === "/" : pathname.startsWith(n.href)));
   const today = todayKey();
 
+  // Fullscreen pomodoro sessions render edge-to-edge, outside the shell.
+  if (pathname?.startsWith("/focus/session/")) {
+    return (
+      <div className="min-h-dvh bg-background p-2 sm:p-4">
+        <div className="mx-auto w-full max-w-4xl">{children}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-dvh">
       <Sidebar onAddTask={openAdd} />
@@ -25,7 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/deema-logo.svg" alt="" aria-hidden className="h-6 w-auto shrink-0 text-black md:hidden dark:text-white" />
+              <img src="/deema-logo.svg" alt="" aria-hidden className="deema-logo h-6 w-auto shrink-0 md:hidden" />
               <div className="min-w-0 flex-1">
                 <h1 className="font-display truncate text-xl font-bold">{current?.label ?? t.appName}</h1>
                 <p className="text-xs text-muted-foreground">{formatDisplayDate(today, locale)}</p>

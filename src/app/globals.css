@@ -106,8 +106,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Visual hierarchy: Display serif for headings, Sans everywhere else.
-   Arabic glyphs read small, so headings get extra size and line-height. */
+/* Visual hierarchy: Display serif for headings, Sans everywhere else. */
 h1, h2, .font-display {
   letter-spacing: 0;
 }
@@ -120,6 +119,15 @@ html[lang="ar"] h1,
 html[lang="ar"] h2,
 html[lang="ar"] .font-display {
   line-height: 1.6;
+}
+
+/* Brand mark: pure black in light, pure white in dark — always.
+   Plain CSS (not utilities) so it can never lose a specificity battle. */
+.deema-logo {
+  color: #000;
+}
+.dark .deema-logo {
+  color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {

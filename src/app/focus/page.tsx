@@ -119,7 +119,7 @@ function TimerCard({ timer }: { timer: FocusTimer }) {
     <Card>
       <CardContent className="flex gap-4 pt-4">
         <div className="relative h-32 w-32 shrink-0" role="timer" aria-label={`${modeLabel}, ${formatCountdown(remaining)}`}>
-          <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90 rtl:rotate-90">
+          <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
             <circle cx="60" cy="60" r={R} fill="none" strokeWidth="10" style={{ stroke: "var(--muted)" }} />
             <circle
               cx="60"

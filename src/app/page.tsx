@@ -63,7 +63,7 @@ export default function OverviewPage() {
         <h2 className="font-display mt-1 text-2xl font-black tracking-tight sm:text-3xl">
           {rate.total === 0 ? t.overview.planWin : `${num(rate.done)} ${t.overview.of} ${num(rate.total)} ${t.overview.habitsDone}`}
         </h2>
-        <p lang="ar" dir="rtl" className="mt-3 border-s-2 border-accent ps-3 text-right text-[15px] font-medium leading-relaxed">{quote.arabicText}</p>
+        <p lang="ar" dir="rtl" className="mt-3 border-s-2 border-primary ps-3 text-right text-[15px] font-medium leading-relaxed">{quote.arabicText}</p>
         <p className="mt-1 text-xs text-muted-foreground">
           “{quote.englishTranslation}” — {quote.scholar} <span className="opacity-70">({quote.source})</span>
         </p>
@@ -105,7 +105,7 @@ export default function OverviewPage() {
                   <Circle size={20} className="shrink-0 text-muted-foreground" aria-hidden />
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className={state === "completed" ? "font-medium line-through opacity-70" : "font-semibold"}>
+                  <span dir="auto" className={state === "completed" ? "font-medium line-through opacity-70" : "font-semibold"}>
                     {habit.icon ? `${habit.icon} ` : ""}{habit.name}
                   </span>
                   {habit.category && <span className="ms-2 text-[11px] font-normal text-muted-foreground">{habit.category}</span>}
@@ -169,7 +169,7 @@ export default function OverviewPage() {
             </div>
             {running.length > 0 ? (
               <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
-                <Timer size={14} className="text-accent" /> {num(running.length)} {running.length === 1 ? t.overview.timer : t.overview.timers} {t.overview.timersRunning}
+                <Timer size={14} className="text-primary" /> {num(running.length)} {running.length === 1 ? t.overview.timer : t.overview.timers} {t.overview.timersRunning}
               </p>
             ) : (
               <Link
@@ -200,7 +200,7 @@ export default function OverviewPage() {
             ) : (
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
-                  <Flame size={28} className="text-accent" aria-hidden />
+                  <Flame size={28} className="text-primary" aria-hidden />
                   <div>
                     <p className="text-3xl font-black leading-none tabular-nums">{num(streak.current)}</p>
                     <p className="text-[11px] text-muted-foreground">{t.overview.dayStreak}</p>
@@ -211,7 +211,13 @@ export default function OverviewPage() {
                   <p className="text-[11px] text-muted-foreground">{t.overview.best}</p>
                 </div>
                 <Badge tone={streak.todayVerdict === "success" ? "success" : "muted"}>
-                  {streak.todayVerdict === "success" ? t.overview.todayComplete : streak.todayVerdict === "pending" ? t.overview.todayInProgress : streak.todayVerdict}
+                  {streak.todayVerdict === "success"
+                    ? t.overview.todayComplete
+                    : streak.todayVerdict === "pending"
+                      ? t.overview.todayInProgress
+                      : streak.todayVerdict === "failed"
+                        ? t.habits.todayMissed
+                        : t.habits.noHabitsTodayLbl}
                 </Badge>
               </div>
             )}
@@ -240,7 +246,7 @@ function TaskRow({
       <button onClick={onToggle} aria-label={`${t.overview.completeAction} ${title}`} className="shrink-0">
         <Circle size={18} className="text-muted-foreground" />
       </button>
-      <span className="min-w-0 flex-1 truncate font-semibold">{title}</span>
+      <span className="min-w-0 flex-1 truncate font-semibold" dir="auto">{title}</span>
       <Badge tone={priority === "high" ? "warn" : priority === "medium" ? "default" : "muted"}>{priorityLabel}</Badge>
       <button onClick={onFocus} aria-label={`${t.overview.focusOn} ${title}`} className="shrink-0 rounded-md p-1 hover:bg-secondary">
         <Play size={15} className="text-primary" />

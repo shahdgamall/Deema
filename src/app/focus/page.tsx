@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Pause, Play, Plus, RotateCcw, SkipForward, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Pause, Play, Plus, RotateCcw, SkipForward, Trash2, Maximize2 } from "lucide-react";
 import { formatCountdown, progressOf, remainingSecOf } from "@/domain/timers";
 import type { FocusTimer, TimerMode } from "@/domain/types";
 import { useApp, useNow } from "@/lib/store/app-store";
@@ -129,7 +130,7 @@ function TimerCard({ timer }: { timer: FocusTimer }) {
               strokeLinecap="round"
               strokeDasharray={C}
               strokeDashoffset={C * (1 - progress)}
-              style={{ stroke: timer.mode === "focus" ? "var(--accent)" : "var(--primary)" }}
+              style={{ stroke: timer.mode === "focus" ? "var(--primary)" : "var(--accent)" }}
             />
           </svg>
           <div className="absolute inset-0 flex rotate-0 flex-col items-center justify-center">
@@ -141,7 +142,7 @@ function TimerCard({ timer }: { timer: FocusTimer }) {
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex items-center gap-1.5">
             <Badge tone={timer.status === "running" ? "accent" : timer.status === "completed" ? "success" : "muted"}>{statusLabel}</Badge>
-            {task && <span className="truncate text-xs text-muted-foreground">{task.title}</span>}
+            {task && <span dir="auto" className="truncate text-xs text-muted-foreground">{task.title}</span>}
           </div>
           <span className="sr-only" role="status">{announce}</span>
 
@@ -165,6 +166,13 @@ function TimerCard({ timer }: { timer: FocusTimer }) {
             <Button size="sm" variant="ghost" onClick={() => skipTimer(timer.id)} aria-label={t.focus.skipPhase}>
               <SkipForward size={14} className="rtl:-scale-x-100" />
             </Button>
+            <Link
+              href={`/focus/session/${timer.id}`}
+              aria-label={t.focus.openFull}
+              className="inline-flex h-8 items-center rounded-md px-2 text-sm hover:bg-secondary"
+            >
+              <Maximize2 size={14} />
+            </Link>
             <Button size="sm" variant="ghost" onClick={() => setConfirmRemove(true)} aria-label={t.focus.removeTimer}>
               <Trash2 size={14} />
             </Button>

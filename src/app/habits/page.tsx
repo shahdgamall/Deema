@@ -44,8 +44,8 @@ export default function HabitsPage() {
     <div className="flex flex-col gap-4">
       <Card>
         <CardContent className="flex flex-wrap items-center gap-4 pt-4">
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent/15">
-            <Flame size={24} className="text-accent" aria-hidden />
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <Flame size={24} className="text-primary" aria-hidden />
           </span>
           {!streak.hasRequiredHabits ? (
             <div className="min-w-0 flex-1">
@@ -90,10 +90,10 @@ export default function HabitsPage() {
                 aria-label={`${t.habits.markDone} ${habit.name} ${state === "completed" ? t.habits.markNotDone : t.habits.asDone}`}
               />
               <span className="min-w-0 flex-1">
-                <span className={`font-semibold ${state === "completed" ? "line-through opacity-60" : ""}`}>
+                <span dir="auto" className={`font-semibold ${state === "completed" ? "line-through opacity-60" : ""}`}>
                   {habit.icon ? `${habit.icon} ` : ""}{habit.name}
                 </span>
-                {habit.description && <span className="block truncate text-xs font-normal text-muted-foreground">{habit.description}</span>}
+                {habit.description && <span dir="auto" className="block truncate text-xs font-normal text-muted-foreground">{habit.description}</span>}
               </span>
               {!habit.requiredForStreak && <Badge tone="muted">{t.common.optional}</Badge>}
             </label>
@@ -130,7 +130,7 @@ export default function HabitsPage() {
           {active.map((h) => (
             <div key={h.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
               <span className="min-w-0 flex-1">
-                <span className="font-semibold">{h.icon ? `${h.icon} ` : ""}{h.name}</span>
+                <span dir="auto" className="font-semibold">{h.icon ? `${h.icon} ` : ""}{h.name}</span>
                 <span className="block text-[11px] font-normal text-muted-foreground">
                   {h.activeDays.length === 0 ? t.habits.everyDay : `${num(h.activeDays.length)} ${t.habits.daysPerWeek}`} · {t.habits.from} {h.startDate}
                   {h.endDate ? ` ${t.habits.to} ${h.endDate}` : ""} · {h.requiredForStreak ? t.common.required : t.common.optional}
@@ -153,7 +153,7 @@ export default function HabitsPage() {
               <div className="mt-2 flex flex-col gap-2">
                 {archived.map((h) => (
                   <div key={h.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 opacity-60">
-                    <span className="flex-1 font-semibold">{h.name}</span>
+                    <span dir="auto" className="flex-1 font-semibold">{h.name}</span>
                     <Button variant="ghost" size="sm" onClick={() => updateHabit(h.id, { status: "active" })}>{t.common.restore}</Button>
                     <Button variant="ghost" size="icon" onClick={() => setDeleting(h)} aria-label={`${t.common.delete} ${h.name}`}>
                       <Trash2 size={15} />

@@ -6,15 +6,16 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: "DailyOS — Habits, Tasks & Focus",
+  title: "Deema — Habits, Tasks & Focus",
   description:
     "A calm personal productivity system: daily habits, tasks, Pomodoro focus timers and real analytics.",
+  icons: { icon: "/deema-logo.svg" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f5efe1" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: dark)", color: "#150d07" },
   ],
 };
 
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense
           fallback={
             <div className="flex min-h-dvh items-center justify-center bg-background">
-              <p className="text-sm font-semibold text-foreground">Loading DailyOS…</p>
+              <p className="text-sm font-semibold text-foreground">Deema…</p>
             </div>
           }
         >

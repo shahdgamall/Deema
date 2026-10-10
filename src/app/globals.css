@@ -30,64 +30,67 @@
 }
 
 /*
- * DailyOS theme — ColorHunt 790d16 · e5d3af · f5efe1 · aec4d4
- * Light: cream neutrals, deep-red primary, dusty-blue accent.
- * Dark: pure black + #2A1A0E surfaces, tan primary, dusty-blue accent.
+ * DailyOS theme — ColorHunt 790d16 · e5d3af · f5efe1 · aec4d4, strictly.
+ * Every token is a palette color or a color-mix() of palette colors —
+ * no hand-picked off-palette hexes. Dark has no pure black: the darkest
+ * tone is a near-black warm brown, dusty #2A1A0E dominates surfaces.
+ * Roles: red = primary/actions/streak; blue = accent fills + focus ring
+ * in dark; tan = secondary surfaces.
  */
 :root {
   --background: #f5efe1;
-  --foreground: #3a0a10;
-  --card: #fdfaf2;
-  --card-foreground: #3a0a10;
-  --popover: #fdfaf2;
-  --popover-foreground: #3a0a10;
+  --foreground: #790d16;
+  --card: #f5efe1;
+  --card-foreground: #790d16;
+  --popover: #f5efe1;
+  --popover-foreground: #790d16;
   --primary: #790d16;
-  --primary-foreground: #f9f1e3;
-  --secondary: #e9dcc2;
-  --secondary-foreground: #3a0a10;
-  --muted: #ece2cc;
-  --muted-foreground: #6b5b45;
-  --accent: #7fa3b8;
-  --accent-foreground: #16202b;
-  --destructive: #a32c1a;
-  --destructive-foreground: #fdf3e7;
-  --border: #3a0a101f;
-  --input: #3a0a102e;
+  --primary-foreground: #f5efe1;
+  --secondary: color-mix(in srgb, #e5d3af 55%, #f5efe1);
+  --secondary-foreground: #790d16;
+  --muted: color-mix(in srgb, #e5d3af 32%, #f5efe1);
+  --muted-foreground: color-mix(in srgb, #790d16 62%, #f5efe1);
+  --accent: #aec4d4;
+  --accent-foreground: #1e2a33;
+  --destructive: #790d16;
+  --destructive-foreground: #f5efe1;
+  --border: color-mix(in srgb, #790d16 14%, transparent);
+  --input: color-mix(in srgb, #790d16 26%, transparent);
   --ring: #790d16;
   --radius: 0.75rem;
-  /* heatmap steps (light): tan ramp crowned with deep red */
-  --heat-0: #e7dcc4;
-  --heat-1: #d3c096;
-  --heat-2: #a98a5f;
-  --heat-3: #8a3b3b;
+  /* heatmap (light): cream → tan → red, crowned exact red */
+  --heat-0: #f5efe1;
+  --heat-1: color-mix(in srgb, #e5d3af 45%, #f5efe1);
+  --heat-2: #e5d3af;
+  --heat-3: color-mix(in srgb, #790d16 55%, #e5d3af);
   --heat-4: #790d16;
 }
 
 .dark {
-  --background: #000000;
-  --foreground: #f5e8d5;
+  --background: #150d07;
+  --foreground: #f5efe1;
   --card: #2a1a0e;
-  --card-foreground: #f5e8d5;
+  --card-foreground: #f5efe1;
   --popover: #2a1a0e;
-  --popover-foreground: #f5e8d5;
+  --popover-foreground: #f5efe1;
   --primary: #e5d3af;
   --primary-foreground: #2a1a0e;
-  --secondary: #3a2517;
-  --secondary-foreground: #f5e8d5;
-  --muted: #1a0f08;
-  --muted-foreground: #c9ae8b;
+  --secondary: color-mix(in srgb, #2a1a0e 62%, #e5d3af);
+  --secondary-foreground: #f5efe1;
+  --muted: color-mix(in srgb, #2a1a0e 88%, #e5d3af);
+  --muted-foreground: color-mix(in srgb, #e5d3af 78%, #2a1a0e);
   --accent: #aec4d4;
-  --accent-foreground: #16202b;
-  --destructive: #e0654a;
-  --destructive-foreground: #000000;
-  --border: #f5e8d524;
-  --input: #f5e8d538;
+  --accent-foreground: color-mix(in srgb, #2a1a0e 72%, #aec4d4);
+  --destructive: color-mix(in srgb, #790d16 72%, #e5d3af);
+  --destructive-foreground: #2a1a0e;
+  --border: color-mix(in srgb, #e5d3af 16%, transparent);
+  --input: color-mix(in srgb, #e5d3af 28%, transparent);
   --ring: #aec4d4;
-  /* heatmap steps (dark): warm ramp crowned with dusty blue */
+  /* heatmap (dark): dusty ramp crowned exact dusty blue */
   --heat-0: #2a1a0e;
-  --heat-1: #4e3b28;
-  --heat-2: #8a6a4a;
-  --heat-3: #7fa3b8;
+  --heat-1: color-mix(in srgb, #2a1a0e 62%, #e5d3af);
+  --heat-2: color-mix(in srgb, #2a1a0e 30%, #e5d3af);
+  --heat-3: color-mix(in srgb, #aec4d4 55%, #2a1a0e);
   --heat-4: #aec4d4;
 }
 

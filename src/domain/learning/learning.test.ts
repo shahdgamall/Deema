@@ -4,6 +4,7 @@ import { projectProgressSummary, resourceProgress, suggestEstimateCorrection } f
 import { generateSchedule, proposeReschedule } from "./scheduler";
 import { learningTotals, plannedVsActual, studyInsights } from "./analytics";
 import { cooldownElapsed, pickEncouragement } from "./encouragement";
+import { parsePlaylistRss, parseYouTubeUrl } from "./youtube";
 import type { LearningProject, LearningResource, LearningUnit } from "../types";
 
 function project(over: Partial<LearningProject> = {}): LearningProject {
@@ -166,5 +167,24 @@ describe("encouragement", () => {
   it("enforces cooldowns", () => {
     expect(cooldownElapsed(null, 1000, "subtle")).toBe(true);
     expect(cooldownElapsed(1000, 2000, "subtle")).toBe(false);
+  });
+});
+
+describe("youtube helpers", () => {
+  it("parses playlist and video URLs", () => {
+    expect(parseYouTubeUrl("https://www.youtube.com/playlist?list=PLabc123XYZ4567890").playlistId).toBe("PLabc123XYZ4567890");
+    expect(parseYouTubeUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabc123XYZ4567890")).toEqual({
+      playlistId: "PLabc123XYZ4567890",
+      videoId: "dQw4w9WgXcQ",
+    });
+    expect(parseYouTubeUrl("https://youtu.be/dQw4w9WgXcQ")?.videoId).toBe("dQw4w9WgXcQ");
+    expect(parseYouTubeUrl("not a url")).toEqual({});
+  });
+
+  it("parses RSS entries without fabricating data", () => {
+    const xml = `<feed><title>My &amp; Playlist</title><entry><yt:videoId>abc12345678</yt:videoId><title>Lesson 1</title></entry><entry><title>No id here</title></entry></feed>`;
+    const { title, videos } = parsePlaylistRss(xml);
+    expect(title).toBe("My & Playlist");
+    expect(videos).toEqual([{ videoId: "abc12345678", title: "Lesson 1", url: "https://www.youtube.com/watch?v=abc12345678" }]);
   });
 });

@@ -20,6 +20,8 @@ import { Progress } from "@/components/ui/progress";
 import { ProjectDialog } from "@/components/learn/project-dialog";
 import { ResourceDialog } from "@/components/learn/resource-dialog";
 import { UnitDialog } from "@/components/learn/unit-dialog";
+import { extractPdfStructure } from "@/lib/pdf-import";
+import { deleteLearningFile, getLearningFile, putLearningFile } from "@/lib/learning-files";
 
 export default function ProjectPage() {
   const params = useParams<{ id: string }>();
@@ -31,6 +33,7 @@ export default function ProjectPage() {
     tasks, sessions, toggleTaskComplete,
     createLearningTask, rescheduleLearningTask, deleteLearningTask, recordLearningProgress,
     deleteLearningProject, deleteLearningResource, deleteLearningUnit, toggleLearningUnitComplete,
+    addLearningUnit, updateLearningResource,
     createTimer, startTimer,
   } = store;
 
@@ -42,6 +45,8 @@ export default function ProjectPage() {
   const [actualByTask, setActualByTask] = useState<Record<string, string>>({});
   const [reschedNotice, setReschedNotice] = useState(false);
   const [newDateByTask, setNewDateByTask] = useState<Record<string, string>>({});
+  const [pdfBusy, setPdfBusy] = useState<string | null>(null);
+  const [pdfMsg, setPdfMsg] = useState<{ id: string; text: string } | null>(null);
 
   const projectId = params.id;
   const project = learningProjects.find((p) => p.id === projectId);
@@ -120,6 +125,51 @@ export default function ProjectPage() {
     );
     for (const m of moves) rescheduleLearningTask(m.learningTaskId, m.to);
     setReschedNotice(true);
+  };
+
+  const uploadPdf = async (resourceId: string, file: File | undefined) => {
+    if (!file) return;
+    setPdfBusy(resourceId);
+    setPdfMsg(null);
+    try {
+      const structure = await extractPdfStructure(file);
+      await putLearningFile(resourceId, file, file.name);
+      updateLearningResource(resourceId, { totalPages: structure.pages, fileId: resourceId });
+      const tops = structure.chapters.filter((c) => c.depth === 0);
+      const use = tops.length > 0 ? tops : structure.chapters.slice(0, 20);
+      if (use.length > 0) {
+        const each = Math.max(5, Math.round((findRes(resourceId)?.studyEstimateMin ?? structure.pages) / use.length));
+        const base = units.filter((u) => u.resourceId === resourceId).length;
+        use.forEach((c, i) => {
+          const next = use[i + 1];
+          addLearningUnit(project.id, resourceId, {
+            title: c.title.slice(0, 140),
+            kind: "chapter",
+            order: base + i,
+            startPage: c.page > 0 ? c.page : undefined,
+            endPage: next && next.page > c.page ? next.page - 1 : undefined,
+            estMin: each,
+          });
+        });
+        setPdfMsg({ id: resourceId, text: `${structure.pages} ${t.learn.pdfPages} · ${use.length} ${t.learn.units}` });
+      } else {
+        setPdfMsg({ id: resourceId, text: t.learn.pdfScannedNote });
+      }
+    } catch {
+      setPdfMsg({ id: resourceId, text: t.learn.pdfError });
+    } finally {
+      setPdfBusy(null);
+    }
+  };
+
+  const openPdf = async (resourceId: string) => {
+    setPdfMsg(null);
+    const blob = await getLearningFile(resourceId);
+    if (blob) {
+      window.open(URL.createObjectURL(blob), "_blank", "noopener");
+    } else {
+      setPdfMsg({ id: resourceId, text: t.learn.pdfReattach });
+    }
   };
 
   return (
@@ -251,6 +301,29 @@ export default function ProjectPage() {
                   <Button size="sm" variant="ghost" onClick={() => setConfirmRes(r.id)} aria-label={t.common.delete}><Trash2 size={14} /></Button>
                 </div>
                 {r.url && <a href={r.url} target="_blank" rel="noreferrer" className="text-xs text-primary underline-offset-2 hover:underline" dir="ltr">{r.url.slice(0, 60)}</a>}
+                {r.type === "pdf" && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-input px-2.5 text-xs font-bold hover:bg-secondary">
+                      <input
+                        type="file"
+                        accept="application/pdf"
+                        className="sr-only"
+                        onChange={(e) => {
+                          void uploadPdf(r.id, e.target.files?.[0]);
+                          e.target.value = "";
+                        }}
+                      />
+                      {pdfBusy === r.id ? t.learn.pdfReading : t.learn.pdfUpload}
+                    </label>
+                    {r.fileId && (
+                      <Button size="sm" variant="outline" onClick={() => void openPdf(r.id)}>{t.learn.pdfOpen}</Button>
+                    )}
+                    {r.totalPages != null && (
+                      <span className="text-[11px] tabular-nums text-muted-foreground">{num(r.totalPages)} {t.learn.pdfPages}</span>
+                    )}
+                  </div>
+                )}
+                {pdfMsg?.id === r.id && <p className="mt-1 text-[11px] text-muted-foreground" role="status">{pdfMsg.text}</p>}
                 <div className="mt-2 flex flex-col gap-1">
                   {runits.length === 0 && <p className="text-xs text-muted-foreground">{t.learn.noUnits}</p>}
                   {runits.map((u) => (
@@ -302,14 +375,14 @@ export default function ProjectPage() {
         onClose={() => setConfirmDelete(false)}
         title={t.learn.deleteProject}
         message={`${project.title} ${t.learn.deleteProjectMsg}`}
-        onConfirm={() => { deleteLearningProject(project.id); router.push("/learn"); }}
+        onConfirm={() => { for (const r of resources) void deleteLearningFile(r.id); deleteLearningProject(project.id); router.push("/learn"); }}
       />
       <ConfirmDialog
         open={confirmRes != null}
         onClose={() => setConfirmRes(null)}
         title={t.learn.deleteResource}
         message={t.learn.deleteResourceMsg}
-        onConfirm={() => { if (confirmRes) deleteLearningResource(confirmRes); }}
+        onConfirm={() => { if (confirmRes) { void deleteLearningFile(confirmRes); deleteLearningResource(confirmRes); } }}
       />
       <div className="hidden"><Label>{t.learn.notes}</Label></div>
     </div>

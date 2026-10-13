@@ -56,6 +56,49 @@ export const preferencesSchema = z.object({
   notificationsEnabled: z.boolean(),
 });
 
+export const learningProjectSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(120),
+  description: z.string().max(2000).optional(),
+  category: z.string().max(40).optional(),
+  status: z.enum(["not_started", "active", "paused", "completed", "archived"]),
+  studyDays: z.array(weekday).max(7),
+  dailyBudgetMin: z.number().int().min(5).max(12 * 60),
+  targetDate: dateKey.optional(),
+  strategy: z.enum(["focus_one", "alternate", "mixed", "deadline"]),
+});
+
+export const learningResourceSchema = z.object({
+  type: z.enum(["youtube_playlist", "youtube_video", "pdf", "manual"]),
+  title: z.string().trim().min(1, "Title is required").max(140),
+  url: z.string().trim().max(2000).optional(),
+  totalPages: z.number().int().min(1).max(100000).optional(),
+  totalVideos: z.number().int().min(1).max(5000).optional(),
+  playbackSec: z.number().int().min(0).max(10 * 3600 * 1000).optional(),
+  studyEstimateMin: z.number().int().min(1).max(100000),
+});
+
+export const learningUnitSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(140),
+  kind: z.enum(["chapter", "video", "pages", "section"]),
+  order: z.number().int().min(0).max(100000),
+  startPage: z.number().int().min(1).max(100000).optional(),
+  endPage: z.number().int().min(1).max(100000).optional(),
+  startSec: z.number().int().min(0).optional(),
+  endSec: z.number().int().min(0).optional(),
+  estMin: z.number().int().min(1).max(24 * 60),
+});
+
+export const learningTaskSchema = z.object({
+  plannedMin: z.number().int().min(1).max(12 * 60),
+  plannedRange: z.string().max(120).optional(),
+  actualRange: z.string().max(120).optional(),
+  scheduledDate: dateKey,
+});
+
 export type HabitInput = z.infer<typeof habitSchema>;
 export type TaskInput = z.infer<typeof taskSchema>;
 export type NoteInput = z.infer<typeof noteSchema>;
+export type LearningProjectInput = z.infer<typeof learningProjectSchema>;
+export type LearningResourceInput = z.infer<typeof learningResourceSchema>;
+export type LearningUnitInput = z.infer<typeof learningUnitSchema>;
+export type LearningTaskInput = z.infer<typeof learningTaskSchema>;

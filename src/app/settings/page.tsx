@@ -21,6 +21,7 @@ export default function SettingsPage() {
   const {
     preferences, updatePreferences, habits, updateHabit,
     tasks, notes, sessions, timers, completions, seedVersion,
+    learningProjects, learningResources, learningUnits, learningTasks,
     replaceAll, resetAll, saveError,
   } = useApp();
   const [confirmReset, setConfirmReset] = useState(false);
@@ -71,7 +72,7 @@ export default function SettingsPage() {
   };
 
   const doExport = () => {
-    const json = exportAppState({ version: 1, seedVersion, habits, completions, tasks, notes, timers, sessions, preferences });
+    const json = exportAppState({ version: 1, seedVersion, habits, completions, tasks, notes, timers, sessions, learningProjects, learningResources, learningUnits, learningTasks, preferences });
     const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

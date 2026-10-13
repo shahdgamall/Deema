@@ -21,12 +21,22 @@ import type {
   FocusTimer,
   Habit,
   HabitCompletion,
+  LearningProject,
+  LearningResource,
+  LearningTask,
+  LearningUnit,
   Task,
   TaskNote,
   TimerMode,
   UserPreferences,
 } from "@/domain/types";
-import type { HabitInput, TaskInput } from "@/domain/schemas";
+import type {
+  HabitInput,
+  LearningProjectInput,
+  LearningResourceInput,
+  LearningUnitInput,
+  TaskInput,
+} from "@/domain/schemas";
 import {
   clearAppState,
   importAppState,
@@ -43,9 +53,27 @@ interface AppStore extends AppState {
   toggleTaskComplete: (id: string) => void;
   deleteTask: (id: string) => void;
   // notes
-  addNote: (taskId: string, content: string) => TaskNote;
+  addNote: (taskId: string, content: string, scope?: { projectId?: string; resourceId?: string; unitId?: string; page?: number; atSec?: number }) => TaskNote;
   updateNote: (id: string, content: string) => void;
   deleteNote: (id: string) => void;
+  // learning
+  addLearningProject: (input: LearningProjectInput) => LearningProject;
+  updateLearningProject: (id: string, patch: Partial<LearningProject>) => void;
+  deleteLearningProject: (id: string) => void;
+  addLearningResource: (projectId: string, input: LearningResourceInput) => LearningResource;
+  updateLearningResource: (id: string, patch: Partial<LearningResource>) => void;
+  deleteLearningResource: (id: string) => void;
+  addLearningUnit: (projectId: string, resourceId: string, input: LearningUnitInput) => LearningUnit;
+  updateLearningUnit: (id: string, patch: Partial<LearningUnit>) => void;
+  deleteLearningUnit: (id: string) => void;
+  toggleLearningUnitComplete: (id: string) => void;
+  createLearningTask: (opts: { title: string; projectId: string; resourceId: string; unitIds: string[]; plannedMin: number; scheduledDate: string; plannedRange?: string }) => LearningTask;
+  updateLearningTask: (id: string, patch: Partial<LearningTask>) => void;
+  deleteLearningTask: (id: string) => void;
+  rescheduleLearningTask: (id: string, scheduledDate: string) => void;
+  recordLearningProgress: (id: string, progress: { actualRange?: string; completedUnitIds?: string[]; positionPage?: number; positionSec?: number }) => void;
+  attachLearningToTimer: (timerId: string, ctx: { learningTaskId?: string; projectId?: string; resourceId?: string }) => void;
+  updateSessionLearning: (sessionId: string, patch: { rangeAfter?: string; note?: string; unitId?: string; resourceId?: string; projectId?: string; learningTaskId?: string }) => void;
   // habits
   addHabit: (input: HabitInput) => Habit;
   updateHabit: (id: string, patch: Partial<Habit>) => void;
@@ -53,7 +81,7 @@ interface AppStore extends AppState {
   deleteHabit: (id: string) => void;
   toggleHabitDate: (habitId: string, localDate: string) => void;
   // timers
-  createTimer: (opts?: { taskId?: string; mode?: TimerMode }) => FocusTimer;
+  createTimer: (opts?: { taskId?: string; mode?: TimerMode; learningTaskId?: string; projectId?: string; resourceId?: string }) => FocusTimer;
   startTimer: (id: string) => void;
   pauseTimer: (id: string) => void;
   resumeTimer: (id: string) => void;
@@ -153,6 +181,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
               endedAt: now,
               elapsedSec: Math.max(0, elapsed),
               status: t.mode === "focus" ? "completed" : "completed",
+              learningTaskId: t.learningTaskId,
+              projectId: t.projectId,
+              resourceId: t.resourceId,
             });
           }
           const nextMode = nextModeAfter(t.mode, t.cycleCount, prev.preferences.longBreakInterval);
@@ -231,8 +262,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           notes: s.notes.filter((n) => n.taskId !== id),
         })),
 
-      addNote: (taskId, content) => {
-        const note: TaskNote = { id: uid("note"), taskId, content, createdAt: now(), updatedAt: now() };
+      addNote: (taskId, content, scope) => {
+        const note: TaskNote = { id: uid("note"), taskId, content, ...scope, createdAt: now(), updatedAt: now() };
         patch((s) => ({ ...s, notes: [note, ...s.notes] }));
         return note;
       },
@@ -315,6 +346,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const timer: FocusTimer = {
           id: uid("timer"),
           taskId: opts?.taskId,
+          learningTaskId: opts?.learningTaskId,
+          projectId: opts?.projectId,
+          resourceId: opts?.resourceId,
           mode,
           configuredDurationSec: dur,
           remainingSec: dur,
@@ -385,7 +419,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           // Record partial focus work (>= 60s) per retention policy.
           const sessions: FocusSession[] = [...s.sessions];
           if (t.mode === "focus" && elapsed >= 60 && t.startedAt != null) {
-            sessions.push({ id: uid("sess"), timerId: t.id, taskId: t.taskId, mode: t.mode, startedAt: t.startedAt, endedAt: tnow, elapsedSec: elapsed, status: "partial" });
+            sessions.push({ id: uid("sess"), timerId: t.id, taskId: t.taskId, mode: t.mode, startedAt: t.startedAt, endedAt: tnow, elapsedSec: elapsed, status: "partial", learningTaskId: t.learningTaskId, projectId: t.projectId, resourceId: t.resourceId });
           }
           const nextMode = nextModeAfter(t.mode, t.cycleCount, s.preferences.longBreakInterval);
           const cycleCount = t.mode === "focus" ? t.cycleCount + 1 : t.cycleCount;
@@ -410,7 +444,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               return {
                 ...s,
                 timers: s.timers.filter((x) => x.id !== id),
-                sessions: [...s.sessions, { id: uid("sess"), timerId: t.id, taskId: t.taskId, mode: t.mode, startedAt: t.startedAt, endedAt: tnow, elapsedSec: elapsed, status: "partial" as const }],
+                sessions: [...s.sessions, { id: uid("sess"), timerId: t.id, taskId: t.taskId, mode: t.mode, startedAt: t.startedAt, endedAt: tnow, elapsedSec: elapsed, status: "partial" as const, learningTaskId: t.learningTaskId, projectId: t.projectId, resourceId: t.resourceId }],
               };
             }
           }
@@ -421,6 +455,240 @@ export function AppProvider({ children }: { children: ReactNode }) {
           ...s,
           timers: s.timers.map((x) => (x.id === timerId ? { ...x, taskId, updatedAt: now() } : x)),
         })),
+      attachLearningToTimer: (timerId, ctx) =>
+        patch((s) => ({
+          ...s,
+          timers: s.timers.map((x) => (x.id === timerId ? { ...x, ...ctx, updatedAt: now() } : x)),
+        })),
+      updateSessionLearning: (sessionId, p) =>
+        patch((s) => ({
+          ...s,
+          sessions: s.sessions.map((x) => (x.id === sessionId ? { ...x, ...p } : x)),
+        })),
+
+      addLearningProject: (input) => {
+        const project: LearningProject = {
+          id: uid("lproj"),
+          title: input.title,
+          description: input.description || undefined,
+          category: input.category || undefined,
+          status: input.status ?? "active",
+          studyDays: [...input.studyDays],
+          dailyBudgetMin: input.dailyBudgetMin,
+          targetDate: input.targetDate || undefined,
+          strategy: input.strategy ?? "focus_one",
+          createdAt: now(),
+          updatedAt: now(),
+        };
+        patch((s) => ({ ...s, learningProjects: [project, ...s.learningProjects] }));
+        return project;
+      },
+      updateLearningProject: (id, p) =>
+        patch((s) => ({
+          ...s,
+          learningProjects: s.learningProjects.map((x) => (x.id === id ? { ...x, ...p, updatedAt: now() } : x)),
+        })),
+      deleteLearningProject: (id) =>
+        // Keep focus sessions for analytics; remove generated tasks + notes with it.
+        patch((s) => {
+          const ltIds = new Set(s.learningTasks.filter((t) => t.projectId === id).map((t) => t.id));
+          const taskIds = new Set(s.learningTasks.filter((t) => t.projectId === id).map((t) => t.taskId));
+          return {
+            ...s,
+            learningProjects: s.learningProjects.filter((x) => x.id !== id),
+            learningResources: s.learningResources.filter((x) => x.projectId !== id),
+            learningUnits: s.learningUnits.filter((x) => x.projectId !== id),
+            learningTasks: s.learningTasks.filter((x) => x.projectId !== id),
+            tasks: s.tasks.filter((t) => !taskIds.has(t.id)),
+            notes: s.notes.filter((n) => !taskIds.has(n.taskId)),
+            timers: s.timers.map((t) =>
+              t.projectId === id || (t.learningTaskId && ltIds.has(t.learningTaskId))
+                ? { ...t, learningTaskId: undefined, projectId: undefined, resourceId: undefined }
+                : t,
+            ),
+          };
+        }),
+
+      addLearningResource: (projectId, input) => {
+        const resource: LearningResource = {
+          id: uid("lres"),
+          projectId,
+          type: input.type,
+          title: input.title,
+          url: input.url || undefined,
+          totalPages: input.totalPages,
+          totalVideos: input.totalVideos,
+          playbackSec: input.playbackSec,
+          studyEstimateMin: input.studyEstimateMin,
+          status: "not_started",
+          createdAt: now(),
+          updatedAt: now(),
+        };
+        patch((s) => ({ ...s, learningResources: [resource, ...s.learningResources] }));
+        return resource;
+      },
+      updateLearningResource: (id, p) =>
+        patch((s) => ({
+          ...s,
+          learningResources: s.learningResources.map((x) => (x.id === id ? { ...x, ...p, updatedAt: now() } : x)),
+        })),
+      deleteLearningResource: (id) =>
+        patch((s) => {
+          const taskIds = new Set(s.learningTasks.filter((t) => t.resourceId === id).map((t) => t.taskId));
+          return {
+            ...s,
+            learningResources: s.learningResources.filter((x) => x.id !== id),
+            learningUnits: s.learningUnits.filter((x) => x.resourceId !== id),
+            learningTasks: s.learningTasks.filter((x) => x.resourceId !== id),
+            tasks: s.tasks.filter((t) => !taskIds.has(t.id)),
+            notes: s.notes.filter((n) => !taskIds.has(n.taskId)),
+          };
+        }),
+
+      addLearningUnit: (projectId, resourceId, input) => {
+        const unit: LearningUnit = {
+          id: uid("lunit"),
+          projectId,
+          resourceId,
+          title: input.title,
+          kind: input.kind,
+          order: input.order,
+          startPage: input.startPage,
+          endPage: input.endPage,
+          startSec: input.startSec,
+          endSec: input.endSec,
+          estMin: input.estMin,
+          createdAt: now(),
+          updatedAt: now(),
+        };
+        patch((s) => ({ ...s, learningUnits: [...s.learningUnits, unit] }));
+        return unit;
+      },
+      updateLearningUnit: (id, p) =>
+        patch((s) => ({
+          ...s,
+          learningUnits: s.learningUnits.map((x) => (x.id === id ? { ...x, ...p, updatedAt: now() } : x)),
+        })),
+      deleteLearningUnit: (id) =>
+        patch((s) => ({
+          ...s,
+          learningUnits: s.learningUnits.filter((x) => x.id !== id),
+          learningTasks: s.learningTasks.map((t) =>
+            t.unitIds.includes(id) ? { ...t, unitIds: t.unitIds.filter((u) => u !== id), updatedAt: now() } : t,
+          ),
+        })),
+      toggleLearningUnitComplete: (id) =>
+        patch((s) => {
+          const unit = s.learningUnits.find((x) => x.id === id);
+          if (!unit) return s;
+          const completed = !unit.completedAt;
+          const tnow = now();
+          return {
+            ...s,
+            learningUnits: s.learningUnits.map((x) =>
+              x.id === id ? { ...x, completedAt: completed ? tnow : undefined, updatedAt: tnow } : x,
+            ),
+            learningResources: s.learningResources.map((r) =>
+              r.id === unit.resourceId
+                ? {
+                    ...r,
+                    lastStudiedAt: completed ? tnow : r.lastStudiedAt,
+                    status: "in_progress" as const,
+                    updatedAt: tnow,
+                  }
+                : r,
+            ),
+          };
+        }),
+
+      createLearningTask: (opts) => {
+        const task: Task = {
+          id: uid("task"),
+          title: opts.title,
+          status: "todo",
+          priority: "medium",
+          category: "Learning",
+          tags: ["learning"],
+          dueDate: opts.scheduledDate,
+          createdAt: now(),
+          updatedAt: now(),
+        };
+        const lt: LearningTask = {
+          id: uid("ltask"),
+          taskId: task.id,
+          projectId: opts.projectId,
+          resourceId: opts.resourceId,
+          unitIds: [...opts.unitIds],
+          plannedMin: opts.plannedMin,
+          plannedRange: opts.plannedRange,
+          scheduledDate: opts.scheduledDate,
+          createdAt: now(),
+          updatedAt: now(),
+        };
+        patch((s) => ({ ...s, tasks: [task, ...s.tasks], learningTasks: [lt, ...s.learningTasks] }));
+        return lt;
+      },
+      updateLearningTask: (id, p) =>
+        patch((s) => ({
+          ...s,
+          learningTasks: s.learningTasks.map((x) => (x.id === id ? { ...x, ...p, updatedAt: now() } : x)),
+        })),
+      deleteLearningTask: (id) =>
+        patch((s) => {
+          const lt = s.learningTasks.find((x) => x.id === id);
+          return {
+            ...s,
+            learningTasks: s.learningTasks.filter((x) => x.id !== id),
+            tasks: lt ? s.tasks.filter((t) => t.id !== lt.taskId) : s.tasks,
+            notes: lt ? s.notes.filter((n) => n.taskId !== lt.taskId) : s.notes,
+          };
+        }),
+      rescheduleLearningTask: (id, scheduledDate) =>
+        patch((s) => {
+          const lt = s.learningTasks.find((x) => x.id === id);
+          if (!lt) return s;
+          const tnow = now();
+          return {
+            ...s,
+            learningTasks: s.learningTasks.map((x) => (x.id === id ? { ...x, scheduledDate, updatedAt: tnow } : x)),
+            tasks: s.tasks.map((t) => (t.id === lt.taskId ? { ...t, dueDate: scheduledDate, updatedAt: tnow } : t)),
+          };
+        }),
+      recordLearningProgress: (id, progress) =>
+        patch((s) => {
+          const lt = s.learningTasks.find((x) => x.id === id);
+          if (!lt) return s;
+          const tnow = now();
+          const completed = new Set(progress.completedUnitIds ?? []);
+          return {
+            ...s,
+            learningTasks: s.learningTasks.map((x) =>
+              x.id === id
+                ? { ...x, actualRange: progress.actualRange ?? x.actualRange, updatedAt: tnow }
+                : x,
+            ),
+            learningUnits: s.learningUnits.map((u) =>
+              completed.has(u.id) && !u.completedAt ? { ...u, completedAt: tnow, updatedAt: tnow } : u,
+            ),
+            learningResources:
+              progress.positionPage != null || progress.positionSec != null
+                ? s.learningResources.map((r) =>
+                    r.id === lt.resourceId
+                      ? {
+                          ...r,
+                          positionPage: progress.positionPage ?? r.positionPage,
+                          positionSec: progress.positionSec ?? r.positionSec,
+                          lastStudiedAt: tnow,
+                          status: "in_progress" as const,
+                          updatedAt: tnow,
+                        }
+                      : r,
+                  )
+                : s.learningResources.map((r) =>
+                    r.id === lt.resourceId ? { ...r, lastStudiedAt: tnow, updatedAt: tnow } : r,
+                  ),
+          };
+        }),
 
       updatePreferences: (p) => patch((s) => ({ ...s, preferences: { ...s.preferences, ...p } })),
       replaceAll: (next) => {

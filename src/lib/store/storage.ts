@@ -18,6 +18,10 @@ export function parseAppState(raw: string | null): AppState {
       notes: Array.isArray(data.notes) ? data.notes : [],
       timers: Array.isArray(data.timers) ? data.timers : [],
       sessions: Array.isArray(data.sessions) ? data.sessions : [],
+      learningProjects: Array.isArray(data.learningProjects) ? data.learningProjects : [],
+      learningResources: Array.isArray(data.learningResources) ? data.learningResources : [],
+      learningUnits: Array.isArray(data.learningUnits) ? data.learningUnits : [],
+      learningTasks: Array.isArray(data.learningTasks) ? data.learningTasks : [],
       preferences: {
         ...fresh.preferences,
         ...(typeof data.preferences === "object" && data.preferences !== null

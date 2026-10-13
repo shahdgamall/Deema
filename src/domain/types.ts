@@ -59,6 +59,105 @@ export interface TaskNote {
   id: string;
   taskId: string;
   content: string;
+  /** Optional learning scope — notes stay reachable after tasks complete. */
+  projectId?: string;
+  resourceId?: string;
+  unitId?: string;
+  page?: number;
+  atSec?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type LearningProjectStatus =
+  | "not_started"
+  | "active"
+  | "paused"
+  | "completed"
+  | "archived";
+
+export type LearningResourceType =
+  | "youtube_playlist"
+  | "youtube_video"
+  | "pdf"
+  | "manual";
+
+export type LearningResourceStatus = "not_started" | "in_progress" | "completed";
+
+export type LearningUnitKind = "chapter" | "video" | "pages" | "section";
+
+export type LearningStrategy = "focus_one" | "alternate" | "mixed" | "deadline";
+
+export interface LearningProject {
+  id: string;
+  title: string;
+  description?: string;
+  category?: string;
+  status: LearningProjectStatus;
+  /** Weekdays available for study. Empty = every day. */
+  studyDays: Weekday[];
+  /** Realistic daily budget in minutes. */
+  dailyBudgetMin: number;
+  targetDate?: string; // YYYY-MM-DD
+  strategy: LearningStrategy;
+  createdAt: number;
+  updatedAt: number;
+  completedAt?: number;
+  archivedAt?: number;
+}
+
+export interface LearningResource {
+  id: string;
+  projectId: string;
+  type: LearningResourceType;
+  title: string;
+  url?: string;
+  /** IndexedDB blob key for uploaded PDFs (never in localStorage JSON). */
+  fileId?: string;
+  totalPages?: number;
+  totalVideos?: number;
+  /** Known playback length in seconds (YouTube), where available. */
+  playbackSec?: number;
+  /** Estimated study minutes for the whole resource (includes notes/pauses). */
+  studyEstimateMin: number;
+  status: LearningResourceStatus;
+  lastStudiedAt?: number;
+  /** Resume positions. */
+  positionPage?: number;
+  positionSec?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface LearningUnit {
+  id: string;
+  projectId: string;
+  resourceId: string;
+  title: string;
+  kind: LearningUnitKind;
+  order: number;
+  startPage?: number;
+  endPage?: number;
+  startSec?: number;
+  endSec?: number;
+  estMin: number;
+  completedAt?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface LearningTask {
+  id: string;
+  /** Link to the existing Deema task — title/due/status live there. */
+  taskId: string;
+  projectId: string;
+  resourceId: string;
+  unitIds: string[];
+  plannedMin: number;
+  plannedRange?: string;
+  actualRange?: string;
+  /** Local date key YYYY-MM-DD the task is scheduled for. */
+  scheduledDate: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -69,6 +168,10 @@ export type TimerStatus = "idle" | "running" | "paused" | "completed";
 export interface FocusTimer {
   id: string;
   taskId?: string;
+  /** Optional learning context carried through to FocusSession records. */
+  learningTaskId?: string;
+  projectId?: string;
+  resourceId?: string;
   mode: TimerMode;
   configuredDurationSec: number;
   /** Remaining seconds captured at pause time. Ignored while running. */
@@ -96,6 +199,14 @@ export interface FocusSession {
   endedAt: number;
   elapsedSec: number;
   status: FocusSessionStatus;
+  /** Optional learning context — one record, never duplicated. */
+  learningTaskId?: string;
+  projectId?: string;
+  resourceId?: string;
+  unitId?: string;
+  rangeBefore?: string;
+  rangeAfter?: string;
+  note?: string;
 }
 
 export interface Quote {
@@ -143,6 +254,10 @@ export interface AppState {
   notes: TaskNote[];
   timers: FocusTimer[];
   sessions: FocusSession[];
+  learningProjects: LearningProject[];
+  learningResources: LearningResource[];
+  learningUnits: LearningUnit[];
+  learningTasks: LearningTask[];
   preferences: UserPreferences;
 }
 
@@ -171,6 +286,10 @@ export function defaultAppState(): AppState {
     notes: [],
     timers: [],
     sessions: [],
+    learningProjects: [],
+    learningResources: [],
+    learningUnits: [],
+    learningTasks: [],
     preferences: { ...DEFAULT_PREFERENCES },
   };
 }

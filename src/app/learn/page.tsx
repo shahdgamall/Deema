@@ -7,6 +7,8 @@ import { GraduationCap, Play, Plus } from "lucide-react";
 import { todayKey } from "@/domain/dates";
 import { learningTotals } from "@/domain/learning/analytics";
 import { projectRemainingMin } from "@/domain/learning/progress";
+import { pickEncouragement, cooldownElapsed } from "@/domain/learning/encouragement";
+import { lastShownAt, markShown } from "@/lib/encouragement-state";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
@@ -15,15 +17,18 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Progress } from "@/components/ui/progress";
 import { ProjectDialog } from "@/components/learn/project-dialog";
+import { EncouragementBanner } from "@/components/learn/encouragement-banner";
 
 export default function LearnPage() {
   const { t, num } = useT();
   const router = useRouter();
   const {
     learningProjects, learningResources, learningUnits, learningTasks,
-    tasks, sessions, createTimer, startTimer,
+    tasks, sessions, preferences, createTimer, startTimer,
   } = useApp();
   const [showNew, setShowNew] = useState(false);
+  const [welcomeGone, setWelcomeGone] = useState(false);
+  const [nowMs] = useState(() => Date.now());
   const today = todayKey();
 
   const todaysTasks = learningTasks.filter((lt) => lt.scheduledDate === today);
@@ -34,6 +39,14 @@ export default function LearnPage() {
   const findProject = (id: string) => learningProjects.find((p) => p.id === id);
   const active = learningProjects.filter((p) => p.status === "active" || p.status === "not_started");
   const recent = sessions.filter((s) => s.projectId != null).slice(-5).reverse();
+  const lastStudy = sessions.filter((s) => s.projectId != null).reduce<number | null>((a, s) => (a == null || s.startedAt > a ? s.startedAt : a), null);
+  const daysSince = lastStudy == null ? null : Math.floor((nowMs - lastStudy) / (24 * 3600 * 1000));
+  const welcome = daysSince != null && daysSince >= 3
+    ? pickEncouragement("return_after_miss", { sessionCount: totals.sessions, taskCount: 0, daysSinceLastStudy: daysSince })
+    : null;
+  const showWelcome =
+    !welcomeGone && welcome != null && (preferences.encouragementEnabled ?? true) && cooldownElapsed(lastShownAt("subtle"), nowMs, "subtle");
+  const welcomeMsg = welcome ? (t.learn.encourage as Record<string, string>)[welcome.key] : undefined;
 
   const startFocus = (ltId: string) => {
     const lt = learningTasks.find((x) => x.id === ltId);
@@ -53,6 +66,14 @@ export default function LearnPage() {
           <Plus size={16} /> {t.learn.newProject}
         </Button>
       </div>
+
+      {showWelcome && welcomeMsg && (
+        <EncouragementBanner
+          message={welcomeMsg}
+          tone="subtle"
+          onClose={() => { markShown("subtle", nowMs); setWelcomeGone(true); }}
+        />
+      )}
 
       <Card>
         <CardHeader><CardTitle>{t.learn.todayPlan}</CardTitle></CardHeader>

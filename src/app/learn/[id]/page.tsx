@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input, Label } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { ProjectDialog } from "@/components/learn/project-dialog";
 import { ResourceDialog } from "@/components/learn/resource-dialog";
@@ -30,7 +31,7 @@ export default function ProjectPage() {
   const store = useApp();
   const {
     learningProjects, learningResources, learningUnits, learningTasks,
-    tasks, sessions, toggleTaskComplete,
+    tasks, sessions, notes, toggleTaskComplete, deleteNote,
     createLearningTask, rescheduleLearningTask, deleteLearningTask, recordLearningProgress,
     deleteLearningProject, deleteLearningResource, deleteLearningUnit, toggleLearningUnitComplete,
     addLearningUnit, updateLearningResource,
@@ -47,6 +48,8 @@ export default function ProjectPage() {
   const [newDateByTask, setNewDateByTask] = useState<Record<string, string>>({});
   const [pdfBusy, setPdfBusy] = useState<string | null>(null);
   const [pdfMsg, setPdfMsg] = useState<{ id: string; text: string } | null>(null);
+  const [noteQuery, setNoteQuery] = useState("");
+  const [noteRes, setNoteRes] = useState("all");
 
   const projectId = params.id;
   const project = learningProjects.find((p) => p.id === projectId);
@@ -64,6 +67,12 @@ export default function ProjectPage() {
   const upcoming = ltasks.filter((lt) => lt.scheduledDate >= today && findTask(lt.taskId)?.status !== "completed");
   const missed = ltasks.filter((lt) => lt.scheduledDate < today && findTask(lt.taskId)?.status !== "completed");
   const projectSessions = sessions.filter((s) => s.projectId === projectId).slice(-8).reverse();
+  const projectTaskIds = new Set(ltasks.map((x) => x.taskId));
+  const projectNotes = notes
+    .filter((n) => projectTaskIds.has(n.taskId) || n.projectId === projectId)
+    .filter((n) => noteRes === "all" || n.resourceId === noteRes)
+    .filter((n) => !noteQuery.trim() || n.content.toLowerCase().includes(noteQuery.trim().toLowerCase()))
+    .sort((a, b) => b.createdAt - a.createdAt);
 
   if (!project) {
     return (
@@ -348,8 +357,55 @@ export default function ProjectPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>{t.learn.recentSessions}</CardTitle></CardHeader>
-        <CardContent className="flex flex-col gap-1">
+        <CardHeader><CardTitle>{t.learn.notesTitle} ({num(projectNotes.length)})</CardTitle></CardHeader>
+        <CardContent className="flex flex-col gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Input
+              value={noteQuery}
+              onChange={(e) => setNoteQuery(e.target.value)}
+              placeholder={t.learn.notesSearch}
+              aria-label={t.learn.notesSearch}
+              className="h-8 min-w-36 flex-1"
+              dir="auto"
+            />
+            <Select
+              value={noteRes}
+              onChange={setNoteRes}
+              label={t.learn.notesTitle}
+              className="w-40"
+              options={[
+                { value: "all", label: t.learn.notesAll },
+                ...resources.map((r) => ({ value: r.id, label: r.title })),
+              ]}
+            />
+          </div>
+          {projectNotes.length === 0 ? (
+            <p className="text-xs text-muted-foreground">{t.learn.notesEmpty}</p>
+          ) : (
+            projectNotes.slice(0, 20).map((n) => {
+              const from = findTask(n.taskId)?.title;
+              const res = n.resourceId ? findRes(n.resourceId)?.title : undefined;
+              return (
+                <div key={n.id} className="rounded-lg border px-3 py-2">
+                  <p dir="auto" className="whitespace-pre-wrap text-sm">{n.content}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                    {from && <span dir="auto" className="font-medium">{from}</span>}
+                    {res && <Badge tone="outline"><span dir="auto">{res}</span></Badge>}
+                    {n.page != null && <Badge tone="outline">{t.learn.notePage} {num(n.page)}</Badge>}
+                    {n.atSec != null && <Badge tone="outline">{t.learn.noteAt} {num(Math.floor(n.atSec / 60))}:{String(Math.floor(n.atSec % 60)).padStart(2, "0")}</Badge>}
+                    <button onClick={() => deleteNote(n.id)} aria-label={`${t.common.delete}`} className="ms-auto rounded-md p-1 hover:bg-secondary">
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>{t.learn.recentSessions}</CardTitle></CardHeader>        <CardContent className="flex flex-col gap-1">
           {projectSessions.length === 0 ? <p className="text-sm text-muted-foreground">{t.learn.emptySessions}</p> : projectSessions.map((s) => (
             <div key={s.id} className="flex items-center justify-between text-sm">
               <span className="text-xs text-muted-foreground">{new Date(s.startedAt).toLocaleDateString()}</span>

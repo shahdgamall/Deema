@@ -252,7 +252,11 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
       setNoteError(firstFormError(parsed.error.issues, t, { content: t.tasks.newNoteLabel }));
       return;
     }
-    addNote(task.id, parsed.data.content);
+    addNote(
+      task.id,
+      parsed.data.content,
+      learning ? { projectId: learning.projectId, resourceId: learning.resourceId } : undefined,
+    );
     setNoteText("");
     setNoteError(null);
   };

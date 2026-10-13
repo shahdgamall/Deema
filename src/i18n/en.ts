@@ -452,6 +452,12 @@ export const en = {
     pdfOpen: "Open file",
     pdfReattach: "File not on this device — re-select the PDF to open it.",
     pdfPages: "pages",
+    notesTitle: "Project notes",
+    notesSearch: "Search notes…",
+    notesAll: "All resources",
+    notesEmpty: "No notes yet. Notes added to this project's tasks appear here and stay reachable after tasks complete.",
+    notePage: "p.",
+    noteAt: "at",
     encourage: {
       step: "One small step today brings you closer to your goal. Let's begin!",
       begin: "Begin where you left off — no need to catch up all at once.",

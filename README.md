@@ -1,10 +1,11 @@
-# Deema — Habits, Tasks & Focus
+# Deema — Habits, Tasks, Focus & Learning
 
 <img src="public/deema-collapse-light.svg" alt="Deema logo" width="108" /> 
 
 A calm, local-first personal productivity web app: daily habits with streaks,
-a task manager with notes, independent Pomodoro timers, and analytics computed
-from your real data. No account, no server — everything stays in your browser.
+a task manager with notes, independent Pomodoro timers, a Learning Hub for
+study projects, and analytics computed from your real data. No account, no
+server — everything stays in your browser.
 
 ## Features
 
@@ -20,7 +21,15 @@ from your real data. No account, no server — everything stays in your browser.
   countdowns (survive refresh/suspend), pause/resume/skip, auto phase
   advance, completed + partial session records.
 - **Analytics** — week/month/custom ranges with previous-period comparison;
-  overlapping timers de-duplicated into unique clock time.
+  overlapping timers de-duplicated into unique clock time; learning-study
+  summary card linking into the Hub.
+- **Learning Hub** — project-first study management: projects with study
+  days, daily budgets, target dates and 4 scheduling strategies; resources
+  (YouTube playlists via a keyless feed proxy, PDFs with chapter extraction,
+  manual notes); generated daily tasks linked to real Deema tasks; the same
+  Pomodoro timer with learning context and a post-session summary; scoped
+  notes; rescheduling that never overloads a day; study analytics with
+  honest empty states.
 - **Settings** — light/dark/system theme, timer durations, streak rules,
   JSON export/import, guarded full reset.
 
@@ -49,13 +58,17 @@ npm run dev      # http://localhost:3000
 
 ```text
 src/
-  app/            # Routes: /, /tasks, /habits, /focus, /analytics, /settings
-  components/     # ui/ primitives · layout/ shell+nav · tasks/ · habits/
+  app/            # Routes: /, /tasks, /habits, /learn, /focus, /analytics, /settings
+                  # + /learn/[id] + /api/youtube (keyless playlist proxy)
+  components/     # ui/ primitives · layout/ shell+nav · tasks/ · habits/ · learn/
   domain/         # Pure business logic (no React): habits, streak, heatmap,
-                  # timers, analytics, quotes, dates, schemas, types
+                  # timers, analytics, quotes, dates, schemas, types,
+                  # learning/ (projects, progress, scheduler, analytics,
+                  # encouragement, youtube)
   lib/
     store/        # app-store.tsx (AppProvider + actions) · storage.ts
-    utils.ts
+    utils.ts      # + pdf-import.ts · learning-files.ts (IndexedDB) ·
+                  # encouragement-state.ts · session-bg.ts
 ```
 
 Business rules live in `src/domain/` and are covered by unit tests. UI
@@ -129,6 +142,29 @@ flowchart LR
     Agg --> Tot["totalsOf: unique clock time\nvia interval merge"]
     Tot --> KPI["KPIs + deltas vs previous period"]
     Tot --> Charts["focus / habit / task charts"]
+    S --> Learn["learningTotals per project\n+ plannedVsActual"]
+    Learn --> LCharts["study charts + insights\n(gated on enough data)"]
+```
+
+### Learning Hub flow
+
+```mermaid
+flowchart TD
+    P["LearningProject:\nstudy days · budget · strategy · target"] --> Res["LearningResources:\npdf · youtube · manual"]
+    Res --> Units["LearningUnits:\nchapters · videos · page ranges"]
+    Units --> Sched["generateSchedule:\npack remaining units into study days"]
+    Sched --> Feas{"fits before target?"}
+    Feas -->|"no"| Why["explain deficit +\nsuggest extend / budget / scope"]
+    Feas -->|"yes"| LT["LearningTask → real Task\ndueDate = scheduledDate"]
+    LT --> Today["Today plan · Tasks board\n(with project badge)"]
+    Today --> Timer["existing Pomodoro\n+ learning context"]
+    Timer -->|"engine writes one record"| Sess["FocusSession\n+ project/resource/range"]
+    Sess --> Sum["session summary:\nactual range + note"]
+    Sum --> Prog["recordLearningProgress:\nunits done · positions · ETA"]
+    Prog --> Sched
+    Miss["missed day"] --> Re["proposeReschedule:\nforward only · never overload"]
+    Re --> LT
+    Sess --> AN["learning analytics"]
 ```
 
 ## Data & persistence
@@ -144,5 +180,15 @@ validated on load, cross-tab synced). Key rules:
   analytics. Deleting a habit removes its completion history.
 - Focus timers derive remaining time from `endsAt` timestamps; pausing never
   counts as focus time; early stops ≥ 60 s are kept as `partial` sessions.
+- Learning tasks *link* to real tasks (`taskId`) — one task record, one
+  status; timer completion alone never completes a learning task.
+- Deleting a learning project/resource removes its generated tasks and notes
+  but keeps recorded study sessions for analytics (same rule as tasks).
+- YouTube import uses the keyless public feed (recent videos, no durations):
+  durations are user estimates, never fabricated; private/unavailable
+  playlists fall back to manual entry with a clear error.
+- PDF chapter extraction runs locally via pdf.js; scanned PDFs without an
+  outline fall back to manual page ranges. Uploaded files live in IndexedDB
+  on the device (localStorage JSON only holds metadata + progress).
 
 See `docs/DEVELOPMENT_ROADMAP.md` for implementation status and next steps.

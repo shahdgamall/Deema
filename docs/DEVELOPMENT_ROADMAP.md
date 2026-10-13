@@ -43,6 +43,14 @@ All seven spec phases are implemented and verified
 - [x] **Phase 7 — Polish & validation.** Light/dark/system themes, responsive
       layouts, empty/error states, confirm dialogs, keyboard-accessible
       controls, 26 domain unit tests.
+- [x] **Phase 10 — Learning Hub.** Project-first study management on the
+      existing task/Pomodoro/analytics systems: projects (study days,
+      budgets, targets, 4 strategies), resources (YouTube keyless-feed
+      import, pdf.js chapter extraction + IndexedDB file storage, manual),
+      generated daily tasks linked to real tasks, timer learning context +
+      post-session summary, scoped notes + unified project notes,
+      overload-free rescheduling, study analytics with gated insights,
+      event-driven encouragement. See `docs/LEARNING_HUB.md`.
 
 ## Next improvements (prioritized)
 

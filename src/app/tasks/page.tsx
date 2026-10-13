@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { CheckCircle2, Circle, Clock, LayoutGrid, List, NotebookPen, Play, Plus, Search, Trash2, Pencil, Timer as TimerIcon, Crosshair } from "lucide-react";
 import { todayKey } from "@/domain/dates";
 import { noteSchema } from "@/domain/schemas";
@@ -25,7 +26,7 @@ type PriorityFilter = "all" | TaskPriority;
 const PRIORITY_ORDER: Record<TaskPriority, number> = { high: 0, medium: 1, low: 2 };
 
 export default function TasksPage() {
-  const { tasks, preferences, updatePreferences } = useApp();
+  const { tasks, preferences, updatePreferences, learningTasks } = useApp();
   const { t, num } = useT();
   const { openAdd } = useQuickAdd();
   const view = preferences.tasksView ?? "board";
@@ -147,9 +148,10 @@ export default function TasksPage() {
               {filtered.filter((x) => x.status === s).map((x) => (
                 <button key={x.id} onClick={() => setSelectedId(x.id)} className="rounded-lg border bg-card p-3 text-start text-sm hover:shadow-sm">
                   <span dir="auto" className="font-semibold">{x.title}</span>
-                  <span className="mt-1.5 flex gap-1.5">
+                  <span className="mt-1.5 flex flex-wrap gap-1.5">
                     <PriorityBadge priority={x.priority} />
                     {x.dueDate && <Badge tone="outline">{x.dueDate}</Badge>}
+                    {learningTasks.some((lt) => lt.taskId === x.id) && <Badge tone="primary">{t.learn.title}</Badge>}
                   </span>
                 </button>
               ))}
@@ -175,8 +177,9 @@ function TaskListRow({ task, statusLabel, onOpen }: { task: Task; statusLabel: s
   const { toggleTaskComplete, createTimer, startTimer } = useApp();
   const { t } = useT();
   const router = useRouter();
-  const { notes } = useApp();
+  const { notes, learningTasks } = useApp();
   const hasNotes = notes.some((n) => n.taskId === task.id);
+  const isLearning = learningTasks.some((lt) => lt.taskId === task.id);
   const done = task.status === "completed";
   const overdue = !done && task.dueDate && task.dueDate < todayKey();
   return (
@@ -199,12 +202,14 @@ function TaskListRow({ task, statusLabel, onOpen }: { task: Task; statusLabel: s
           {task.category && <span>· {task.category}</span>}
           <span className="sr-only">{statusLabel}</span>
           {hasNotes && <NotebookPen size={12} aria-label={t.tasks.hasNotes} />}
+          {isLearning && <Badge tone="primary">{t.learn.title}</Badge>}
         </span>
       </button>
       <PriorityBadge priority={task.priority} />
       <button
         onClick={() => {
-          const tm = createTimer({ taskId: task.id, mode: "focus" });
+          const lt = learningTasks.find((x) => x.taskId === task.id);
+          const tm = createTimer({ taskId: task.id, mode: "focus", learningTaskId: lt?.id, projectId: lt?.projectId, resourceId: lt?.resourceId });
           startTimer(tm.id);
           router.push(`/focus/session/${tm.id}`);
         }}
@@ -218,7 +223,7 @@ function TaskListRow({ task, statusLabel, onOpen }: { task: Task; statusLabel: s
 }
 
 function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
-  const { updateTask, deleteTask, toggleTaskComplete, notes, addNote, updateNote, deleteNote, sessions, createTimer, startTimer } = useApp();
+  const { updateTask, deleteTask, toggleTaskComplete, notes, addNote, updateNote, deleteNote, sessions, createTimer, startTimer, learningTasks, learningProjects } = useApp();
   const { t, num } = useT();
   const router = useRouter();
   const { openEdit } = useQuickAdd();
@@ -231,6 +236,15 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
   const statusLabel = task.status === "todo" ? t.tasks.todo : task.status === "in_progress" ? t.tasks.inProgress : t.tasks.completed;
   const taskNotes = notes.filter((n) => n.taskId === task.id).sort((a, b) => b.createdAt - a.createdAt);
   const taskSessions = sessions.filter((s) => s.taskId === task.id).sort((a, b) => b.startedAt - a.startedAt);
+  const learning = learningTasks.find((x) => x.taskId === task.id);
+  const learningProject = learning ? learningProjects.find((p) => p.id === learning.projectId) : undefined;
+
+  const startFocusWithLearning = () => {
+    const tm = createTimer({ taskId: task.id, mode: "focus", learningTaskId: learning?.id, projectId: learning?.projectId, resourceId: learning?.resourceId });
+    startTimer(tm.id);
+    onClose();
+    router.push(`/focus/session/${tm.id}`);
+  };
 
   const saveNote = () => {
     const parsed = noteSchema.safeParse({ content: noteText });
@@ -257,6 +271,11 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
         <PriorityBadge priority={task.priority} />
         {task.dueDate && <Badge tone="outline">{task.dueDate}{task.dueTime ? ` · ${task.dueTime}` : ""}</Badge>}
         {task.category && <Badge tone="outline">{task.category}</Badge>}
+        {learningProject && (
+          <Link href={`/learn/${learningProject.id}`} onClick={onClose} className="no-underline">
+            <Badge tone="primary"><span dir="auto">{learningProject.title}</span>{learning?.plannedRange ? ` · ${learning.plannedRange}` : ""}</Badge>
+          </Link>
+        )}
       </div>
       {task.description && <p dir="auto" className="mt-2 whitespace-pre-wrap text-sm">{task.description}</p>}
 
@@ -277,7 +296,7 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
               // Sending to execution starts real work: mark in-progress,
               // spin up a focus timer, and land on its session running.
               updateTask(task.id, { status: "in_progress" });
-              const tm = createTimer({ taskId: task.id, mode: "focus" });
+              const tm = createTimer({ taskId: task.id, mode: "focus", learningTaskId: learning?.id, projectId: learning?.projectId, resourceId: learning?.resourceId });
               startTimer(tm.id);
               onClose();
               router.push(`/focus/session/${tm.id}`);
@@ -298,7 +317,7 @@ function TaskDetails({ task, onClose }: { task: Task; onClose: () => void }) {
           <Pencil size={16} />
         </button>
         <button
-          onClick={() => { const tm = createTimer({ taskId: task.id, mode: "focus" }); startTimer(tm.id); onClose(); router.push(`/focus/session/${tm.id}`); }}
+          onClick={startFocusWithLearning}
           aria-label={t.tasks.focusBtn}
           title={t.tasks.focusBtn}
           className="rounded-full border border-input p-2.5 hover:bg-secondary"

@@ -54,6 +54,7 @@ export const preferencesSchema = z.object({
   longBreakInterval: z.number().int().min(2).max(12),
   soundEnabled: z.boolean(),
   notificationsEnabled: z.boolean(),
+  encouragementEnabled: z.boolean(),
 });
 
 export const learningProjectSchema = z.object({

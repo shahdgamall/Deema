@@ -26,7 +26,7 @@ function greetingKey(now = new Date()): "greetingMorning" | "greetingAfternoon" 
 }
 
 export default function OverviewPage() {
-  const { habits, completions, tasks, timers, sessions, toggleHabitDate, toggleTaskComplete, createTimer, startTimer } =
+  const { habits, completions, tasks, timers, sessions, learningTasks, learningProjects, toggleHabitDate, toggleTaskComplete, createTimer, startTimer, attachLearningToTimer } =
     useApp();
   const { t, num } = useT();
   const router = useRouter();
@@ -51,16 +51,21 @@ export default function OverviewPage() {
   const focusOnTask = (taskId: string) => {
     // Reuse an idle/paused timer for the task (startTimer also resumes),
     // then open its fullscreen session already running.
+    const lt = learningTasks.find((x) => x.taskId === taskId);
     const existing = timers.find((x) => x.taskId === taskId && (x.status === "idle" || x.status === "paused"));
     if (existing) {
+      if (lt) attachLearningToTimer(existing.id, { learningTaskId: lt.id, projectId: lt.projectId, resourceId: lt.resourceId });
       startTimer(existing.id);
       router.push(`/focus/session/${existing.id}`);
     } else {
-      const timer = createTimer({ taskId, mode: "focus" });
+      const timer = createTimer({ taskId, mode: "focus", learningTaskId: lt?.id, projectId: lt?.projectId, resourceId: lt?.resourceId });
       startTimer(timer.id);
       router.push(`/focus/session/${timer.id}`);
     }
   };
+
+  const todaysLearning = learningTasks.filter((lt) => lt.scheduledDate === today);
+  const learningPlannedMin = todaysLearning.reduce((a, x) => a + x.plannedMin, 0);
 
   return (
     <div className="flex flex-col gap-4">
@@ -169,6 +174,43 @@ export default function OverviewPage() {
             )}
           </CardContent>
         </Card>
+
+        {/* Today's learning plan */}
+        {todaysLearning.length > 0 && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>{t.learn.todayPlan}</CardTitle>
+                <Link href="/learn" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                  {t.learn.title} <ArrowRight size={12} className="rtl:rotate-180" />
+                </Link>
+              </div>
+              <p className="text-xs tabular-nums text-muted-foreground">
+                {num(learningPlannedMin)} {t.learn.totalPlanned} · {num(todaysLearning.filter((lt) => tasks.find((x) => x.id === lt.taskId)?.status !== "completed").length)} {t.learn.totalRemaining}
+              </p>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+              {todaysLearning.slice(0, 4).map((lt) => {
+                const task = tasks.find((x) => x.id === lt.taskId);
+                const proj = learningProjects.find((p) => p.id === lt.projectId);
+                if (!task || task.status === "completed") return null;
+                return (
+                  <div key={lt.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
+                    <span className="min-w-0 flex-1">
+                      <span dir="auto" className="block truncate font-semibold">{task.title}</span>
+                      <span className="block truncate text-[11px] text-muted-foreground" dir="auto">
+                        {proj?.title ?? ""}{lt.plannedRange ? ` · ${lt.plannedRange}` : ""} · {num(lt.plannedMin)} {t.learn.minAbbr}
+                      </span>
+                    </span>
+                    <button onClick={() => focusOnTask(task.id)} aria-label={`${t.learn.startFocus}: ${task.title}`} className="shrink-0 rounded-md p-1 hover:bg-secondary">
+                      <Play size={15} className="text-primary" />
+                    </button>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Focus summary */}
         <Card>

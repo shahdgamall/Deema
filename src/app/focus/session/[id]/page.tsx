@@ -21,6 +21,7 @@ import { todayKey } from "@/domain/dates";
 import { formatCountdown, progressOf, remainingSecOf } from "@/domain/timers";
 import { useApp, useNow } from "@/lib/store/app-store";
 import { loadCustomBackdrop } from "@/lib/session-bg";
+import { SessionSummary } from "@/components/learn/session-summary";
 import { useT } from "@/i18n";
 import { useRotatingQuote } from "@/components/layout/quote-strip";
 import { Badge } from "@/components/ui/badge";
@@ -59,7 +60,8 @@ export default function FocusSessionPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const {
-    timers, tasks, toggleTaskComplete, assignTimerTask,
+    timers, tasks, sessions, learningTasks, learningProjects, learningResources,
+    toggleTaskComplete, assignTimerTask, attachLearningToTimer,
     startTimer, pauseTimer, resumeTimer, resetTimer, skipTimer,
     preferences,
   } = useApp();
@@ -114,6 +116,21 @@ export default function FocusSessionPage() {
 
   const task = tasks.find((x) => x.id === timer.taskId);
   const openTasks = tasks.filter((x) => x.status !== "completed");
+  const learnCtx = timer.learningTaskId
+    ? learningTasks.find((x) => x.id === timer.learningTaskId)
+    : timer.taskId
+      ? learningTasks.find((x) => x.taskId === timer.taskId)
+      : undefined;
+  const learnProject = (timer.projectId ?? learnCtx?.projectId)
+    ? learningProjects.find((p) => p.id === (timer.projectId ?? learnCtx?.projectId))
+    : undefined;
+  const learnResource = (timer.resourceId ?? learnCtx?.resourceId)
+    ? learningResources.find((r) => r.id === (timer.resourceId ?? learnCtx?.resourceId))
+    : undefined;
+  const lastSession = [...sessions].reverse().find((s) => s.timerId === timer.id);
+  const projectSessionCount = timer.projectId || learnCtx?.projectId
+    ? sessions.filter((s) => s.projectId === (timer.projectId ?? learnCtx?.projectId)).length
+    : sessions.length;
   const remaining = remainingSecOf(timer, now);
   const progress = progressOf(timer, now);
   const modeLabel =
@@ -129,11 +146,17 @@ export default function FocusSessionPage() {
 
   const pick = (taskId: string | undefined) => {
     assignTimerTask(timer.id, taskId);
+    const lt = taskId ? learningTasks.find((x) => x.taskId === taskId) : undefined;
+    attachLearningToTimer(timer.id, {
+      learningTaskId: lt?.id,
+      projectId: lt?.projectId,
+      resourceId: lt?.resourceId,
+    });
     setPickerOpen(false);
   };
 
   return (
-    <div className="relative grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto_auto_auto] items-center justify-items-center overflow-hidden px-4 pb-3 pt-2 text-white">
+    <div className="relative grid h-dvh grid-rows-[auto_auto_minmax(0,1fr)_auto_auto_auto] items-center justify-items-center overflow-hidden px-4 pb-3 pt-2 text-white">
       {/* full-bleed backdrop (absolute: stays above the wrapper background) */}
       <div className="absolute inset-0" aria-hidden>
         <Image
@@ -165,6 +188,26 @@ export default function FocusSessionPage() {
           <X size={19} />
         </button>
       </div>
+
+      {(learnProject || learnResource || learnCtx?.plannedRange) && (
+        <div className="relative flex w-full max-w-3xl flex-wrap items-center gap-1.5" aria-label={t.learn.title}>
+          {learnProject && (
+            <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur" dir="auto">
+              {learnProject.title}
+            </span>
+          )}
+          {learnResource && (
+            <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/85 backdrop-blur" dir="auto">
+              {learnResource.title}
+            </span>
+          )}
+          {learnCtx?.plannedRange && (
+            <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] tabular-nums text-white/85 backdrop-blur" dir="auto">
+              {learnCtx.plannedRange}
+            </span>
+          )}
+        </div>
+      )}
 
 <div className="flex flex-col gap-9 ">
       {/* stage — exactly the leftover space, flat white ring, no glow */}
@@ -322,7 +365,13 @@ export default function FocusSessionPage() {
           )}
         </div>
       </div>
-      
+
+      {timer.status === "completed" && lastSession && (
+        <div className="relative w-full max-w-2xl">
+          <SessionSummary key={lastSession.id} session={lastSession} sessionCount={Math.max(1, projectSessionCount)} />
+        </div>
+      )}
+
     </div>
   );
 }

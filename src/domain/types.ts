@@ -242,6 +242,7 @@ export interface UserPreferences {
   longBreakInterval: number;
   soundEnabled: boolean;
   notificationsEnabled: boolean;
+  encouragementEnabled: boolean;
 }
 
 export interface AppState {
@@ -274,6 +275,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   longBreakInterval: 4,
   soundEnabled: false,
   notificationsEnabled: false,
+  encouragementEnabled: true,
 };
 
 export function defaultAppState(): AppState {

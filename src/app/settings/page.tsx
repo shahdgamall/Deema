@@ -247,6 +247,10 @@ export default function SettingsPage() {
             }} className="h-4 w-4 accent-primary" />
             {t.settings.notif}
           </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={preferences.encouragementEnabled ?? true} onChange={(e) => updatePreferences({ encouragementEnabled: e.target.checked })} className="h-4 w-4 accent-primary" />
+            {t.settings.encourage}
+          </label>
         </CardContent>
       </Card>
 

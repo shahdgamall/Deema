@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { addDays, addMonths, endOfMonth, endOfWeek, format, startOfMonth, startOfWeek } from "date-fns";
 import { ar as arLocale } from "date-fns/locale";
 import {
@@ -14,6 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { aggregateRange, totalsOf } from "@/domain/analytics";
+import { learningTotals } from "@/domain/learning/analytics";
 import { formatDuration } from "@/domain/timers";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
@@ -94,6 +96,10 @@ export default function AnalyticsPage() {
 
   const isEmpty = days.every((d) => d.sessions === 0 && d.tasksCompleted === 0 && d.habitsTotal === 0);
   const delta = (cur: number, prev: number) => cur - prev;
+  const study = learningTotals(sessions);
+  const studyInRange = study.byDay.filter((d) => d.date >= start && d.date <= end);
+  const studyMin = Math.round(studyInRange.reduce((a, d) => a + d.focusSec, 0) / 60);
+  const studyCount = studyInRange.reduce((a, d) => a + d.sessions, 0);
 
   return (
     <div className="flex flex-col gap-4">
@@ -183,6 +189,21 @@ export default function AnalyticsPage() {
               </CardContent>
             </Card>
           </div>
+          {studyCount > 0 && (
+            <Card>
+              <CardContent className="flex items-center gap-3 pt-4 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">{t.learn.overallProgress}</p>
+                  <p className="text-xs tabular-nums text-muted-foreground">
+                    {num(studyMin)} {t.learn.minAbbr} · {num(studyCount)} {t.learn.sessionsDone}
+                  </p>
+                </div>
+                <Link href="/learn" className="shrink-0 text-xs font-bold text-primary hover:underline">
+                  {t.learn.title}
+                </Link>
+              </CardContent>
+            </Card>
+          )}
         </>
       )}
     </div>

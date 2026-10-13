@@ -4,8 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GraduationCap, Play, Plus } from "lucide-react";
-import { todayKey } from "@/domain/dates";
-import { learningTotals } from "@/domain/learning/analytics";
+import { todayKey, addDaysToKey } from "@/domain/dates";
+import { learningTotals, plannedVsActual, studyInsights } from "@/domain/learning/analytics";
 import { projectRemainingMin } from "@/domain/learning/progress";
 import { pickEncouragement, cooldownElapsed } from "@/domain/learning/encouragement";
 import { lastShownAt, markShown } from "@/lib/encouragement-state";
@@ -18,6 +18,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Progress } from "@/components/ui/progress";
 import { ProjectDialog } from "@/components/learn/project-dialog";
 import { EncouragementBanner } from "@/components/learn/encouragement-banner";
+import { StudyChart } from "@/components/learn/study-chart";
 
 export default function LearnPage() {
   const { t, num } = useT();
@@ -47,6 +48,25 @@ export default function LearnPage() {
   const showWelcome =
     !welcomeGone && welcome != null && (preferences.encouragementEnabled ?? true) && cooldownElapsed(lastShownAt("subtle"), nowMs, "subtle");
   const welcomeMsg = welcome ? (t.learn.encourage as Record<string, string>)[welcome.key] : undefined;
+  const chartPoints = (() => {
+    const byDay = new Map(totals.byDay.map((d) => [d.date, Math.round(d.focusSec / 60)]));
+    const pts: { date: string; min: number }[] = [];
+    for (let i = 13; i >= 0; i--) {
+      const date = addDaysToKey(today, -i);
+      pts.push({ date, min: byDay.get(date) ?? 0 });
+    }
+    return pts;
+  })();
+  const pva = plannedVsActual(learningTasks, tasks, sessions);
+  const names: Record<string, string> = {};
+  for (const p of learningProjects) names[p.id] = p.title;
+  const insights = studyInsights(sessions, names);
+
+  const insightText = (code: string, value: string): string => {
+    if (code === "top_weekday") return t.habits.weekdaysShort[Number(value)] ?? value;
+    if (code === "avg_session") return `${num(value)} ${t.learn.minAbbr}`;
+    return value;
+  };
 
   const startFocus = (ltId: string) => {
     const lt = learningTasks.find((x) => x.id === ltId);
@@ -129,9 +149,59 @@ export default function LearnPage() {
         </CardContent></Card>
       </div>
 
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle>{t.learn.chartTitle}</CardTitle></CardHeader>
+          <CardContent>
+            <StudyChart points={chartPoints} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle>{t.learn.plannedVsActual}</CardTitle></CardHeader>
+          <CardContent className="flex flex-col gap-2 text-sm">
+            <div className="flex items-baseline justify-between">
+              <span className="text-muted-foreground">{t.learn.plannedL}</span>
+              <span className="font-bold tabular-nums">{num(pva.plannedMin)} {t.learn.minAbbr}</span>
+            </div>
+            <Progress value={pva.plannedMin === 0 ? 0 : Math.min(1, pva.actualMin / pva.plannedMin)} />
+            <div className="flex items-baseline justify-between">
+              <span className="text-muted-foreground">{t.learn.actualL}</span>
+              <span className="font-bold tabular-nums">{num(pva.actualMin)} {t.learn.minAbbr}</span>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-muted-foreground">{t.learn.completionRate}</span>
+              <span className="font-bold tabular-nums">
+                {pva.completionRate == null ? "—" : `${num(Math.round(pva.completionRate * 100))}%`}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       <Card>
-        <CardHeader><CardTitle>{t.learn.activeProjects}</CardTitle></CardHeader>
-        <CardContent className="flex flex-col gap-2">
+        <CardHeader><CardTitle>{t.learn.insightsTitle}</CardTitle></CardHeader>
+        <CardContent className="flex flex-col gap-1.5 text-sm">
+          {insights.length === 0 ? (
+            <p className="text-xs text-muted-foreground">{t.learn.insightsEmpty}</p>
+          ) : (
+            insights.map((ins, i) => (
+              <div key={`${ins.code}-${i}`} className="flex items-center justify-between rounded-lg border px-3 py-1.5">
+                <span className="text-muted-foreground">
+                  {ins.code === "top_weekday" ? t.learn.insightTopWeekday
+                    : ins.code === "avg_session" ? t.learn.insightAvg
+                    : ins.code === "consistency" ? t.learn.insightConsistency
+                    : ins.code === "top_project" ? t.learn.insightTopProject
+                    : t.learn.insightInactive}
+                </span>
+                <span className="font-bold" dir="auto">{insightText(ins.code, ins.value)}</span>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>{t.learn.activeProjects}</CardTitle></CardHeader>        <CardContent className="flex flex-col gap-2">
           {active.length === 0 ? (
             <EmptyState icon={GraduationCap} title={t.learn.noProjects} message={t.learn.noProjectsMsg} action={<Button variant="accent" onClick={() => setShowNew(true)}><Plus size={16} /> {t.learn.newProject}</Button>} />
           ) : (

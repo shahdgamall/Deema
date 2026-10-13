@@ -4,11 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, Play, Plus, Trash2 } from "lucide-react";
-import { todayKey } from "@/domain/dates";
+import { todayKey, addDaysToKey } from "@/domain/dates";
 import { checkPlanFeasibility, estimateCompletionDate } from "@/domain/learning/projects";
 import { projectProgressSummary } from "@/domain/learning/progress";
 import { generateSchedule, proposeReschedule } from "@/domain/learning/scheduler";
-import { learningTotals } from "@/domain/learning/analytics";
+import { learningTotals, plannedVsActual } from "@/domain/learning/analytics";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import { Progress } from "@/components/ui/progress";
 import { ProjectDialog } from "@/components/learn/project-dialog";
 import { ResourceDialog } from "@/components/learn/resource-dialog";
 import { UnitDialog } from "@/components/learn/unit-dialog";
+import { StudyChart } from "@/components/learn/study-chart";
 import { extractPdfStructure } from "@/lib/pdf-import";
 import { deleteLearningFile, getLearningFile, putLearningFile } from "@/lib/learning-files";
 
@@ -67,6 +68,16 @@ export default function ProjectPage() {
   const upcoming = ltasks.filter((lt) => lt.scheduledDate >= today && findTask(lt.taskId)?.status !== "completed");
   const missed = ltasks.filter((lt) => lt.scheduledDate < today && findTask(lt.taskId)?.status !== "completed");
   const projectSessions = sessions.filter((s) => s.projectId === projectId).slice(-8).reverse();
+  const chartPoints = (() => {
+    const byDay = new Map(totals.byDay.map((d) => [d.date, Math.round(d.focusSec / 60)]));
+    const pts: { date: string; min: number }[] = [];
+    for (let i = 13; i >= 0; i--) {
+      const date = addDaysToKey(today, -i);
+      pts.push({ date, min: byDay.get(date) ?? 0 });
+    }
+    return pts;
+  })();
+  const pva = plannedVsActual(ltasks, tasks, sessions.filter((s) => s.projectId === projectId));
   const projectTaskIds = new Set(ltasks.map((x) => x.taskId));
   const projectNotes = notes
     .filter((n) => projectTaskIds.has(n.taskId) || n.projectId === projectId)
@@ -226,6 +237,35 @@ export default function ProjectPage() {
           <p className="font-display text-2xl font-bold tabular-nums">{num(totals.sessions)}</p>
           <p className="text-xs text-muted-foreground">{num(totals.activeDays)} {t.learn.activeDays}</p>
         </CardContent></Card>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle>{t.learn.chartTitle}</CardTitle></CardHeader>
+          <CardContent>
+            <StudyChart points={chartPoints} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle>{t.learn.plannedVsActual}</CardTitle></CardHeader>
+          <CardContent className="flex flex-col gap-2 text-sm">
+            <div className="flex items-baseline justify-between">
+              <span className="text-muted-foreground">{t.learn.plannedL}</span>
+              <span className="font-bold tabular-nums">{num(pva.plannedMin)} {t.learn.minAbbr}</span>
+            </div>
+            <Progress value={pva.plannedMin === 0 ? 0 : Math.min(1, pva.actualMin / pva.plannedMin)} />
+            <div className="flex items-baseline justify-between">
+              <span className="text-muted-foreground">{t.learn.actualL}</span>
+              <span className="font-bold tabular-nums">{num(pva.actualMin)} {t.learn.minAbbr}</span>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-muted-foreground">{t.learn.completionRate}</span>
+              <span className="font-bold tabular-nums">
+                {pva.completionRate == null ? "—" : `${num(Math.round(pva.completionRate * 100))}%`}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {missed.length > 0 && (

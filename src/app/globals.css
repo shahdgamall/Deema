@@ -37,8 +37,8 @@
  * as primary; cream text and stronger borders carry the contrast.
  * Roles: red = primary/actions/streak/heat crown; blue = accent fills
  * (charts); tan = secondary surfaces + focus ring in dark.
- * Playful reuses the same palette (paper cards on cream, exact red
- * primary) plus a near-black sidebar rail scoped via `aside`.
+ * Playful is the exception: it wears the dashboard-mock palette
+ * (black rail, purple/yellow/blue accents) instead of Deema's.
  */
 :root {
   --background: #f5efe1;
@@ -98,56 +98,63 @@
 }
 
 /*
- * Playful theme — same Deema palette, dashboard-play energy: warm paper
- * cards floating on cream, chunky radius, near-black sidebar rail.
- * Primary stays the exact light-theme red; tan/blue play the pastel
- * accents. Sidebar-only overrides re-scope the shared tokens, so no
- * component code branches on theme.
+ * Playful theme — the dashboard-mock palette, not Deema's: paper white
+ * cards on light gray, pure-black sidebar rail, vivid purple primary
+ * accents with yellow/blue highlights, pill buttons, chunky radii.
+ * Photo accents: purple #8b5cf6 · yellow #f0b429 · blue #93b8f5.
+ * Sidebar-only overrides re-scope the shared tokens, so no component
+ * code branches on theme. Badges are keyed by data-badge so buttons
+ * keep their own colors.
  */
 .playful {
-  --background: #f5efe1;
-  --foreground: #431318;
-  --card: #fdf8ec;
-  --card-foreground: #431318;
-  --popover: #fdf8ec;
-  --popover-foreground: #431318;
-  --primary: #790d16;
-  --primary-foreground: #f5efe1;
-  --secondary: color-mix(in srgb, #e5d3af 60%, #fdf8ec);
-  --secondary-foreground: #431318;
-  --muted: color-mix(in srgb, #e5d3af 35%, #fdf8ec);
-  --muted-foreground: color-mix(in srgb, #790d16 58%, #fdf8ec);
-  --accent: #aec4d4;
-  --accent-foreground: #1e2a33;
-  --destructive: #790d16;
-  --destructive-foreground: #f5efe1;
-  --border: color-mix(in srgb, #790d16 16%, transparent);
-  --input: color-mix(in srgb, #790d16 30%, transparent);
-  --ring: #790d16;
+  --background: #f4f4f5;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #18181b;
+  --primary-foreground: #ffffff;
+  --secondary: #e9e5f8;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #8b5cf6;
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #8b5cf6;
   --radius: 1.25rem;
-  /* heatmap (playful): paper → tan → exact red, like light */
-  --heat-0: #fdf8ec;
-  --heat-1: color-mix(in srgb, #e5d3af 45%, #fdf8ec);
-  --heat-2: #e5d3af;
-  --heat-3: color-mix(in srgb, #790d16 55%, #e5d3af);
-  --heat-4: #790d16;
+  /* photo yellows/blues for badge highlights */
+  --play-yellow: #f0b429;
+  --play-yellow-fg: #18181b;
+  --play-blue: #dbe7fd;
+  --play-blue-fg: #1e3a5f;
+  /* heatmap (playful): pale lavender → deep purple */
+  --heat-0: #ede9fe;
+  --heat-1: #d8ccfa;
+  --heat-2: #b39df5;
+  --heat-3: #8b5cf6;
+  --heat-4: #6d28d9;
 }
 
 /* Playful black sidebar rail (desktop) — tokens re-scoped to the rail. */
 .playful aside {
-  --card: #171013;
-  --card-foreground: #f5efe1;
-  --popover: #241a1d;
-  --popover-foreground: #f5efe1;
-  --primary: #790d16;
-  --primary-foreground: #f5efe1;
-  --secondary: #262024;
-  --secondary-foreground: #f5efe1;
-  --muted: #262024;
-  --muted-foreground: color-mix(in srgb, #f5efe1 62%, #171013);
-  --border: color-mix(in srgb, #f5efe1 14%, transparent);
-  --input: color-mix(in srgb, #f5efe1 26%, transparent);
-  --ring: #e5d3af;
+  --card: #000000;
+  --card-foreground: #ffffff;
+  --popover: #1f1f23;
+  --popover-foreground: #ffffff;
+  --primary: #2b2b31;
+  --primary-foreground: #ffffff;
+  --secondary: #1f1f23;
+  --secondary-foreground: #ffffff;
+  --muted: #1f1f23;
+  --muted-foreground: #a1a1aa;
+  --border: color-mix(in srgb, #ffffff 12%, transparent);
+  --input: color-mix(in srgb, #ffffff 24%, transparent);
+  --ring: #c4b5fd;
 }
 .playful aside .logo-light-img {
   display: none;
@@ -156,15 +163,38 @@
   display: inline;
 }
 
-/* Playful chunk: soften the hardcoded card/button radii under this theme. */
+/* Playful chunk: soften the hardcoded card radii under this theme. */
 .playful .rounded-2xl {
   border-radius: 1.5rem;
 }
 .playful .rounded-xl {
-  border-radius: 1.1rem;
+  border-radius: 1.25rem;
 }
 .playful .rounded-lg {
   border-radius: 0.9rem;
+}
+
+/* Playful pills: buttons go fully round (cards/inputs keep their radii). */
+.playful button.rounded-md {
+  border-radius: 9999px;
+}
+
+/* Playful progress: vivid purple fill like the mock's bars. */
+.playful [role="progressbar"] > div:last-child {
+  background-color: #8b5cf6;
+}
+
+/* Playful badge highlights: yellow warnings, blue defaults, black rest. */
+.playful [data-badge="warn"] {
+  background-color: var(--play-yellow);
+  color: var(--play-yellow-fg);
+}
+.playful [data-badge="default"] {
+  background-color: var(--play-blue);
+  color: var(--play-blue-fg);
+}
+.playful ::selection {
+  background: var(--play-yellow);
 }
 
 * {

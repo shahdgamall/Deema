@@ -51,10 +51,10 @@ All seven spec phases are implemented and verified
       post-session summary, scoped notes + unified project notes,
       overload-free rescheduling, study analytics with gated insights,
       event-driven encouragement. See `docs/LEARNING_HUB.md`.
-- [x] **Phase 11 — Themes.** Playful appearance option (paper cards, black
-      sidebar rail, exact red primary); dark rebuilt blackish
-      (`#0f0c0a`/`#1a1411`, never pure black) with the same red primary,
-      cream text, stronger borders, red-crowned heatmap.
+- [x] **Phase 11 — Themes.** Playful appearance option in the
+      dashboard-mock palette (black rail, purple/yellow/blue); dark rebuilt
+      blackish (`#0f0c0a`/`#1a1411`, never pure black) with the same red
+      primary, cream text, stronger borders, red-crowned heatmap.
 
 ## Next improvements (prioritized)
 

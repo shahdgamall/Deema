@@ -1,5 +1,6 @@
 "use client";
 
+import "@fontsource/amiri-quran";
 import "@fontsource/scheherazade-new";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -102,7 +103,7 @@ export default function KahfPage() {
       }
     };
     try {
-      const load = document.fonts?.load?.('21px "Mushaf Hafs"', "بِسْمِ ٱللَّهِ");
+      const load = document.fonts?.load?.('30px "Amiri Quran"', "بِسْمِ ٱللَّهِ");
       if (!load) {
         done();
         return () => {

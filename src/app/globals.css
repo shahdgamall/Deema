@@ -214,9 +214,10 @@ h1, h2, .font-display {
   letter-spacing: 0;
 }
 
-/* Mushaf body: Madinah Hafs Uthmani (self-hosted KFGQPC V22) for exact
-   maddud/sukun stacking at reading sizes; SIL Naskh faces as fallback.
-   (loaded by the kahf page). */
+/* Mushaf body: Amiri Quran first — full Uthmani mark coverage (small high
+   seen/meem etc. that render as blobs/tofu in subset Hafs faces) and the
+   closest Medina-naskh feel among installed faces; SIL Naskh + self-hosted
+   KFGQPC Hafs as fallback. (loaded by the kahf page). */
 @font-face {
   font-family: "Mushaf Hafs";
   font-style: normal;
@@ -225,7 +226,7 @@ h1, h2, .font-display {
   src: url("/fonts/uthmanic-hafs-v22.ttf") format("truetype");
 }
 .font-mushaf {
-  font-family: "Mushaf Hafs", "Scheherazade New", "Amiri Quran", "Amiri", serif;
+  font-family: "Amiri Quran", "Scheherazade New", "Mushaf Hafs", "Amiri", serif;
 }
 
 /*
@@ -243,19 +244,20 @@ h1, h2, .font-display {
     inset 0 0 0 5px var(--border);
 }
 .mushaf-title {
-  font-family: "Mushaf Hafs", "Scheherazade New", "Amiri Quran", "Amiri", serif;
+  font-family: "Amiri Quran", "Scheherazade New", "Mushaf Hafs", "Amiri", serif;
   color: var(--card-foreground);
 }
 .mushaf-rule {
   color: var(--muted-foreground);
 }
 /* Continuous justified Uthmani flow: verses run inline, last line centered,
-   exactly like the printed page. Size/leading match the reference at
-   reading width; keep diacritic stacks from colliding. */
+   exactly like the printed page. Generous leading keeps tall tashkeel
+   stacks (fatha+shadda+madd) from colliding — cramped lines read as
+   "broken diacritics". */
 .mushaf-body {
-  font-family: "Mushaf Hafs", "Scheherazade New", "Amiri Quran", "Amiri", serif;
-  font-size: 29px;
-  line-height: 2.55;
+  font-family: "Amiri Quran", "Scheherazade New", "Mushaf Hafs", "Amiri", serif;
+  font-size: 30px;
+  line-height: 3;
   text-align: justify;
   text-align-last: center;
   text-justify: inter-word;
@@ -264,8 +266,8 @@ h1, h2, .font-display {
   text-rendering: optimizeLegibility;
 }
 /* Ornate oval ayah rosette around the (localized) digits — the printed
-   medallion is an outlined oval, not a filled pill. Digits stay in the
-   Mushaf face so Eastern-Arabic numerals match the surrounding text. */
+   medallion is a hollow double-ring oval, never a filled pill (filled
+   centers read as black dots). Transparent middle, thin outer halo. */
 .ayah-mark {
   display: inline-flex;
   align-items: center;
@@ -274,11 +276,13 @@ h1, h2, .font-display {
   height: 2.1em;
   padding: 0 0.5em;
   margin-inline: 0.15em;
-  border: 1.2px solid currentColor;
+  border: 1.4px solid currentColor;
   border-radius: 55% 50% 55% 50% / 58% 52% 58% 52%;
-  opacity: 0.92;
-  font-family: "Mushaf Hafs", "Scheherazade New", "Amiri Quran", "Amiri", serif;
-  font-size: 0.62em;
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 3px color-mix(in srgb, currentColor 45%, transparent);
+  opacity: 0.95;
+  font-family: "Amiri Quran", "Scheherazade New", "Mushaf Hafs", "Amiri", serif;
+  font-size: 0.6em;
   line-height: 1;
   white-space: nowrap;
   vertical-align: middle;

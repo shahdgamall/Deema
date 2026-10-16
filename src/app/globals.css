@@ -214,6 +214,11 @@ h1, h2, .font-display {
   letter-spacing: 0;
 }
 
+/* Mushaf body: Amiri Quran for surah text (loaded by the kahf page). */
+.font-mushaf {
+  font-family: "Amiri Quran", "Amiri", serif;
+}
+
 html[lang="ar"] body {
   line-height: 1.8;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KAHF_HABIT_ID, ensureKahfSeeded, kahfProgressKey, parseKahfPayload } from "./kahf";
+import { KAHF_HABIT_ID, ensureKahfSeeded, parseKahfPayload } from "./kahf";
 import { defaultAppState } from "./types";
 
 describe("kahf payload", () => {
@@ -46,10 +46,5 @@ describe("kahf seeding", () => {
   it("never touches existing user habits", () => {
     const base = { ...defaultAppState(), seedVersion: 5 };
     expect(ensureKahfSeeded(base, "2026-10-10")).toBe(base);
-  });
-
-  it("keys progress per Friday", () => {
-    expect(kahfProgressKey("2026-10-16")).toBe("deema-kahf-2026-10-16");
-    expect(kahfProgressKey("2026-10-16")).not.toBe(kahfProgressKey("2026-10-23"));
   });
 });

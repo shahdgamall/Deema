@@ -1,18 +1,17 @@
 "use client";
 
+import "@fontsource/amiri-quran";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import { todayKey } from "@/domain/dates";
-import { KAHF_HABIT_ID, kahfCacheKey, kahfProgressKey, parseKahfPayload, type KahfVerse } from "@/domain/kahf";
+import { KAHF_HABIT_ID, kahfCacheKey, parseKahfPayload, type KahfVerse } from "@/domain/kahf";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DeemaLoader } from "@/components/ui/deema-loader";
-import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
 
 const ENDPOINT = "https://api.alquran.cloud/v1/surah/18/quran-uthmani";
 
@@ -27,18 +26,13 @@ function loadCached(): KahfVerse[] {
   }
 }
 
-function loadProgress(friday: string): number {
-  try {
-    const raw = window.localStorage.getItem(kahfProgressKey(friday));
-    const n = raw == null ? 0 : Number(JSON.parse(raw));
-    return Number.isFinite(n) && n > 0 ? Math.min(110, Math.floor(n)) : 0;
-  } catch {
-    return 0;
-  }
-}
-
 type Phase = "loading" | "error" | "ready";
 
+/**
+ * Pure mushaf reader: the fixed Friday habit opens the full surah text.
+ * No counters, no progress tracking — read, and mark the habit done
+ * explicitly when finished.
+ */
 export default function KahfPage() {
   const { habits, completions, toggleHabitDate } = useApp();
   const { t, num } = useT();
@@ -50,7 +44,6 @@ export default function KahfPage() {
   const [phase, setPhase] = useState<Phase>("loading");
   const [verses, setVerses] = useState<KahfVerse[]>([]);
   const [stale, setStale] = useState(false);
-  const [lastRead, setLastRead] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,7 +65,6 @@ export default function KahfPage() {
         }
         setVerses(list);
         setStale(false);
-        setLastRead(loadProgress(today));
         setPhase("ready");
       })
       .catch(() => {
@@ -81,7 +73,6 @@ export default function KahfPage() {
         if (cached.length > 0) {
           setVerses(cached);
           setStale(true);
-          setLastRead(loadProgress(today));
           setPhase("ready");
         } else {
           setPhase("error");
@@ -90,27 +81,11 @@ export default function KahfPage() {
     return () => {
       cancelled = true;
     };
-  }, [today]);
+  }, []);
 
-  const persist = (n: number) => {
-    setLastRead(n);
-    try {
-      window.localStorage.setItem(kahfProgressKey(today), JSON.stringify(n));
-    } catch {
-      // storage full/blocked — progress still works for this visit
-    }
-  };
-
-  const total = verses.length > 0 ? verses[verses.length - 1]!.number : 110;
-  const allDone = verses.length > 0 && lastRead >= total;
   const habitDoneToday = habit != null && completions.some(
     (c) => c.habitId === habit.id && c.localDate === today && c.status === "completed",
   );
-
-  // Finishing the surah completes the day's habit (once).
-  useEffect(() => {
-    if (allDone && habit && !habitDoneToday) toggleHabitDate(habit.id, today);
-  }, [allDone, habit, habitDoneToday, today, toggleHabitDate]);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
@@ -121,7 +96,7 @@ export default function KahfPage() {
         <h2 className="font-display text-2xl font-black">{t.kahf.title}</h2>
         {phase === "ready" && (
           <span className="ms-auto text-xs font-bold tabular-nums text-muted-foreground">
-            {num(lastRead)} {t.kahf.of} {num(total)} {t.kahf.ayah}
+            {num(verses.length)} {t.kahf.verses}
           </span>
         )}
       </div>
@@ -146,44 +121,36 @@ export default function KahfPage() {
 
       {phase === "ready" && (
         <>
-          {allDone && (
+          {habitDoneToday ? (
             <Card className="border-primary">
               <CardContent className="pt-4 text-center">
                 <p className="font-display text-lg font-bold">{t.kahf.allDoneTitle}</p>
                 <p className="text-xs text-muted-foreground">{t.kahf.allDoneMsg}</p>
               </CardContent>
             </Card>
+          ) : (
+            habit && (
+              <div className="flex justify-end">
+                <Button
+                  variant="accent"
+                  onClick={() => toggleHabitDate(habit.id, today)}
+                >
+                  <Check size={16} /> {t.kahf.finishReading}
+                </Button>
+              </div>
+            )
           )}
-          <Progress value={total === 0 ? 0 : lastRead / total} />
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">{t.kahf.tapHint}</p>
-            <Button size="sm" variant="outline" onClick={() => persist(0)}>
-              <RotateCcw size={14} /> {t.kahf.resetProgress}
-            </Button>
-          </div>
           <Card>
-            <CardContent className="pt-4">
-              <p dir="rtl" lang="ar" className="text-justify text-[19px] font-normal leading-[2.6]">
-                {verses.map((v) => {
-                  const read = v.number <= lastRead;
-                  return (
-                    <button
-                      key={v.number}
-                      onClick={() => persist(v.number)}
-                      aria-pressed={read}
-                      aria-label={`${t.kahf.ayah} ${num(v.number)}`}
-                      className={cn(
-                        "rounded px-0.5 transition-colors hover:bg-secondary",
-                        read ? "text-primary" : "text-foreground",
-                      )}
-                    >
-                      <span dir="auto">{v.text}</span>{" "}
-                      <span className="whitespace-nowrap font-bold text-primary" aria-hidden>
-                        ۝{num(v.number)}
-                      </span>{" "}
-                    </button>
-                  );
-                })}
+            <CardContent className="pt-6">
+              <p dir="rtl" lang="ar" className="font-mushaf text-justify text-[21px] leading-[2.8]">
+                {verses.map((v) => (
+                  <span key={v.number} dir="auto">
+                    {v.text}{" "}
+                    <span className="whitespace-nowrap" style={{ unicodeBidi: "isolate" }} aria-hidden>
+                      ﴿{num(v.number)}﴾
+                    </span>{" "}
+                  </span>
+                ))}
               </p>
             </CardContent>
           </Card>

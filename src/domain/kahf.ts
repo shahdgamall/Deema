@@ -35,11 +35,6 @@ export function kahfCacheKey(): string {
   return "deema-kahf-surah";
 }
 
-/** localStorage key for reading progress (fresh every Friday). */
-export function kahfProgressKey(fridayDate: string): string {
-  return `deema-kahf-${fridayDate}`;
-}
-
 function kahfHabit(today: string, now: number): Habit {
   return {
     id: KAHF_HABIT_ID,

@@ -3,12 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Check, Play, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Play, Plus, Trash2 } from "lucide-react";
 import { todayKey, addDaysToKey } from "@/domain/dates";
 import { checkPlanFeasibility, estimateCompletionDate } from "@/domain/learning/projects";
+import type { LearningTask } from "@/domain/types";
 import { projectProgressSummary } from "@/domain/learning/progress";
 import { generateSchedule, proposeReschedule } from "@/domain/learning/scheduler";
 import { learningTotals, plannedVsActual } from "@/domain/learning/analytics";
+import { parseDurationInput, watchUrlAt } from "@/domain/learning/youtube";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
@@ -45,6 +47,8 @@ export default function ProjectPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmRes, setConfirmRes] = useState<string | null>(null);
   const [actualByTask, setActualByTask] = useState<Record<string, string>>({});
+  const [stoppedByTask, setStoppedByTask] = useState<Record<string, string>>({});
+  const [stopMsgByTask, setStopMsgByTask] = useState<Record<string, string>>({});
   const [reschedNotice, setReschedNotice] = useState(false);
   const [newDateByTask, setNewDateByTask] = useState<Record<string, string>>({});
   const [pdfBusy, setPdfBusy] = useState<string | null>(null);
@@ -102,6 +106,39 @@ export default function ProjectPage() {
     router.push(`/focus/session/${timer.id}`);
   };
 
+  /** Instant-open link for video tasks (timestamped at today's start). */
+  const openLinkFor = (lt: LearningTask) => {
+    if (lt.startSec == null) return null;
+    const fromUnits = lt.unitIds.map((id) => units.find((u) => u.id === id)).find((u) => u?.url)?.url;
+    const base = fromUnits ?? findRes(lt.resourceId)?.url;
+    if (!base) return null;
+    return watchUrlAt(base, lt.startSec);
+  };
+
+  const saveStopped = (lt: LearningTask) => {
+    const raw = (stoppedByTask[lt.id] ?? "").trim();
+    if (!raw) return;
+    if (lt.startSec != null) {
+      const sec = parseDurationInput(raw);
+      if (sec == null) {
+        setStopMsgByTask((p) => ({ ...p, [lt.id]: t.errors.invalid }));
+        return;
+      }
+      recordLearningProgress(lt.id, { stoppedSec: sec });
+    } else if (lt.startPage != null) {
+      const page = Math.floor(Number(raw));
+      if (!Number.isFinite(page) || page < 1) {
+        setStopMsgByTask((p) => ({ ...p, [lt.id]: t.errors.invalid }));
+        return;
+      }
+      recordLearningProgress(lt.id, { stoppedPage: page });
+    } else {
+      return;
+    }
+    setStoppedByTask((p) => ({ ...p, [lt.id]: "" }));
+    setStopMsgByTask((p) => ({ ...p, [lt.id]: t.learn.stoppedSaved }));
+  };
+
   const handleGenerate = () => {
     // Units already covered by unfinished tasks are not re-planned.
     const covered = new Set<string>();
@@ -130,6 +167,10 @@ export default function ProjectPage() {
         plannedMin: p.plannedMin,
         scheduledDate: p.date,
         plannedRange: p.plannedRange,
+        startSec: p.startSec,
+        endSec: p.endSec,
+        startPage: p.startPage,
+        endPage: p.endPage,
       });
     }
   };
@@ -285,12 +326,25 @@ export default function ProjectPage() {
           {upcoming.length === 0 ? <p className="text-sm text-muted-foreground">{t.learn.noUpcoming}</p> : upcoming.map((lt) => {
             const task = findTask(lt.taskId);
             if (!task) return null;
+            const openLink = openLinkFor(lt);
+            const isVideo = lt.startSec != null;
+            const isBook = !isVideo && lt.startPage != null;
             return (
               <div key={lt.id} className="flex flex-col gap-2 rounded-lg border px-3 py-2">
                 <div className="flex items-center gap-2">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold" dir="auto">{task.title}</p>
                     <p className="text-xs text-muted-foreground">{lt.scheduledDate}{lt.plannedRange ? ` · ${lt.plannedRange}` : ""} · {num(lt.plannedMin)} {t.learn.minAbbr}</p>
+                    {openLink && (
+                      <a
+                        href={openLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-primary underline-offset-2 hover:underline"
+                      >
+                        <ExternalLink size={12} /> {t.learn.openVideo}
+                      </a>
+                    )}
                   </div>
                   <Button size="sm" variant="accent" onClick={() => startFocus(lt.id)}><Play size={14} /> {t.learn.startFocus}</Button>
                   <Button size="sm" variant="ghost" onClick={() => toggleTaskComplete(task.id)} aria-label={t.learn.completeUnitFirst}><Check size={14} /></Button>
@@ -317,6 +371,20 @@ export default function ProjectPage() {
                   />
                   <Button size="sm" variant="outline" onClick={() => recordLearningProgress(lt.id, { actualRange: actualByTask[lt.id] ?? "" })}>{t.learn.saveProgress}</Button>
                 </div>
+                {(isVideo || isBook) && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Input
+                      value={stoppedByTask[lt.id] ?? ""}
+                      onChange={(e) => { setStoppedByTask((p) => ({ ...p, [lt.id]: e.target.value })); setStopMsgByTask((p) => ({ ...p, [lt.id]: "" })); }}
+                      placeholder={isVideo ? t.learn.stoppedVideoPh : t.learn.stoppedPagePh}
+                      className="h-8 w-36"
+                      aria-label={t.learn.stoppedAt}
+                      dir="ltr"
+                    />
+                    <Button size="sm" variant="outline" onClick={() => saveStopped(lt)}>{t.learn.stoppedAt}</Button>
+                    {stopMsgByTask[lt.id] && <span className="text-[11px] text-muted-foreground" role="status">{stopMsgByTask[lt.id]}</span>}
+                  </div>
+                )}
               </div>
             );
           })}

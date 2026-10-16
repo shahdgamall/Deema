@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { GraduationCap, Play, Plus } from "lucide-react";
+import { ExternalLink, GraduationCap, Play, Plus } from "lucide-react";
 import { todayKey, addDaysToKey } from "@/domain/dates";
 import { learningTotals, plannedVsActual, studyInsights } from "@/domain/learning/analytics";
+import { watchUrlAt } from "@/domain/learning/youtube";
 import { projectRemainingMin } from "@/domain/learning/progress";
 import { pickEncouragement, cooldownElapsed } from "@/domain/learning/encouragement";
 import { lastShownAt, markShown } from "@/lib/encouragement-state";
@@ -110,6 +111,13 @@ export default function LearnPage() {
                 const task = findTask(lt.taskId);
                 const proj = findProject(lt.projectId);
                 if (!task) return null;
+                const openLink = lt.startSec != null
+                  ? (() => {
+                      const fromUnits = lt.unitIds.map((id) => learningUnits.find((u) => u.id === id)).find((u) => u?.url)?.url;
+                      const base = fromUnits ?? learningResources.find((r) => r.id === lt.resourceId)?.url;
+                      return base ? watchUrlAt(base, lt.startSec) : null;
+                    })()
+                  : null;
                 return (
                   <div key={lt.id} className="flex items-center gap-2 rounded-lg border px-3 py-2">
                     <div className="min-w-0 flex-1">
@@ -117,6 +125,16 @@ export default function LearnPage() {
                       <p className="truncate text-xs text-muted-foreground" dir="auto">
                         {proj?.title ?? ""}{lt.plannedRange ? ` · ${lt.plannedRange}` : ""} · {num(lt.plannedMin)} {t.learn.minAbbr}
                       </p>
+                      {openLink && (
+                        <a
+                          href={openLink}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-primary underline-offset-2 hover:underline"
+                        >
+                          <ExternalLink size={12} /> {t.learn.openVideo}
+                        </a>
+                      )}
                     </div>
                     <Badge tone={task.status === "completed" ? "success" : "outline"}>
                       {task.status === "completed" ? t.tasks.completed : t.tasks.todo}

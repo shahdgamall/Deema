@@ -7,6 +7,7 @@ import { ArrowRight, BookOpen, CheckCircle2, Circle, Flame, Play, Timer } from "
 import { todayKey } from "@/domain/dates";
 import { dailyCompletionRate, habitsForDate } from "@/domain/habits";
 import { calculateStreak } from "@/domain/streak";
+import { readerHref } from "@/domain/readers";
 import { formatDuration } from "@/domain/timers";
 import { quoteForMoment } from "@/domain/quotes";
 import { useApp } from "@/lib/store/app-store";
@@ -122,12 +123,12 @@ export default function OverviewPage() {
                   </span>
                   {habit.category && <span className="ms-2 text-[11px] font-normal text-muted-foreground">{habit.category}</span>}
                 </span>
-                {(habit.azkarKind || habit.readerKind === "kahf") && (
+                {(habit.azkarKind || habit.readerKind) && readerHref(habit) && (
                   <Link
-                    href={habit.azkarKind ? `/azkar/${habit.azkarKind}` : "/kahf"}
+                    href={readerHref(habit)!}
                     onClick={(e) => e.stopPropagation()}
-                    aria-label={`${habit.azkarKind ? t.azkar.read : t.kahf.title} ${habit.name}`}
-                    title={`${habit.azkarKind ? t.azkar.read : t.kahf.title} ${habit.name}`}
+                    aria-label={`${habit.azkarKind ? t.azkar.read : habit.readerKind === "zikr" ? t.zikr.title : t.kahf.title} ${habit.name}`}
+                    title={`${habit.azkarKind ? t.azkar.read : habit.readerKind === "zikr" ? t.zikr.title : t.kahf.title} ${habit.name}`}
                     className="shrink-0 rounded-md p-1.5 text-primary hover:bg-secondary"
                   >
                     <BookOpen size={17} />

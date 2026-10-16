@@ -16,8 +16,8 @@ describe("kahf payload", () => {
     });
     expect(bismillah).toBeNull();
     expect(verses).toEqual([
-      { number: 1, text: "الأولى", page: 293 },
-      { number: 2, text: "الثانية", page: 293 },
+      { number: 1, text: "الأولى", page: 293, global: 2141 },
+      { number: 2, text: "الثانية", page: 293, global: 2142 },
     ]);
   });
 
@@ -31,18 +31,18 @@ describe("kahf payload", () => {
       },
     });
     expect(bismillah).toBe("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ");
-    expect(verses[0]).toEqual({ number: 1, text: "ٱلْحَمْدُ لِلَّهِ", page: 293 });
+    expect(verses[0]).toEqual({ number: 1, text: "ٱلْحَمْدُ لِلَّهِ", page: 293, global: 2141 });
   });
 
   it("groups verses into mushaf pages in order", () => {
     const groups = groupVersesByPage([
-      { number: 1, text: "a", page: 293 },
-      { number: 2, text: "b", page: 293 },
-      { number: 3, text: "c", page: 294 },
+      { number: 1, text: "a", page: 293, global: 2141 },
+      { number: 2, text: "b", page: 293, global: 2142 },
+      { number: 3, text: "c", page: 294, global: 2143 },
     ]);
     expect(groups).toEqual([
-      { page: 293, verses: [{ number: 1, text: "a", page: 293 }, { number: 2, text: "b", page: 293 }] },
-      { page: 294, verses: [{ number: 3, text: "c", page: 294 }] },
+      { page: 293, verses: [{ number: 1, text: "a", page: 293, global: 2141 }, { number: 2, text: "b", page: 293, global: 2142 }] },
+      { page: 294, verses: [{ number: 3, text: "c", page: 294, global: 2143 }] },
     ]);
     expect(groupVersesByPage([])).toEqual([]);
   });

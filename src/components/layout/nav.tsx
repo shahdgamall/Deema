@@ -7,6 +7,7 @@ import {
   CheckSquare,
   Flame,
   GraduationCap,
+  Heart,
   Home,
   PanelLeftClose,
   PanelLeftOpen,
@@ -35,6 +36,7 @@ export function useNavItems() {
     { href: "/focus", label: t.nav.focus, icon: Timer },
     { href: "/analytics", label: t.nav.analytics, icon: BarChart3 },
     { href: "/settings", label: t.nav.settings, icon: Settings },
+    { href: "/zikr", label: t.nav.zikr, icon: Heart },
   ];
 }
 

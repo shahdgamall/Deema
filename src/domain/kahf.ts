@@ -11,6 +11,8 @@ export interface KahfVerse {
   text: string;
   /** Printed mushaf page (293–304 for this surah), when provided. */
   page: number | null;
+  /** Global ayah number (2141–2250 for this surah) — keys verse audio. */
+  global: number | null;
 }
 
 export interface KahfSurah {
@@ -28,7 +30,7 @@ export function parseKahfPayload(json: unknown): KahfSurah {
   if (!Array.isArray(ayahs)) return empty;
   const verses = ayahs
     .filter(
-      (a): a is { text: string; numberInSurah: number; page?: unknown } =>
+      (a): a is { text: string; numberInSurah: number; number?: unknown; page?: unknown } =>
         typeof a === "object" &&
         a !== null &&
         typeof (a as { text?: unknown }).text === "string" &&
@@ -38,6 +40,7 @@ export function parseKahfPayload(json: unknown): KahfSurah {
       number: a.numberInSurah,
       text: (a.text as string).trim(),
       page: typeof a.page === "number" ? a.page : null,
+      global: typeof a.number === "number" ? a.number : null,
     }))
     .filter((a) => a.text.length > 0)
     .sort((a, b) => a.number - b.number);

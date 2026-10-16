@@ -14,6 +14,7 @@ import { uid } from "@/lib/utils";
 import { todayKey } from "@/domain/dates";
 import { ensureAzkarSeeded } from "@/domain/azkar";
 import { ensureKahfSeeded } from "@/domain/kahf";
+import { ensureZikrSeeded, resetZikr, selectZikr, tapZikr } from "@/domain/zikr";
 import { nextModeAfter } from "@/domain/timers";
 import { defaultAppState } from "@/domain/types";
 import type {
@@ -94,6 +95,10 @@ interface AppStore extends AppState {
   updatePreferences: (patch: Partial<UserPreferences>) => void;
   replaceAll: (state: AppState) => boolean;
   resetAll: () => void;
+  // zikr counter (tasbih)
+  tapZikr: (text: string) => void;
+  resetZikrCount: (text: string) => void;
+  selectZikr: (text: string) => void;
 }
 
 const Ctx = createContext<AppStore | null>(null);
@@ -120,7 +125,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Intentional client hydration from an external system, not derived state.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    const loaded = ensureKahfSeeded(ensureAzkarSeeded(loadAppState()));
+    const loaded = ensureZikrSeeded(ensureKahfSeeded(ensureAzkarSeeded(loadAppState())));
     stateRef.current = loaded;
     setState(loaded);
     setReady(true);
@@ -695,13 +700,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }),
 
       updatePreferences: (p) => patch((s) => ({ ...s, preferences: { ...s.preferences, ...p } })),
+      tapZikr: (text) => patch((s) => ({ ...s, zikr: tapZikr(s.zikr, text) })),
+      resetZikrCount: (text) => patch((s) => ({ ...s, zikr: resetZikr(s.zikr, text) })),
+      selectZikr: (text) => patch((s) => ({ ...s, zikr: selectZikr(s.zikr, text) })),
       replaceAll: (next) => {
         setState({ ...next, version: 1 });
         return true;
       },
       resetAll: () => {
         clearAppState();
-        setState(ensureKahfSeeded(ensureAzkarSeeded(defaultAppState())));
+        setState(ensureZikrSeeded(ensureKahfSeeded(ensureAzkarSeeded(defaultAppState()))));
       },
     };
   }, [state, ready, saveError, patch]);

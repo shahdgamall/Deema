@@ -236,12 +236,10 @@ h1, h2, .font-display {
  * not from a forced dark background.
  */
 .mushaf-sheet {
-  background: var(--card);
-  color: var(--card-foreground);
+  /* No fill: the surah sits immersed in the page bg, the frame only
+     holds the line width. */
+  background: transparent;
   border: 1px solid var(--border);
-  box-shadow:
-    inset 0 0 0 4px var(--card),
-    inset 0 0 0 5px var(--border);
 }
 .mushaf-title {
   font-family: "Amiri Quran", "Scheherazade New", "Mushaf Hafs", "Amiri", serif;
@@ -279,7 +277,8 @@ h1, h2, .font-display {
   border: 1.4px solid currentColor;
   border-radius: 55% 50% 55% 50% / 58% 52% 58% 52%;
   background: transparent;
-  box-shadow: 0 0 0 2px var(--card), 0 0 0 3px color-mix(in srgb, currentColor 45%, transparent);
+  /* Transparent gap so the halo works on any background. */
+  box-shadow: 0 0 0 2px transparent, 0 0 0 3px color-mix(in srgb, currentColor 45%, transparent);
   opacity: 0.95;
   font-family: "Amiri Quran", "Scheherazade New", "Mushaf Hafs", "Amiri", serif;
   font-size: 0.6em;

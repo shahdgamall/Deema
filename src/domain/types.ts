@@ -1,5 +1,7 @@
 /** DailyOS domain model — single source of truth for all entities. */
 
+import { defaultZikrState, type ZikrState } from "./zikr";
+
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sunday
 
 export type HabitStatus = "active" | "archived";
@@ -7,7 +9,7 @@ export type HabitStatus = "active" | "archived";
 export type AzkarKind = "morning" | "evening";
 
 /** Dedicated reader pages linked from a habit (mushaf-style, like azkar). */
-export type ReaderKind = "kahf";
+export type ReaderKind = "kahf" | "zikr";
 
 export interface Habit {
   id: string;
@@ -258,7 +260,7 @@ export interface UserPreferences {
 
 export interface AppState {
   version: 1;
-  /** Seed migrations applied (azkar defaults = 1). Never reset by UI actions. */
+  /** Seed migrations applied (azkar defaults = 1, kahf = 2, zikr = 3). Never reset by UI actions. */
   seedVersion: number;
   habits: Habit[];
   completions: HabitCompletion[];
@@ -270,6 +272,8 @@ export interface AppState {
   learningResources: LearningResource[];
   learningUnits: LearningUnit[];
   learningTasks: LearningTask[];
+  /** Tasbih counters: selected zikr + per-zikr saved counts. */
+  zikr: ZikrState;
   preferences: UserPreferences;
 }
 
@@ -303,6 +307,7 @@ export function defaultAppState(): AppState {
     learningResources: [],
     learningUnits: [],
     learningTasks: [],
+    zikr: defaultZikrState(),
     preferences: { ...DEFAULT_PREFERENCES },
   };
 }

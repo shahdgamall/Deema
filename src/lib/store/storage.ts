@@ -1,4 +1,5 @@
 import { defaultAppState, type AppState } from "@/domain/types";
+import type { ZikrState } from "@/domain/zikr";
 
 const STORAGE_KEY = "dailyos.v1"; // kept across the DailyOS→Deema rebrand so existing data survives
 
@@ -9,6 +10,7 @@ export function parseAppState(raw: string | null): AppState {
   try {
     const data = JSON.parse(raw) as Partial<AppState>;
     if (typeof data !== "object" || data === null) return fresh;
+    const zikr = data.zikr as Partial<ZikrState> | undefined;
     return {
       version: 1,
       seedVersion: typeof data.seedVersion === "number" ? data.seedVersion : 0,
@@ -22,6 +24,18 @@ export function parseAppState(raw: string | null): AppState {
       learningResources: Array.isArray(data.learningResources) ? data.learningResources : [],
       learningUnits: Array.isArray(data.learningUnits) ? data.learningUnits : [],
       learningTasks: Array.isArray(data.learningTasks) ? data.learningTasks : [],
+      zikr: {
+        selected: typeof zikr?.selected === "string" && zikr.selected.length > 0
+          ? zikr.selected
+          : fresh.zikr.selected,
+        counts: zikr?.counts != null && typeof zikr.counts === "object"
+          ? Object.fromEntries(
+            Object.entries(zikr.counts).filter(
+              ([k, v]) => typeof k === "string" && typeof v === "number" && v >= 0,
+            ),
+          )
+          : {},
+      },
       preferences: {
         ...fresh.preferences,
         ...(typeof data.preferences === "object" && data.preferences !== null

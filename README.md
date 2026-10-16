@@ -59,10 +59,12 @@ npm run dev      # http://localhost:3000
 ```text
 src/
   app/            # Routes: /, /tasks, /habits, /learn, /focus, /analytics, /settings
-                  # + /learn/[id] + /api/youtube (keyless playlist proxy)
+                  # + /kahf (mushaf reader + reciter audio) + /azkar/[kind]
+                  # + /zikr (tasbih counter) + /learn/[id] + /api/youtube (keyless playlist proxy)
   components/     # ui/ primitives · layout/ shell+nav · tasks/ · habits/ · learn/
   domain/         # Pure business logic (no React): habits, streak, heatmap,
-                  # timers, analytics, quotes, dates, schemas, types,
+                  # timers, analytics, quotes, dates, schemas, types, kahf,
+                  # kahf-audio, zikr, readers,
                   # learning/ (projects, progress, scheduler, analytics,
                   # encouragement, youtube)
   lib/
@@ -101,7 +103,7 @@ flowchart TD
     Rec -->|"no"| Add["Create record\nhabitId + localDate"]
     Del --> Verdict
     Add --> Verdict["verdictForDate per day"]
-    Reader["azkar reader: counters → 0"] --> Add
+    Reader["azkar reader: counters → 0\nzikr reader: 1000 pledge reached"] --> Add
     Verdict -->|"all required scheduled habits done"| S["success"]
     Verdict -->|"eligible day ended incomplete"| F["failed"]
     Verdict -->|"today still open"| P["pending"]

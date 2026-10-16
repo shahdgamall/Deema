@@ -35,6 +35,17 @@ export function elapsedActiveSecOf(timer: FocusTimer, now: number = Date.now()):
   return elapsed;
 }
 
+/** Clamp a custom duration to the supported range (1 min – 4 h). */
+export function clampDurationSec(sec: number): number {
+  if (!Number.isFinite(sec)) return 25 * 60;
+  return Math.min(4 * 3600, Math.max(60, Math.round(sec)));
+}
+
+/** Whether stopping now preserves a partial focus session (60s+ of real work). */
+export function shouldKeepPartial(timer: FocusTimer, now: number = Date.now()): boolean {
+  return timer.mode === "focus" && timer.startedAt != null && elapsedActiveSecOf(timer, now) >= 60;
+}
+
 export function progressOf(timer: FocusTimer, now: number = Date.now()): number {
   if (timer.configuredDurationSec <= 0) return 0;
   const remaining = remainingSecOf(timer, now);

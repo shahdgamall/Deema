@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { elapsedActiveSecOf, isTimerDue, remainingSecOf } from "./timers";
+import { clampDurationSec, elapsedActiveSecOf, isTimerDue, remainingSecOf, shouldKeepPartial } from "./timers";
 import type { FocusTimer } from "./types";
 
 function timer(over: Partial<FocusTimer>): FocusTimer {
@@ -49,5 +49,20 @@ describe("timers", () => {
     const b = timer({ id: "b", status: "paused", remainingSec: 42 });
     expect(remainingSecOf(a, now)).toBe(100);
     expect(remainingSecOf(b, now)).toBe(42);
+  });
+
+  it("clamps custom durations to the supported range", () => {
+    expect(clampDurationSec(1500)).toBe(1500);
+    expect(clampDurationSec(10)).toBe(60);
+    expect(clampDurationSec(99 * 3600)).toBe(4 * 3600);
+    expect(clampDurationSec(Number.NaN)).toBe(25 * 60);
+  });
+
+  it("keeps a partial session only after 60s of real focus work", () => {
+    const now = 1_000_000;
+    expect(shouldKeepPartial(timer({ status: "running", startedAt: now - 300_000, elapsedActiveSec: 300 }), now)).toBe(true);
+    expect(shouldKeepPartial(timer({ status: "paused", startedAt: now - 300_000, elapsedActiveSec: 30 }), now)).toBe(false);
+    expect(shouldKeepPartial(timer({ status: "running", elapsedActiveSec: 300 }), now)).toBe(false);
+    expect(shouldKeepPartial(timer({ mode: "short_break", status: "running", startedAt: now - 300_000, elapsedActiveSec: 300 }), now)).toBe(false);
   });
 });

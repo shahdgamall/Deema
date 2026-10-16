@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Pause, Play, Plus, RotateCcw, SkipForward, Trash2, Maximize2 } from "lucide-react";
-import { formatCountdown, progressOf, remainingSecOf } from "@/domain/timers";
+import { Pause, Play, Plus, RotateCcw, SkipForward, Square, Trash2, Maximize2 } from "lucide-react";
+import { clampDurationSec, formatCountdown, progressOf, remainingSecOf } from "@/domain/timers";
 import type { FocusTimer, TimerMode } from "@/domain/types";
 import { useApp, useNow } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
@@ -12,25 +12,33 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Label } from "@/components/ui/input";
+import { Input, Label } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
 const MODE_KEYS = ["focusMode", "shortBreak", "longBreak"] as const;
 const MODE_VALUES: TimerMode[] = ["focus", "short_break", "long_break"];
+const PRESET_MIN = [15, 25, 50, 90];
 
 export default function FocusPage() {
   const { timers, tasks, createTimer, preferences } = useApp();
-  const { t } = useT();
+  const { t, num } = useT();
   const [mode, setMode] = useState<TimerMode>("focus");
   const [taskId, setTaskId] = useState("");
+  const [minutes, setMinutes] = useState(() => String(Math.round(preferences.focusDurationSec / 60)));
 
   const sorted = useMemo(
     () => [...timers].sort((a, b) => b.createdAt - a.createdAt),
     [timers],
   );
 
+  const pickMode = (v: TimerMode) => {
+    setMode(v);
+    const d = v === "focus" ? preferences.focusDurationSec : v === "short_break" ? preferences.shortBreakSec : preferences.longBreakSec;
+    setMinutes(String(Math.round(d / 60)));
+  };
+
   const add = () => {
-    createTimer({ mode, taskId: taskId || undefined });
+    createTimer({ mode, taskId: taskId || undefined, durationSec: clampDurationSec(Math.round(Number(minutes) * 60)) });
     setTaskId("");
   };
 
@@ -44,13 +52,41 @@ export default function FocusPage() {
               {MODE_VALUES.map((v, i) => (
                 <button
                   key={v}
-                  onClick={() => setMode(v)}
+                  onClick={() => pickMode(v)}
                   aria-pressed={mode === v}
                   className={`rounded-full px-3 py-1.5 text-xs font-bold ${mode === v ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
                 >
                   {t.focus[MODE_KEYS[i]!]}
                 </button>
               ))}
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="timer-minutes">{t.focus.durationLabel}</Label>
+            <div className="flex items-center gap-1.5">
+              <div className="flex gap-1" role="group" aria-label={t.focus.durationLabel}>
+                {PRESET_MIN.map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => setMinutes(String(m))}
+                    aria-pressed={minutes === String(m)}
+                    className={`rounded-full px-2.5 py-1.5 text-xs font-bold tabular-nums ${minutes === String(m) ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
+                  >
+                    {num(m)}
+                  </button>
+                ))}
+              </div>
+              <Input
+                id="timer-minutes"
+                type="number"
+                min={1}
+                max={240}
+                value={minutes}
+                onChange={(e) => setMinutes(e.target.value)}
+                className="h-8 w-20 text-xs"
+                aria-label={t.focus.durationLabel}
+                dir="ltr"
+              />
             </div>
           </div>
           <div className="min-w-40 flex-1">
@@ -95,7 +131,7 @@ export default function FocusPage() {
 }
 
 function TimerCard({ timer }: { timer: FocusTimer }) {
-  const { tasks, startTimer, pauseTimer, resumeTimer, resetTimer, skipTimer, removeTimer } = useApp();
+  const { tasks, startTimer, pauseTimer, resumeTimer, resetTimer, skipTimer, stopTimer, removeTimer } = useApp();
   const { t } = useT();
   const hasRunning = timer.status === "running";
   const now = useNow(1000, hasRunning);
@@ -156,6 +192,11 @@ function TimerCard({ timer }: { timer: FocusTimer }) {
           <button onClick={() => skipTimer(timer.id)} aria-label={t.focus.skipPhase} title={t.focus.skipPhase} className="rounded-full p-2.5 hover:bg-secondary">
             <SkipForward size={15} className="rtl:-scale-x-100" />
           </button>
+          {(timer.status === "running" || timer.status === "paused") && (
+            <button onClick={() => stopTimer(timer.id)} aria-label={t.focus.stopTimer} title={t.focus.stopTimer} className="rounded-full p-2.5 hover:bg-secondary">
+              <Square size={15} />
+            </button>
+          )}
           {timer.status === "idle" || timer.status === "completed" ? (
             <button
               onClick={() => startTimer(timer.id)}

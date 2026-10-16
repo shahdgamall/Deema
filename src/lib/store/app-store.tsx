@@ -14,6 +14,7 @@ import { uid } from "@/lib/utils";
 import { todayKey } from "@/domain/dates";
 import { ensureAzkarSeeded } from "@/domain/azkar";
 import { ensureKahfSeeded } from "@/domain/kahf";
+import { clampDurationSec, elapsedActiveSecOf, shouldKeepPartial } from "@/domain/timers";
 import { withStoppedPosition } from "@/domain/learning/progress";
 import { ensureZikrSeeded, resetZikr, selectZikr, tapZikr } from "@/domain/zikr";
 import { nextModeAfter } from "@/domain/timers";
@@ -84,12 +85,13 @@ interface AppStore extends AppState {
   deleteHabit: (id: string) => void;
   toggleHabitDate: (habitId: string, localDate: string) => void;
   // timers
-  createTimer: (opts?: { taskId?: string; mode?: TimerMode; learningTaskId?: string; projectId?: string; resourceId?: string }) => FocusTimer;
+  createTimer: (opts?: { taskId?: string; mode?: TimerMode; learningTaskId?: string; projectId?: string; resourceId?: string; durationSec?: number }) => FocusTimer;
   startTimer: (id: string) => void;
   pauseTimer: (id: string) => void;
   resumeTimer: (id: string) => void;
   resetTimer: (id: string) => void;
   skipTimer: (id: string) => void;
+  stopTimer: (id: string, opts?: { completeTask?: boolean }) => void;
   removeTimer: (id: string) => void;
   assignTimerTask: (timerId: string, taskId?: string) => void;
   // prefs + data
@@ -349,7 +351,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       createTimer: (opts) => {
         const mode = opts?.mode ?? "focus";
-        const dur = durationFor(mode, stateRef.current.preferences);
+        const dur = opts?.durationSec != null
+          ? clampDurationSec(opts.durationSec)
+          : durationFor(mode, stateRef.current.preferences);
         const timer: FocusTimer = {
           id: uid("timer"),
           taskId: opts?.taskId,
@@ -436,6 +440,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
             sessions,
             timers: s.timers.map((x) =>
               x.id === id ? { ...x, mode: nextMode, status: "idle" as const, configuredDurationSec: dur, remainingSec: dur, startedAt: undefined, endsAt: undefined, elapsedActiveSec: 0, lastResumedAt: undefined, cycleCount, updatedAt: tnow } : x,
+            ),
+          };
+        }),
+      stopTimer: (id, opts) =>
+        // End early and keep the time: records a partial session for real
+        // focus work (>= 60s), then parks the timer idle in the same mode.
+        // Optionally completes the linked task in the same gesture.
+        patch((s) => {
+          const t = s.timers.find((x) => x.id === id);
+          if (!t || t.status === "idle") return s;
+          const tnow = now();
+          const elapsed = elapsedActiveSecOf(t, tnow);
+          const sessions: FocusSession[] = [...s.sessions];
+          if (shouldKeepPartial(t, tnow) && t.startedAt != null) {
+            sessions.push({ id: uid("sess"), timerId: t.id, taskId: t.taskId, mode: t.mode, startedAt: t.startedAt, endedAt: tnow, elapsedSec: elapsed, status: "partial" as const, learningTaskId: t.learningTaskId, projectId: t.projectId, resourceId: t.resourceId });
+          }
+          const tasks = opts?.completeTask && t.taskId
+            ? s.tasks.map((x) => (x.id === t.taskId && x.status !== "completed"
+                ? { ...x, status: "completed" as const, completedAt: tnow, updatedAt: tnow }
+                : x))
+            : s.tasks;
+          return {
+            ...s,
+            sessions,
+            tasks,
+            timers: s.timers.map((x) =>
+              x.id === id ? { ...x, status: "idle" as const, remainingSec: x.configuredDurationSec, startedAt: undefined, endsAt: undefined, elapsedActiveSec: 0, lastResumedAt: undefined, updatedAt: tnow } : x,
             ),
           };
         }),

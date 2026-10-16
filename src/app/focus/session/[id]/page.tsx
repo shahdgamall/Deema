@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Check,
+  CheckCheck,
   CheckCircle2,
   ChevronDown,
   Pause,
@@ -15,6 +16,7 @@ import {
   RefreshCw,
   RotateCcw,
   SkipForward,
+  Square,
   X,
 } from "lucide-react";
 import { todayKey } from "@/domain/dates";
@@ -62,7 +64,7 @@ export default function FocusSessionPage() {
   const {
     timers, tasks, sessions, learningTasks, learningProjects, learningResources,
     toggleTaskComplete, assignTimerTask, attachLearningToTimer,
-    startTimer, pauseTimer, resumeTimer, resetTimer, skipTimer,
+    startTimer, pauseTimer, resumeTimer, resetTimer, skipTimer, stopTimer,
     preferences,
   } = useApp();
   const { t, num } = useT();
@@ -274,6 +276,11 @@ export default function FocusSessionPage() {
         <button onClick={() => skipTimer(timer.id)} aria-label={t.focus.skipPhase} title={t.focus.skipPhase} className="rounded-full p-2.5 text-white/85 hover:bg-white/10">
           <SkipForward size={18} className="rtl:-scale-x-100" />
         </button>
+        {(timer.status === "running" || timer.status === "paused") && (
+          <button onClick={() => stopTimer(timer.id)} aria-label={t.focus.stopTimer} title={t.focus.stopTimer} className="rounded-full p-2.5 text-white/85 hover:bg-white/10">
+            <Square size={18} />
+          </button>
+        )}
       </div>
     </div>
       {/* encouragement */}
@@ -309,6 +316,16 @@ export default function FocusSessionPage() {
                 >
                   {task.status === "completed" ? <Check size={15} /> : <CheckCircle2 size={15} />}
                 </button>
+                {(timer.status === "running" || timer.status === "paused") && task.status !== "completed" && (
+                  <button
+                    onClick={() => stopTimer(timer.id, { completeTask: true })}
+                    aria-label={t.focus.finishTaskStop}
+                    title={t.focus.finishTaskStop}
+                    className="shrink-0 rounded-full bg-white/15 p-2 text-white backdrop-blur hover:bg-white/25"
+                  >
+                    <CheckCheck size={15} />
+                  </button>
+                )}
                 <button
                   onClick={() => setPickerOpen((o) => !o)}
                   aria-expanded={pickerOpen}

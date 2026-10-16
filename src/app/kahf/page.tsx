@@ -1,11 +1,11 @@
 "use client";
 
-import "@fontsource/amiri-quran";
+import "@fontsource/scheherazade-new";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check } from "lucide-react";
 import { todayKey } from "@/domain/dates";
-import { KAHF_HABIT_ID, groupVersesByPage, kahfCacheKey, parseKahfPayload, type KahfSurah } from "@/domain/kahf";
+import { KAHF_HABIT_ID, kahfCacheKey, parseKahfPayload, type KahfSurah } from "@/domain/kahf";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
@@ -33,10 +33,9 @@ function loadCached(): KahfSurah | null {
 type Phase = "loading" | "error" | "ready";
 
 /**
- * Pure mushaf reader: the fixed Friday habit opens the surah page by
- * printed mushaf page (293–304), Bismillah as the opening heading.
- * No counters, no progress tracking — read, and mark the habit done
- * explicitly when finished.
+ * Pure mushaf reader: the fixed Friday habit opens the whole surah as one
+ * flowing page. No counters, no progress tracking — read, and mark the
+ * habit done explicitly when finished.
  */
 export default function KahfPage() {
   const { habits, completions, toggleHabitDate } = useApp();
@@ -49,7 +48,7 @@ export default function KahfPage() {
   const [phase, setPhase] = useState<Phase>("loading");
   const [surah, setSurah] = useState<KahfSurah | null>(null);
   const [stale, setStale] = useState(false);
-  const [pageIdx, setPageIdx] = useState(0);
+  const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,7 +70,6 @@ export default function KahfPage() {
         }
         setSurah(parsed);
         setStale(false);
-        setPageIdx(0);
         setPhase("ready");
       })
       .catch(() => {
@@ -80,7 +78,6 @@ export default function KahfPage() {
         if (cached) {
           setSurah(cached);
           setStale(true);
-          setPageIdx(0);
           setPhase("ready");
         } else {
           setPhase("error");
@@ -91,24 +88,16 @@ export default function KahfPage() {
     };
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 600);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const habitDoneToday = habit != null && completions.some(
     (c) => c.habitId === habit.id && c.localDate === today && c.status === "completed",
   );
-
-  const pages = surah ? groupVersesByPage(surah.verses) : [];
-  const page = pages[Math.min(pageIdx, Math.max(0, pages.length - 1))];
-  const atFirst = pageIdx <= 0;
-  const atLast = pageIdx >= pages.length - 1;
-  const go = (dir: 1 | -1) => setPageIdx((i) => Math.min(Math.max(0, pages.length - 1), Math.max(0, i + dir)));
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") go(1);
-      if (e.key === "ArrowRight") go(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
@@ -142,7 +131,7 @@ export default function KahfPage() {
         />
       )}
 
-      {phase === "ready" && surah && page && (
+      {phase === "ready" && surah && (
         <>
           {habitDoneToday ? (
             <Card className="border-primary">
@@ -164,42 +153,23 @@ export default function KahfPage() {
             )
           )}
 
-          {/* page navigation: right = previous, left = next (RTL book) */}
-          <div className="flex items-center justify-between gap-2">
-            <Button variant="outline" size="icon" onClick={() => go(-1)} disabled={atFirst} aria-label={t.kahf.prev}>
-              <ChevronRight size={18} />
-            </Button>
-            <p className="text-xs font-bold tabular-nums text-muted-foreground">
-              {page.page != null ? `${t.kahf.page} ${num(page.page)} · ` : ""}{num(pageIdx + 1)} / {num(pages.length)}
-            </p>
-            <Button variant="outline" size="icon" onClick={() => go(1)} disabled={atLast} aria-label={t.kahf.next}>
-              <ChevronLeft size={18} />
-            </Button>
-          </div>
-
-          <Card className="mushaf-page shadow-md">
-            <CardContent className="flex min-h-[50dvh] flex-col pt-6">
-              {pageIdx === 0 && (
-                <div className="mb-4">
-                  <p dir="rtl" lang="ar" className="mushaf-title text-center text-[26px] font-bold leading-[2]">
-                    {t.kahf.title}
+          <Card>
+            <CardContent className="pt-6">
+              <div className="mb-4">
+                <p dir="rtl" lang="ar" className="mushaf-title text-center text-[26px] font-bold leading-[2]">
+                  {t.kahf.title}
+                </p>
+                {surah.bismillah && (
+                  <p dir="rtl" lang="ar" className="font-mushaf mt-1 text-center text-[24px] leading-[2.2]">
+                    {surah.bismillah}
                   </p>
-                  {surah.bismillah && (
-                    <div className="mx-auto mt-2 max-w-md px-4">
-                      <div className="mushaf-cartouche px-4 py-2">
-                        <p dir="rtl" lang="ar" className="font-mushaf text-center text-[22px] leading-[2.2]">
-                          {surah.bismillah}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                  <p dir="rtl" lang="ar" aria-hidden className="mushaf-rule mt-2 text-center text-sm tracking-[0.5em]">
-                    ❖ ❖ ❖
-                  </p>
-                </div>
-              )}
-              <p dir="rtl" lang="ar" className="font-mushaf flex-1 text-justify text-[21px] leading-[2.8] text-[#141414]">
-                {page.verses.map((v) => (
+                )}
+                <p dir="rtl" lang="ar" aria-hidden className="mushaf-rule mt-1 text-center text-sm tracking-[0.5em]">
+                  ❖ ❖ ❖
+                </p>
+              </div>
+              <p dir="rtl" lang="ar" className="font-mushaf text-justify text-[24px] leading-[2.9]">
+                {surah.verses.map((v) => (
                   <span key={v.number} dir="auto">
                     {v.text}{" "}
                     <span className="ayah-mark whitespace-nowrap" style={{ unicodeBidi: "isolate" }} aria-hidden>
@@ -208,30 +178,23 @@ export default function KahfPage() {
                   </span>
                 ))}
               </p>
-              {page.page != null && (
-                <div className="mt-4 border-t pt-2 text-center">
-                  <span dir="rtl" lang="ar" aria-hidden className="mushaf-rule text-xs">❖</span>{" "}
-                  <span className="mushaf-title text-sm font-bold tabular-nums">
-                    {num(page.page)}
-                  </span>{" "}
-                  <span dir="rtl" lang="ar" aria-hidden className="mushaf-rule text-xs">❖</span>
-                </div>
-              )}
+              <p className="mt-4 border-t pt-2 text-center text-[11px] text-muted-foreground">
+                {stale ? t.kahf.offlineNote : t.kahf.sourceNote}
+              </p>
             </CardContent>
           </Card>
-
-          <div className="flex items-center justify-between gap-2 pb-4">
-            <Button variant="outline" size="icon" onClick={() => go(-1)} disabled={atFirst} aria-label={t.kahf.prev}>
-              <ChevronRight size={18} />
-            </Button>
-            <p className="text-[11px] text-muted-foreground">
-              {stale ? t.kahf.offlineNote : t.kahf.sourceNote}
-            </p>
-            <Button variant="outline" size="icon" onClick={() => go(1)} disabled={atLast} aria-label={t.kahf.next}>
-              <ChevronLeft size={18} />
-            </Button>
-          </div>
         </>
+      )}
+
+      {showTop && (
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label={t.kahf.backToTop}
+          title={t.kahf.backToTop}
+          className="fixed bottom-24 end-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-opacity hover:opacity-90 md:bottom-8 md:end-8"
+        >
+          <ArrowUp size={20} />
+        </button>
       )}
     </div>
   );

@@ -214,34 +214,19 @@ h1, h2, .font-display {
   letter-spacing: 0;
 }
 
-/* Mushaf body: Amiri Quran for surah text (loaded by the kahf page). */
+/* Mushaf body: Scheherazade New stacks maddud/sukun and all harakat
+   consistently at reading sizes (loaded by the kahf page). */
 .font-mushaf {
-  font-family: "Amiri Quran", "Amiri", serif;
+  font-family: "Scheherazade New", "Amiri Quran", "Amiri", serif;
 }
 
 /*
- * Printed mushaf sheet: fixed paper/ink/red cloth colors in every theme,
- * like a real page — double red frame, red surah title, cartouche
- * Bismillah, red ayah markers on near-black Uthmani text.
+ * Printed mushaf accents: red surah title, ornaments and ayah markers
+ * on near-black text. The sheet itself stays on theme surfaces.
  */
-.mushaf-page {
-  background: #fffef8;
-  border: 1px solid #9e1b1b;
-  box-shadow:
-    0 0 0 4px #fffef8,
-    0 0 0 5px #9e1b1b,
-    0 10px 30px rgb(0 0 0 / 0.12);
-}
 .mushaf-title {
-  font-family: "Amiri Quran", "Amiri", serif;
+  font-family: "Scheherazade New", "Amiri Quran", "Amiri", serif;
   color: #9e1b1b;
-}
-.mushaf-cartouche {
-  border: 1.5px solid #9e1b1b;
-  outline: 1px solid #9e1b1b;
-  outline-offset: 3px;
-  border-radius: 14px;
-  background: #fffef8;
 }
 .mushaf-rule {
   color: #9e1b1b;

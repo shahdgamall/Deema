@@ -1,8 +1,20 @@
 import { NextRequest } from "next/server";
-import { extractPlaylistFromHtml, parsePlaylistRss, parseYouTubeUrl } from "@/domain/learning/youtube";
+import {
+  extractContinuationToken,
+  extractInitialData,
+  extractInnerTube,
+  extractPlaylistFromData,
+  extractPlaylistTotal,
+  parseContinuationItems,
+  parsePlaylistRss,
+  parseYouTubeUrl,
+  type PlaylistVideo,
+} from "@/domain/learning/youtube";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
+const MAX_VIDEOS = 500;
+const MAX_CONTINUATIONS = 8;
 
 async function oEmbedTitle(watchUrl: string): Promise<string | null> {
   try {
@@ -48,7 +60,8 @@ export async function GET(request: NextRequest) {
     // fall through to the page scrape
   }
 
-  // 2) Playlist page scrape — full ordering plus real durations, still keyless.
+  // 2) Playlist page scrape + continuations — full ordering plus real
+  // durations, still keyless. Stops early only on network failure.
   try {
     const res = await fetch(`https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}`, {
       headers: {
@@ -60,15 +73,48 @@ export async function GET(request: NextRequest) {
     });
     if (!res.ok) return Response.json({ error: "fetch-failed", status: res.status }, { status: 502 });
     const html = await res.text();
-    const parsed = extractPlaylistFromHtml(html);
-    if (!parsed) return Response.json({ error: "empty-or-private" }, { status: 404 });
+    const data = extractInitialData(html);
+    if (!data) return Response.json({ error: "empty-or-private" }, { status: 404 });
+    const first = extractPlaylistFromData(data);
+    const videos: PlaylistVideo[] = [...first.videos];
+    const seen = new Set(videos.map((v) => v.videoId));
+    let token = extractContinuationToken(data);
+    let rounds = 0;
+    const innerTube = extractInnerTube(html);
+    while (token && videos.length < MAX_VIDEOS && rounds < MAX_CONTINUATIONS && innerTube) {
+      rounds++;
+      try {
+        const cont = await fetch(`https://www.youtube.com/youtubei/v1/browse?key=${innerTube.key}`, {
+          method: "POST",
+          headers: { "User-Agent": UA, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            context: { client: { clientName: "WEB", clientVersion: innerTube.version } },
+            continuation: token,
+          }),
+        });
+        if (!cont.ok) break;
+        const page = parseContinuationItems(await cont.json());
+        for (const v of page.videos) {
+          if (!seen.has(v.videoId) && videos.length < MAX_VIDEOS) {
+            seen.add(v.videoId);
+            videos.push(v);
+          }
+        }
+        token = page.token;
+      } catch {
+        break;
+      }
+    }
+    if (videos.length === 0) return Response.json({ error: "empty-or-private" }, { status: 404 });
+    const total = extractPlaylistTotal(data);
     return Response.json({
       kind: "playlist",
       playlistId,
-      title: parsed.title,
-      videos: parsed.videos,
+      title: first.title,
+      videos,
       source: "page",
       limited: false,
+      ...(total != null ? { total } : {}),
     });
   } catch {
     return Response.json({ error: "network" }, { status: 502 });

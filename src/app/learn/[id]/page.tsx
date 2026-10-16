@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Check, ExternalLink, Play, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { todayKey, addDaysToKey } from "@/domain/dates";
 import { checkPlanFeasibility, estimateCompletionDate } from "@/domain/learning/projects";
 import type { LearningTask } from "@/domain/types";
@@ -37,7 +37,7 @@ export default function ProjectPage() {
     tasks, sessions, notes, toggleTaskComplete, deleteNote,
     createLearningTask, rescheduleLearningTask, deleteLearningTask, recordLearningProgress,
     deleteLearningProject, deleteLearningResource, deleteLearningUnit, toggleLearningUnitComplete,
-    addLearningUnit, updateLearningResource,
+    addLearningUnit, updateLearningUnit, updateLearningResource,
     createTimer, startTimer,
   } = store;
 
@@ -55,6 +55,8 @@ export default function ProjectPage() {
   const [pdfMsg, setPdfMsg] = useState<{ id: string; text: string } | null>(null);
   const [noteQuery, setNoteQuery] = useState("");
   const [noteRes, setNoteRes] = useState("all");
+  const [editingUnitId, setEditingUnitId] = useState<string | null>(null);
+  const [editingUnitTitle, setEditingUnitTitle] = useState("");
 
   const projectId = params.id;
   const project = learningProjects.find((p) => p.id === projectId);
@@ -231,6 +233,13 @@ export default function ProjectPage() {
     } else {
       setPdfMsg({ id: resourceId, text: t.learn.pdfReattach });
     }
+  };
+
+  const saveUnitTitle = (unitId: string) => {
+    const name = editingUnitTitle.trim().slice(0, 140);
+    if (name) updateLearningUnit(unitId, { title: name });
+    setEditingUnitId(null);
+    setEditingUnitTitle("");
   };
 
   return (
@@ -453,7 +462,25 @@ export default function ProjectPage() {
                       >
                         {u.completedAt != null && <Check size={12} />}
                       </button>
-                      <span className="min-w-0 flex-1 truncate text-xs font-medium" dir="auto">{u.title} · {num(u.estMin)}{t.learn.minAbbr}</span>
+                      {editingUnitId === u.id ? (
+                        <span className="flex min-w-0 flex-1 items-center gap-1">
+                          <Input
+                            value={editingUnitTitle}
+                            onChange={(e) => setEditingUnitTitle(e.target.value)}
+                            aria-label={t.learn.titleLabel}
+                            dir="auto"
+                            className="h-7 min-w-0 flex-1 text-xs"
+                            autoFocus
+                            onKeyDown={(e) => { if (e.key === "Enter") saveUnitTitle(u.id); }}
+                          />
+                          <Button size="sm" variant="ghost" onClick={() => saveUnitTitle(u.id)} aria-label={t.common.save}><Check size={12} /></Button>
+                        </span>
+                      ) : (
+                        <span className="min-w-0 flex-1 truncate text-xs font-medium" dir="auto">{u.title} · {num(u.estMin)}{t.learn.minAbbr}</span>
+                      )}
+                      {editingUnitId !== u.id && (
+                        <Button size="sm" variant="ghost" onClick={() => { setEditingUnitId(u.id); setEditingUnitTitle(u.title); }} aria-label={`${t.common.edit}: ${u.title}`}><Pencil size={12} /></Button>
+                      )}
                       <Button size="sm" variant="ghost" onClick={() => deleteLearningUnit(u.id)} aria-label={`${t.common.delete}: ${u.title}`}><Trash2 size={12} /></Button>
                     </div>
                   ))}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { learningResourceSchema } from "@/domain/schemas";
 import type { LearningResourceType } from "@/domain/types";
-import { formatClock, parseBulkLines, type PlaylistVideo } from "@/domain/learning/youtube";
+import { formatClock, parseBulkLines, tidyVideoTitle, type PlaylistVideo } from "@/domain/learning/youtube";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
 import { firstFormError } from "@/i18n/validation";
@@ -17,6 +17,7 @@ interface Preview {
   title: string;
   videos: PlaylistVideo[];
   source?: string;
+  total?: number;
 }
 
 const STUDY_FACTOR = 1.5;
@@ -44,6 +45,7 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
   const [factor, setFactor] = useState("1.5");
   const [minPerPage, setMinPerPage] = useState("2");
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [names, setNames] = useState<Record<string, string>>({});
   const [fetching, setFetching] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [bulk, setBulk] = useState("");
@@ -72,8 +74,12 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
         setFetchError(null);
         return;
       }
-      setPreview({ title: data.title ?? "", videos: data.videos ?? [], source: data.source });
+      setPreview({ title: data.title ?? "", videos: data.videos ?? [], source: data.source, total: data.total });
       if (data.videos?.length === 0) setFetchError(t.learn.ytEmpty);
+      // Prefill editable names, tidied; long channel-suffixed titles stay fixable.
+      const init: Record<string, string> = {};
+      for (const v of data.videos ?? []) init[v.videoId] = tidyVideoTitle(v.title);
+      setNames(init);
       setTitle((prev) => prev || data.title || "");
     } catch {
       setFetchError(t.learn.ytError);
@@ -113,7 +119,12 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
       return;
     }
     const resource = addLearningResource(projectId, parsed.data);
-    createUnits(resource.id, preview.videos, each, 0);
+    createUnits(
+      resource.id,
+      preview.videos.map((v) => ({ title: names[v.videoId] ?? tidyVideoTitle(v.title), url: v.url, durationSec: v.durationSec })),
+      each,
+      0,
+    );
     onClose();
   };
 
@@ -155,7 +166,11 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
       const resource = addLearningResource(projectId, parsed.data);
       createUnits(
         resource.id,
-        lines.map((l) => ({ title: l.title ?? resolved.get(l.videoId) ?? l.videoId, url: l.url, durationSec: l.durationSec })),
+        lines.map((l) => ({
+          title: l.title ?? (resolved.get(l.videoId) ? tidyVideoTitle(resolved.get(l.videoId)!) : l.videoId),
+          url: l.url,
+          durationSec: l.durationSec,
+        })),
         Number(perVideo) || 20,
         0,
       );
@@ -223,17 +238,25 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
         {isPlaylist && preview && preview.videos.length > 0 && (
           <div className="flex flex-col gap-1 rounded-lg border p-2">
             <p className="text-xs font-bold" dir="auto">
-              {preview.title} · {num(preview.videos.length)} {t.learn.ytVideos}
+              {preview.title} · {num(preview.videos.length)}{preview.total != null && preview.total > preview.videos.length ? ` / ${num(preview.total)}` : ""} {t.learn.ytVideos}
             </p>
             <p className="text-[11px] text-muted-foreground">
-              {preview.source === "page" ? t.learn.ytFullNote : t.learn.ytLimitedNote}
+              {preview.total != null && preview.total > preview.videos.length
+                ? t.learn.ytPartialNote
+                : preview.source === "page" ? t.learn.ytFullNote : t.learn.ytLimitedNote}
             </p>
-            <ul className="max-h-36 overflow-y-auto text-xs">
-              {preview.videos.slice(0, 50).map((v) => (
-                <li key={v.videoId} className="flex items-baseline justify-between gap-2 py-0.5" dir="auto">
-                  <span className="min-w-0 flex-1 truncate">· {v.title}</span>
+            <ul className="flex max-h-44 flex-col gap-1 overflow-y-auto">
+              {preview.videos.map((v) => (
+                <li key={v.videoId} className="flex items-center gap-1.5">
+                  <Input
+                    value={names[v.videoId] ?? v.title}
+                    onChange={(e) => setNames((p) => ({ ...p, [v.videoId]: e.target.value }))}
+                    aria-label={v.title}
+                    dir="auto"
+                    className="h-8 min-w-0 flex-1 text-xs"
+                  />
                   {v.durationSec != null && (
-                    <span className="shrink-0 tabular-nums text-muted-foreground" dir="ltr">{formatClock(v.durationSec)}</span>
+                    <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground" dir="ltr">{formatClock(v.durationSec)}</span>
                   )}
                 </li>
               ))}

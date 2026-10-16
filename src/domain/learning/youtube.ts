@@ -205,6 +205,118 @@ export function extractPlaylistFromHtml(html: string): { title: string; videos: 
   return out.videos.length > 0 ? out : null;
 }
 
+/** Total video count from the playlist header ("50 videos"), if present. */
+export function extractPlaylistTotal(data: unknown): number | null {
+  let total: number | null = null;
+  const walk = (node: unknown, depth: number): void => {
+    if (node == null || depth > 40 || total != null) return;
+    if (Array.isArray(node)) {
+      for (const x of node) walk(x, depth + 1);
+      return;
+    }
+    if (typeof node !== "object") return;
+    const o = node as Record<string, unknown>;
+    const header = o.playlistHeaderRenderer as
+      | { stats?: { runs?: { text?: string }[] }[]; briefStats?: { runs?: { text?: string }[] }[] }
+      | undefined;
+    if (header) {
+      const text = [...(header.stats ?? []), ...(header.briefStats ?? [])]
+        .flatMap((s) => s.runs ?? [])
+        .map((r) => r.text ?? "")
+        .join("");
+      const m = text.replace(/,/g, "").match(/(\d+)\s*\S*/);
+      if (m) {
+        const n = Number(m[1]);
+        if (Number.isFinite(n) && n > 0) total = n;
+      }
+    }
+    for (const v of Object.values(o)) walk(v, depth + 1);
+  };
+  walk(data, 0);
+  return total;
+}
+
+function continuationTokenIn(obj: Record<string, unknown>): string | null {
+  const conts = obj.continuations as { nextContinuationData?: { continuation?: string }; reloadContinuationData?: { continuation?: string } }[] | undefined;
+  if (Array.isArray(conts)) {
+    for (const c of conts) {
+      const t = c.nextContinuationData?.continuation ?? c.reloadContinuationData?.continuation;
+      if (typeof t === "string" && t) return t;
+    }
+  }
+  const endpoint = (obj.continuationItemRenderer as { continuationEndpoint?: { continuationCommand?: { token?: string } } } | undefined)
+    ?.continuationEndpoint?.continuationCommand?.token;
+  return typeof endpoint === "string" && endpoint ? endpoint : null;
+}
+
+/** Continuation token for the rest of a playlist, if the page has more. */
+export function extractContinuationToken(data: unknown): string | null {
+  let found: string | null = null;
+  const walk = (node: unknown, depth: number): void => {
+    if (node == null || depth > 40 || found) return;
+    if (Array.isArray(node)) {
+      for (const x of node) walk(x, depth + 1);
+      return;
+    }
+    if (typeof node !== "object") return;
+    const o = node as Record<string, unknown>;
+    if (o.playlistVideoListRenderer && typeof o.playlistVideoListRenderer === "object") {
+      found = continuationTokenIn(o.playlistVideoListRenderer as Record<string, unknown>);
+      if (found) return;
+    }
+    for (const v of Object.values(o)) walk(v, depth + 1);
+  };
+  walk(data, 0);
+  return found;
+}
+
+export interface ContinuationPage {
+  videos: PlaylistVideo[];
+  token: string | null;
+}
+
+/** Items + next token from a browse-continuation response. */
+export function parseContinuationItems(json: unknown): ContinuationPage {
+  const videos: PlaylistVideo[] = [];
+  let token: string | null = null;
+  const actions = (json as { onResponseReceivedActions?: unknown })?.onResponseReceivedActions;
+  if (!Array.isArray(actions)) return { videos, token };
+  for (const a of actions) {
+    const append = (a as { appendContinuationItemsAction?: { continuationItems?: unknown[] } })?.appendContinuationItemsAction;
+    if (!append || !Array.isArray(append.continuationItems)) continue;
+    for (const item of append.continuationItems) {
+      if (typeof item !== "object" || item === null) continue;
+      const o = item as Record<string, unknown>;
+      const r = (o.playlistVideoRenderer ?? o.videoRenderer ?? o.gridVideoRenderer) as VideoRenderer | undefined;
+      if (r?.videoId) {
+        const v = rendererToVideo(r);
+        if (v && !videos.some((x) => x.videoId === v.videoId)) videos.push(v);
+      }
+      token = token ?? continuationTokenIn(o);
+    }
+  }
+  if (!token) token = extractContinuationToken(json);
+  return { videos, token };
+}
+
+/** InnerTube web-client credentials embedded in a YouTube page. */
+export function extractInnerTube(html: string): { key: string; version: string } | null {
+  const key = html.match(/"INNERTUBE_API_KEY"\s*:\s*"([^"]+)"/)?.[1];
+  if (!key) return null;
+  const version = html.match(/"INNERTUBE_CLIENT_VERSION"\s*:\s*"([^"]+)"/)?.[1] ?? "2.20240101.00.00";
+  return { key, version };
+}
+
+/** Tidy an imported video title: drop channel suffixes and hashtag trails. */
+export function tidyVideoTitle(title: string): string {
+  let t = title.replace(/\s+/g, " ").trim();
+  const pipe = t.lastIndexOf(" | ");
+  if (pipe > 0) t = t.slice(0, pipe).trim();
+  t = t.replace(/(?:\s+#[\p{L}\p{N}_-]+)+\s*$/u, "").trim();
+  if (t.length > 80) t = `${t.slice(0, 79).trimEnd()}…`;
+  return t;
+}
+
 export interface BulkLine {
   videoId: string;
   url: string;

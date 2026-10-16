@@ -455,6 +455,7 @@ export const en = {
     ytBulkAdded: "videos added",
     ytBulkBad: "lines skipped (no video link)",
     ytBulkTitles: "Fetch titles",
+    ytPartialNote: "Partial list — paste the remaining links below.",
     ytMinPerPage: "Minutes per page",
     unitDurLabel: "Video length (mm:ss)",
     stoppedAt: "Stopped at",

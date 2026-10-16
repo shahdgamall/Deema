@@ -4,7 +4,7 @@ import { pagesOf, projectProgressSummary, resourceProgress, studyMinForUnit, sug
 import { generateSchedule, proposeReschedule } from "./scheduler";
 import { learningTotals, plannedVsActual, studyInsights } from "./analytics";
 import { cooldownElapsed, pickEncouragement } from "./encouragement";
-import { extractInitialData, extractPlaylistFromData, extractPlaylistFromHtml, formatClock, parseBulkLines, parseDurationInput, parseLengthText, parsePlaylistRss, parseYouTubeUrl, watchUrlAt } from "./youtube";
+import { extractContinuationToken, extractInitialData, extractInnerTube, extractPlaylistFromData, extractPlaylistFromHtml, extractPlaylistTotal, formatClock, parseBulkLines, parseContinuationItems, parseDurationInput, parseLengthText, parsePlaylistRss, parseYouTubeUrl, tidyVideoTitle, watchUrlAt } from "./youtube";
 import type { LearningProject, LearningResource, LearningUnit } from "../types";
 
 function project(over: Partial<LearningProject> = {}): LearningProject {
@@ -321,5 +321,62 @@ describe("youtube helpers", () => {
       { videoId: "def12345678", url: "https://www.youtube.com/watch?v=def12345678" },
       { videoId: "abc12345678", url: "https://www.youtube.com/watch?v=abc12345678", title: "Dup", durationSec: 300 },
     ]);
+  });
+
+  it("reads totals, continuation tokens and inner-tube keys", () => {
+    const data = {
+      header: {
+        playlistHeaderRenderer: {
+          title: { simpleText: "Big" },
+          stats: [{ runs: [{ text: "50" }, { text: " videos" }] }],
+        },
+      },
+      contents: [
+        {
+          playlistVideoListRenderer: {
+            contents: [{ playlistVideoRenderer: { videoId: "abc12345678", title: { runs: [{ text: "One" }] } } }],
+            continuations: [{ nextContinuationData: { continuation: "TOKEN123" } }],
+          },
+        },
+      ],
+    };
+    expect(extractPlaylistTotal(data)).toBe(50);
+    expect(extractContinuationToken(data)).toBe("TOKEN123");
+    expect(extractContinuationToken({})).toBeNull();
+    expect(extractPlaylistTotal({})).toBeNull();
+    expect(extractInnerTube('<script>"INNERTUBE_API_KEY":"KEY1","INNERTUBE_CLIENT_VERSION":"2.99"</script>')).toEqual({
+      key: "KEY1",
+      version: "2.99",
+    });
+    expect(extractInnerTube("<html></html>")).toBeNull();
+  });
+
+  it("parses continuation items and the next token", () => {
+    const json = {
+      onResponseReceivedActions: [
+        {
+          appendContinuationItemsAction: {
+            continuationItems: [
+              { playlistVideoRenderer: { videoId: "abc12345678", title: { runs: [{ text: "A" }] }, lengthText: { simpleText: "4:00" } } },
+              { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: "NEXT" } } } },
+            ],
+          },
+        },
+      ],
+    };
+    const page = parseContinuationItems(json);
+    expect(page.videos).toEqual([
+      { videoId: "abc12345678", title: "A", url: "https://www.youtube.com/watch?v=abc12345678", durationSec: 240 },
+    ]);
+    expect(page.token).toBe("NEXT");
+    expect(parseContinuationItems({})).toEqual({ videos: [], token: null });
+  });
+
+  it("tidies titles without inventing content", () => {
+    expect(tidyVideoTitle("Lesson 5 | Some Channel")).toBe("Lesson 5");
+    expect(tidyVideoTitle("Intro  #deen  #quran  ")).toBe("Intro");
+    expect(tidyVideoTitle("A - B")).toBe("A - B");
+    expect(tidyVideoTitle("  spaced   out  ")).toBe("spaced out");
+    expect(tidyVideoTitle("x".repeat(100)).length).toBeLessThanOrEqual(80);
   });
 });

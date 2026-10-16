@@ -456,6 +456,7 @@ export const ar: Dict = {
     ytBulkAdded: "فيديوهات مضافة",
     ytBulkBad: "أسطر متجاوَزة (دون رابط فيديو)",
     ytBulkTitles: "جلب العناوين",
+    ytPartialNote: "قائمة جزئية — الصق روابط البقية بالأسفل.",
     ytMinPerPage: "دقائق لكل صفحة",
     unitDurLabel: "مدة الفيديو (mm:ss)",
     stoppedAt: "توقفت عند",

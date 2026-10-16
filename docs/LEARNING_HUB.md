@@ -55,11 +55,12 @@ but **keeps sessions** for analytics.
 
 ## Integrations
 
-- **YouTube** (`src/app/api/youtube/route.ts`): keyless public RSS proxy →
-  titles/order/IDs/URLs. The feed exposes recent items only and **no
-  durations** (needs the credentialed Data API) — durations are user-set
-  study estimates. Errors (`no-playlist-id/empty-or-private/fetch-failed`)
-  map to manual-entry fallbacks; metadata is never fabricated.
+- **YouTube** (`src/app/api/youtube/route.ts`): keyless import in two
+  stages — fast public feed first, then the full playlist page (real
+  ordering **and real durations**) when the feed comes back empty. Single
+  videos resolve titles via oEmbed; bulk paste resolves titles via POST.
+  Where no length is known the per-video estimate applies. Errors map to
+  manual-entry fallbacks; metadata is never fabricated.
 - **PDF** (`src/lib/pdf-import.ts`, `src/lib/learning-files.ts`): pdf.js
   extracts title/page count/chapter outline locally; files stored in
   IndexedDB (`deema-learning`); scanned/outlineless PDFs fall back to manual

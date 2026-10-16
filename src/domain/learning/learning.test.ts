@@ -128,10 +128,9 @@ describe("scheduler", () => {
     const plan = generateSchedule({ project: p, resources: [vr], units, fromDate: "2026-10-12" });
     expect(plan.reduce((a, t) => a + t.plannedMin, 0)).toBe(135);
     expect(plan.slice(0, -1).every((t) => t.plannedMin === 30)).toBe(true);
-    expect(plan[0].plannedRange).toContain("0:00");
-    expect(plan[0].plannedRange).toContain("20:00");
+    expect(plan[0].plannedRange).toContain("0:00 / 20:00");
     const last = plan[plan.length - 1].plannedRange ?? "";
-    expect(last).toContain("1:30:00");
+    expect(last).toContain("1:20:00 / 1:30:00");
   });
 
   it("splits a book by pages from the pace and names the end page", () => {
@@ -141,8 +140,8 @@ describe("scheduler", () => {
     const plan = generateSchedule({ project: p, resources: [br], units, fromDate: "2026-10-12" });
     // 100 pages × 2 min = 200 min → 60 + 60 + 60 + 20.
     expect(plan.map((t) => t.plannedMin)).toEqual([60, 60, 60, 20]);
-    expect(plan[0].plannedRange).toContain("1–31");
-    expect(plan[3].plannedRange).toContain("91–101");
+    expect(plan[0].plannedRange).toContain("1 / 31");
+    expect(plan[3].plannedRange).toContain("91 / 101");
   });
 
   it("reschedules missed days without overloading one day", () => {

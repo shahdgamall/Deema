@@ -53,10 +53,11 @@ export function videoWindow(unit: LearningUnit): { start: number; end: number } 
 }
 
 export function sliceRangeLabel(unit: LearningUnit, from: number, to: number): string {
+  // Slash separators only: dots/colons inside numbers must never read as separators.
   if (unit.kind === "video") {
-    return `${unit.title} · ${formatClock(from)}–${formatClock(to)}`;
+    return `${unit.title} / ${formatClock(from)} / ${formatClock(to)}`;
   }
-  return `${unit.title} · ${Math.round(from)}–${Math.round(to)}`;
+  return `${unit.title} / ${Math.round(from)} / ${Math.round(to)}`;
 }
 
 export type ResourceProgressKind = "pages" | "videos" | "units";

@@ -219,6 +219,37 @@ h1, h2, .font-display {
   font-family: "Amiri Quran", "Amiri", serif;
 }
 
+/*
+ * Printed mushaf sheet: fixed paper/ink/red cloth colors in every theme,
+ * like a real page — double red frame, red surah title, cartouche
+ * Bismillah, red ayah markers on near-black Uthmani text.
+ */
+.mushaf-page {
+  background: #fffef8;
+  border: 1px solid #9e1b1b;
+  box-shadow:
+    0 0 0 4px #fffef8,
+    0 0 0 5px #9e1b1b,
+    0 10px 30px rgb(0 0 0 / 0.12);
+}
+.mushaf-title {
+  font-family: "Amiri Quran", "Amiri", serif;
+  color: #9e1b1b;
+}
+.mushaf-cartouche {
+  border: 1.5px solid #9e1b1b;
+  outline: 1px solid #9e1b1b;
+  outline-offset: 3px;
+  border-radius: 14px;
+  background: #fffef8;
+}
+.mushaf-rule {
+  color: #9e1b1b;
+}
+.ayah-mark {
+  color: #9e1b1b;
+}
+
 html[lang="ar"] body {
   line-height: 1.8;
 }

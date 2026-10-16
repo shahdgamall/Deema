@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DeemaLoader } from "@/components/ui/deema-loader";
-import { cn } from "@/lib/utils";
 
 const ENDPOINT = "https://api.alquran.cloud/v1/surah/18/quran-uthmani";
 
@@ -178,27 +177,45 @@ export default function KahfPage() {
             </Button>
           </div>
 
-          <Card className="shadow-md">
+          <Card className="mushaf-page shadow-md">
             <CardContent className="flex min-h-[50dvh] flex-col pt-6">
-              {pageIdx === 0 && surah.bismillah && (
-                <p dir="rtl" lang="ar" className="font-mushaf mb-4 text-center text-[24px] leading-[2.2]">
-                  {surah.bismillah}
-                </p>
+              {pageIdx === 0 && (
+                <div className="mb-4">
+                  <p dir="rtl" lang="ar" className="mushaf-title text-center text-[26px] font-bold leading-[2]">
+                    {t.kahf.title}
+                  </p>
+                  {surah.bismillah && (
+                    <div className="mx-auto mt-2 max-w-md px-4">
+                      <div className="mushaf-cartouche px-4 py-2">
+                        <p dir="rtl" lang="ar" className="font-mushaf text-center text-[22px] leading-[2.2]">
+                          {surah.bismillah}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  <p dir="rtl" lang="ar" aria-hidden className="mushaf-rule mt-2 text-center text-sm tracking-[0.5em]">
+                    ❖ ❖ ❖
+                  </p>
+                </div>
               )}
-              <p dir="rtl" lang="ar" className={cn("font-mushaf flex-1 text-justify text-[21px] leading-[2.8]")}>
+              <p dir="rtl" lang="ar" className="font-mushaf flex-1 text-justify text-[21px] leading-[2.8] text-[#141414]">
                 {page.verses.map((v) => (
                   <span key={v.number} dir="auto">
                     {v.text}{" "}
-                    <span className="whitespace-nowrap" style={{ unicodeBidi: "isolate" }} aria-hidden>
+                    <span className="ayah-mark whitespace-nowrap" style={{ unicodeBidi: "isolate" }} aria-hidden>
                       ﴿{num(v.number)}﴾
                     </span>{" "}
                   </span>
                 ))}
               </p>
               {page.page != null && (
-                <p className="mt-4 border-t pt-2 text-center text-xs font-bold tabular-nums text-muted-foreground">
-                  {num(page.page)}
-                </p>
+                <div className="mt-4 border-t pt-2 text-center">
+                  <span dir="rtl" lang="ar" aria-hidden className="mushaf-rule text-xs">❖</span>{" "}
+                  <span className="mushaf-title text-sm font-bold tabular-nums">
+                    {num(page.page)}
+                  </span>{" "}
+                  <span dir="rtl" lang="ar" aria-hidden className="mushaf-rule text-xs">❖</span>
+                </div>
               )}
             </CardContent>
           </Card>

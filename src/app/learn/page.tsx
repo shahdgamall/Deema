@@ -207,12 +207,13 @@ export default function LearnPage() {
           ) : (
             active.map((p) => {
               const units = learningUnits.filter((u) => u.projectId === p.id);
+              const res = learningResources.filter((r) => r.projectId === p.id);
               const done = units.filter((u) => u.completedAt != null).length;
               return (
                 <Link key={p.id} href={`/learn/${p.id}`} className="flex items-center gap-2 rounded-lg border px-3 py-2 hover:bg-secondary">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold" dir="auto">{p.title}</p>
-                    <p className="text-xs text-muted-foreground">{num(done)}/{num(units.length)} {t.learn.progressUnits} · {num(projectRemainingMin(units))} {t.learn.minAbbr}</p>
+                    <p className="text-xs text-muted-foreground">{num(done)}/{num(units.length)} {t.learn.progressUnits} · {num(projectRemainingMin(units, res))} {t.learn.minAbbr}</p>
                   </div>
                   <Badge tone={p.status === "active" ? "primary" : "outline"}>{p.status === "active" ? t.learn.stActive : t.learn.stNotStarted}</Badge>
                 </Link>

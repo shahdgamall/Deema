@@ -240,7 +240,19 @@ h1, h2, .font-display {
   color: #9e1b1b;
 }
 .ayah-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 0.3em;
+  border: 1.5px solid currentColor;
+  border-radius: 9999px;
   color: #9e1b1b;
+  font-size: 0.62em;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 html[lang="ar"] body {

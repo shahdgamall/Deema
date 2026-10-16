@@ -172,8 +172,8 @@ export default function KahfPage() {
                 {surah.verses.map((v) => (
                   <span key={v.number} dir="auto">
                     {v.text}{" "}
-                    <span className="ayah-mark whitespace-nowrap" style={{ unicodeBidi: "isolate" }} aria-hidden>
-                      ۝{num(v.number)}
+                    <span className="ayah-mark" style={{ unicodeBidi: "isolate" }}>
+                      {num(v.number)}
                     </span>{" "}
                   </span>
                 ))}

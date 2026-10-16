@@ -13,6 +13,7 @@ import {
 import { uid } from "@/lib/utils";
 import { todayKey } from "@/domain/dates";
 import { ensureAzkarSeeded } from "@/domain/azkar";
+import { ensureKahfSeeded } from "@/domain/kahf";
 import { nextModeAfter } from "@/domain/timers";
 import { defaultAppState } from "@/domain/types";
 import type {
@@ -115,11 +116,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     stateRef.current = state;
   }, [state]);
 
-  // One-time hydration from browser storage (plus one-time azkar seeding).
+  // One-time hydration from browser storage (plus one-time seed habits).
   // Intentional client hydration from an external system, not derived state.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    const loaded = ensureAzkarSeeded(loadAppState());
+    const loaded = ensureKahfSeeded(ensureAzkarSeeded(loadAppState()));
     stateRef.current = loaded;
     setState(loaded);
     setReady(true);
@@ -700,7 +701,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       },
       resetAll: () => {
         clearAppState();
-        setState(ensureAzkarSeeded(defaultAppState()));
+        setState(ensureKahfSeeded(ensureAzkarSeeded(defaultAppState())));
       },
     };
   }, [state, ready, saveError, patch]);

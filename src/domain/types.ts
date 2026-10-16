@@ -6,6 +6,9 @@ export type HabitStatus = "active" | "archived";
 
 export type AzkarKind = "morning" | "evening";
 
+/** Dedicated reader pages linked from a habit (mushaf-style, like azkar). */
+export type ReaderKind = "kahf";
+
 export interface Habit {
   id: string;
   name: string;
@@ -20,6 +23,8 @@ export interface Habit {
   requiredForStreak: boolean;
   /** Links the habit to the Hisn-Muslim reader (morning/evening azkar). */
   azkarKind?: AzkarKind;
+  /** Links the habit to a dedicated reader page (e.g. Al-Kahf mushaf). */
+  readerKind?: ReaderKind;
   status: HabitStatus;
   createdAt: number;
   updatedAt: number;

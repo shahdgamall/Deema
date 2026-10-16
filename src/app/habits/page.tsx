@@ -96,12 +96,12 @@ export default function HabitsPage() {
                 </span>
                 {habit.description && <span dir="auto" className="block truncate text-xs font-normal text-muted-foreground">{habit.description}</span>}
               </span>
-              {habit.azkarKind && (
+              {(habit.azkarKind || habit.readerKind === "kahf") && (
                 <Link
-                  href={`/azkar/${habit.azkarKind}`}
+                  href={habit.azkarKind ? `/azkar/${habit.azkarKind}` : "/kahf"}
                   onClick={(e) => e.stopPropagation()}
-                  aria-label={`${t.azkar.read} ${habit.name}`}
-                  title={`${t.azkar.read} ${habit.name}`}
+                  aria-label={`${habit.azkarKind ? t.azkar.read : t.kahf.title} ${habit.name}`}
+                  title={`${habit.azkarKind ? t.azkar.read : t.kahf.title} ${habit.name}`}
                   className="shrink-0 rounded-md p-1.5 text-primary hover:bg-secondary"
                 >
                   <BookOpen size={17} />
@@ -151,11 +151,11 @@ export default function HabitsPage() {
               <Button variant="ghost" size="icon" onClick={() => { setEditing(h); setDialogOpen(true); }} aria-label={`${t.common.edit} ${h.name}`}>
                 <Pencil size={15} />
               </Button>
-              {h.azkarKind && (
+              {(h.azkarKind || h.readerKind === "kahf") && (
                 <Link
-                  href={`/azkar/${h.azkarKind}`}
-                  aria-label={`${t.azkar.read} ${h.name}`}
-                  title={`${t.azkar.read} ${h.name}`}
+                  href={h.azkarKind ? `/azkar/${h.azkarKind}` : "/kahf"}
+                  aria-label={`${h.azkarKind ? t.azkar.read : t.kahf.title} ${h.name}`}
+                  title={`${h.azkarKind ? t.azkar.read : t.kahf.title} ${h.name}`}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-md text-primary hover:bg-secondary"
                 >
                   <BookOpen size={16} />

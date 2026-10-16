@@ -122,12 +122,12 @@ export default function OverviewPage() {
                   </span>
                   {habit.category && <span className="ms-2 text-[11px] font-normal text-muted-foreground">{habit.category}</span>}
                 </span>
-                {habit.azkarKind && (
+                {(habit.azkarKind || habit.readerKind === "kahf") && (
                   <Link
-                    href={`/azkar/${habit.azkarKind}`}
+                    href={habit.azkarKind ? `/azkar/${habit.azkarKind}` : "/kahf"}
                     onClick={(e) => e.stopPropagation()}
-                    aria-label={`${t.azkar.read} ${habit.name}`}
-                    title={`${t.azkar.read} ${habit.name}`}
+                    aria-label={`${habit.azkarKind ? t.azkar.read : t.kahf.title} ${habit.name}`}
+                    title={`${habit.azkarKind ? t.azkar.read : t.kahf.title} ${habit.name}`}
                     className="shrink-0 rounded-md p-1.5 text-primary hover:bg-secondary"
                   >
                     <BookOpen size={17} />

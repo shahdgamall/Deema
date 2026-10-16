@@ -32,10 +32,11 @@
 /*
  * DailyOS theme — ColorHunt 790d16 · e5d3af · f5efe1 · aec4d4, strictly.
  * Every token is a palette color or a color-mix() of palette colors —
- * no hand-picked off-palette hexes. Dark has no pure black: the darkest
- * tone is a near-black warm brown, dusty #2A1A0E dominates surfaces.
- * Roles: red = primary/actions/streak; blue = accent fills + focus ring
- * in dark; tan = secondary surfaces.
+ * no hand-picked off-palette hexes. Dark is blackish but never pure
+ * black (#0f0c0a base, #1a1411 surfaces) with the exact light-theme red
+ * as primary; cream text and stronger borders carry the contrast.
+ * Roles: red = primary/actions/streak/heat crown; blue = accent fills
+ * (charts); tan = secondary surfaces + focus ring in dark.
  * Playful reuses the same palette (paper cards on cream, exact red
  * primary) plus a near-black sidebar rail scoped via `aside`.
  */
@@ -69,31 +70,31 @@
 }
 
 .dark {
-  --background: #150d07;
+  --background: #0f0c0a;
   --foreground: #f5efe1;
-  --card: #2a1a0e;
+  --card: #1a1411;
   --card-foreground: #f5efe1;
-  --popover: #2a1a0e;
+  --popover: #1a1411;
   --popover-foreground: #f5efe1;
-  --primary: #e5d3af;
-  --primary-foreground: #2a1a0e;
-  --secondary: color-mix(in srgb, #2a1a0e 62%, #e5d3af);
+  --primary: #790d16;
+  --primary-foreground: #f5efe1;
+  --secondary: color-mix(in srgb, #1a1411 68%, #e5d3af);
   --secondary-foreground: #f5efe1;
-  --muted: color-mix(in srgb, #2a1a0e 88%, #e5d3af);
-  --muted-foreground: color-mix(in srgb, #e5d3af 78%, #2a1a0e);
+  --muted: color-mix(in srgb, #1a1411 86%, #e5d3af);
+  --muted-foreground: color-mix(in srgb, #e5d3af 82%, #1a1411);
   --accent: #aec4d4;
-  --accent-foreground: color-mix(in srgb, #2a1a0e 72%, #aec4d4);
-  --destructive: color-mix(in srgb, #790d16 72%, #e5d3af);
-  --destructive-foreground: #2a1a0e;
-  --border: color-mix(in srgb, #e5d3af 16%, transparent);
-  --input: color-mix(in srgb, #e5d3af 28%, transparent);
-  --ring: #aec4d4;
-  /* heatmap (dark): dusty ramp crowned exact dusty blue */
-  --heat-0: #2a1a0e;
-  --heat-1: color-mix(in srgb, #2a1a0e 62%, #e5d3af);
-  --heat-2: color-mix(in srgb, #2a1a0e 30%, #e5d3af);
-  --heat-3: color-mix(in srgb, #aec4d4 55%, #2a1a0e);
-  --heat-4: #aec4d4;
+  --accent-foreground: #10181f;
+  --destructive: color-mix(in srgb, #790d16 55%, #f5efe1);
+  --destructive-foreground: #0f0c0a;
+  --border: color-mix(in srgb, #f5efe1 18%, transparent);
+  --input: color-mix(in srgb, #f5efe1 30%, transparent);
+  --ring: #e5d3af;
+  /* heatmap (dark): near-black → browns → exact red crown */
+  --heat-0: #1a1411;
+  --heat-1: color-mix(in srgb, #790d16 22%, #1a1411);
+  --heat-2: color-mix(in srgb, #790d16 42%, #1a1411);
+  --heat-3: color-mix(in srgb, #790d16 68%, #1a1411);
+  --heat-4: #790d16;
 }
 
 /*

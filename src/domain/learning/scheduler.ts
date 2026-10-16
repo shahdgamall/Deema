@@ -19,6 +19,12 @@ export interface ProposedDayTask {
   unitIds: string[];
   plannedMin: number;
   plannedRange?: string;
+  /** Content span across the task's slices (video seconds). */
+  startSec?: number;
+  endSec?: number;
+  /** Content span across the task's slices (book pages, inclusive). */
+  startPage?: number;
+  endPage?: number;
 }
 
 export interface PlanSlice {
@@ -226,12 +232,27 @@ export function generateSchedule(input: ScheduleInput): ProposedDayTask[] {
     for (const [resourceId, slot] of byResId) {
       const plannedMin = Math.max(1, Math.round(slot.min));
       if (plannedMin <= 0 || slot.unitIds.length === 0) continue;
+      // Overall content span: video seconds and/or inclusive book pages.
+      const videoSlices = slot.slices.filter((s) => s.unit.kind === "video");
+      const pageSlices = slot.slices.filter((s) => s.unit.kind !== "video" && s.unit.startPage != null);
+      const span: Pick<ProposedDayTask, "startSec" | "endSec" | "startPage" | "endPage"> = {};
+      if (videoSlices.length > 0) {
+        span.startSec = Math.floor(Math.min(...videoSlices.map((s) => s.from)));
+        span.endSec = Math.ceil(Math.max(...videoSlices.map((s) => s.to)));
+      }
+      if (pageSlices.length > 0) {
+        const from = Math.min(...pageSlices.map((s) => s.from));
+        const to = Math.max(...pageSlices.map((s) => s.to));
+        span.startPage = Math.floor(from) + 1;
+        span.endPage = Math.ceil(to);
+      }
       out.push({
         date,
         resourceId,
         unitIds: slot.unitIds,
         plannedMin,
         plannedRange: slicesRangeLabel(slot.slices),
+        ...span,
       });
     }
   }

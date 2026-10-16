@@ -4,7 +4,7 @@ import { pagesOf, projectProgressSummary, resourceProgress, studyMinForUnit, sug
 import { generateSchedule, proposeReschedule } from "./scheduler";
 import { learningTotals, plannedVsActual, studyInsights } from "./analytics";
 import { cooldownElapsed, pickEncouragement } from "./encouragement";
-import { extractInitialData, extractPlaylistFromData, extractPlaylistFromHtml, formatClock, parseBulkLines, parseDurationInput, parseLengthText, parsePlaylistRss, parseYouTubeUrl } from "./youtube";
+import { extractInitialData, extractPlaylistFromData, extractPlaylistFromHtml, formatClock, parseBulkLines, parseDurationInput, parseLengthText, parsePlaylistRss, parseYouTubeUrl, watchUrlAt } from "./youtube";
 import type { LearningProject, LearningResource, LearningUnit } from "../types";
 
 function project(over: Partial<LearningProject> = {}): LearningProject {
@@ -164,6 +164,8 @@ describe("scheduler", () => {
     expect(vplan.length).toBe(1);
     expect(vplan[0].plannedMin).toBe(40);
     expect(vplan[0].plannedRange).toContain("20:00 / 1:00:00");
+    expect(vplan[0].startSec).toBe(1200);
+    expect(vplan[0].endSec).toBe(3600);
     // 100 pages stopped at 70 → 30 pages × 2 min = 60 min, one day.
     const br: LearningResource = { ...res, minPerPage: 2 };
     const bunits = [unit({ id: "c", kind: "chapter", order: 0, estMin: 200, startPage: 1, endPage: 100, progressPage: 70 })];
@@ -171,6 +173,8 @@ describe("scheduler", () => {
     expect(bplan.length).toBe(1);
     expect(bplan[0].plannedMin).toBe(60);
     expect(bplan[0].plannedRange).toContain("71 / 100");
+    expect(bplan[0].startPage).toBe(71);
+    expect(bplan[0].endPage).toBe(100);
   });
 
   it("reschedules missed days without overloading one day", () => {
@@ -296,6 +300,15 @@ describe("youtube helpers", () => {
     expect(extractPlaylistFromHtml(withVideo)?.videos).toEqual([
       { videoId: "abc12345678", title: "T", url: "https://www.youtube.com/watch?v=abc12345678", durationSec: 185 },
     ]);
+  });
+
+  it("builds timestamped watch links without touching other URLs", () => {
+    expect(watchUrlAt("https://www.youtube.com/watch?v=abc12345678", 750)).toBe(
+      "https://www.youtube.com/watch?v=abc12345678&t=750s",
+    );
+    expect(watchUrlAt("https://youtu.be/abc12345678", 61)).toContain("t=61s");
+    expect(watchUrlAt("https://example.com/book.pdf", 60)).toBe("https://example.com/book.pdf");
+    expect(watchUrlAt("not a url", 60)).toBe("not a url");
   });
 
   it("parses bulk paste lines and reports bad ones", () => {

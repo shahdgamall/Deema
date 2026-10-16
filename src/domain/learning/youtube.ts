@@ -74,6 +74,18 @@ export function formatClock(totalSec: number): string {
   return `${h > 0 ? `${h}:` : ""}${mm}:${String(r).padStart(2, "0")}`;
 }
 
+/** Append a start-at timestamp to a watch URL (leaves other URLs intact). */
+export function watchUrlAt(base: string, sec: number): string {
+  const t = Math.max(0, Math.floor(sec));
+  try {
+    const u = new URL(base);
+    if (!/(^|\.)(youtube\.com|youtu\.be)$/.test(u.hostname)) return base;
+    u.searchParams.set("t", `${t}s`);
+    return u.toString();
+  } catch {
+    return base;
+  }
+}
 /** Parse "mm:ss" / "h:mm:ss" / plain minutes → seconds. Null when unparseable. */
 export function parseDurationInput(s: string): number | null {
   const t = s.trim();

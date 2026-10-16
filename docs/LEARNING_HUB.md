@@ -44,7 +44,10 @@ but **keeps sessions** for analytics.
   budget; oversized units span days; `focus_one/alternate/deadline` emit one
   task/day, `mixed` up to two resources/day; already-committed minutes
   (`bookedMinPerDate`) are respected; units covered by unfinished tasks are
-  not re-planned.
+  not re-planned. Work is tracked in native content: long videos split by
+  timestamp (`Lesson 5 · 12:30–38:00`), books by page pace
+  (`Ch. 3 · 35–48`), so every day fills the chosen budget with an exact
+  resume point.
 - `checkPlanFeasibility` explains unrealistic deadlines (deficit minutes +
   `extend_deadline/increase_budget/reduce_scope` suggestions + extra days).
 - `proposeReschedule` moves missed tasks forward only, never overloading a

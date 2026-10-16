@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkPlanFeasibility, estimateCompletionDate, isStudyDay, nextStudyDates } from "./projects";
-import { pagesOf, projectProgressSummary, resourceProgress, studyMinForUnit, suggestEstimateCorrection } from "./progress";
+import { pagesOf, projectProgressSummary, resourceProgress, studyMinForUnit, suggestEstimateCorrection, withStoppedPosition } from "./progress";
 import { generateSchedule, proposeReschedule } from "./scheduler";
 import { learningTotals, plannedVsActual, studyInsights } from "./analytics";
 import { cooldownElapsed, pickEncouragement } from "./encouragement";
@@ -99,6 +99,17 @@ describe("learning progress", () => {
     expect(pagesOf(unit({ startPage: 3, endPage: 5 }))).toBe(3);
     expect(pagesOf(unit({}))).toBe(0);
   });
+
+  it("records stop positions as resume cursors, cleared at the end", () => {
+    const v = unit({ kind: "video", startSec: 0, endSec: 3600, durationSec: 3600 });
+    expect(withStoppedPosition(v, { sec: 1500 }).progressSec).toBe(1500);
+    expect(withStoppedPosition(v, { sec: 3600 }).progressSec).toBeUndefined();
+    expect(withStoppedPosition(v, { page: 5 }).progressSec).toBeUndefined();
+    const c = unit({ startPage: 1, endPage: 100 });
+    expect(withStoppedPosition(c, { page: 42 }).progressPage).toBe(42);
+    expect(withStoppedPosition(c, { page: 100 }).progressPage).toBeUndefined();
+    expect(withStoppedPosition(c, { sec: 50 }).progressPage).toBeUndefined();
+  });
 });
 
 describe("scheduler", () => {
@@ -140,8 +151,26 @@ describe("scheduler", () => {
     const plan = generateSchedule({ project: p, resources: [br], units, fromDate: "2026-10-12" });
     // 100 pages × 2 min = 200 min → 60 + 60 + 60 + 20.
     expect(plan.map((t) => t.plannedMin)).toEqual([60, 60, 60, 20]);
-    expect(plan[0].plannedRange).toContain("1 / 31");
-    expect(plan[3].plannedRange).toContain("91 / 101");
+    expect(plan[0].plannedRange).toContain("1 / 30");
+    expect(plan[3].plannedRange).toContain("91 / 100");
+  });
+
+  it("resumes videos and books from stored cursors", () => {
+    const p = project({ dailyBudgetMin: 60 });
+    const vr: LearningResource = { id: "rv", projectId: "p1", type: "youtube_playlist", title: "V", studyEstimateMin: 10, status: "in_progress", createdAt: 0, updatedAt: 0, studyFactor: 1 };
+    // 60-min video stopped at 20:00 → 40 min left → fits one day starting 20:00.
+    const vunits = [unit({ id: "v", resourceId: "rv", kind: "video", order: 0, estMin: 60, startSec: 0, endSec: 3600, durationSec: 3600, progressSec: 1200 })];
+    const vplan = generateSchedule({ project: p, resources: [vr], units: vunits, fromDate: "2026-10-12" });
+    expect(vplan.length).toBe(1);
+    expect(vplan[0].plannedMin).toBe(40);
+    expect(vplan[0].plannedRange).toContain("20:00 / 1:00:00");
+    // 100 pages stopped at 70 → 30 pages × 2 min = 60 min, one day.
+    const br: LearningResource = { ...res, minPerPage: 2 };
+    const bunits = [unit({ id: "c", kind: "chapter", order: 0, estMin: 200, startPage: 1, endPage: 100, progressPage: 70 })];
+    const bplan = generateSchedule({ project: p, resources: [br], units: bunits, fromDate: "2026-10-12" });
+    expect(bplan.length).toBe(1);
+    expect(bplan[0].plannedMin).toBe(60);
+    expect(bplan[0].plannedRange).toContain("71 / 100");
   });
 
   it("reschedules missed days without overloading one day", () => {

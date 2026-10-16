@@ -89,6 +89,9 @@ export const learningUnitSchema = z.object({
   startSec: z.number().int().min(0).optional(),
   endSec: z.number().int().min(0).optional(),
   durationSec: z.number().int().min(1).max(12 * 3600).optional(),
+  url: z.string().trim().max(2000).optional(),
+  progressSec: z.number().int().min(0).optional(),
+  progressPage: z.number().int().min(1).optional(),
   estMin: z.number().int().min(1).max(24 * 60),
 });
 
@@ -97,6 +100,10 @@ export const learningTaskSchema = z.object({
   plannedRange: z.string().max(120).optional(),
   actualRange: z.string().max(120).optional(),
   scheduledDate: dateKey,
+  startSec: z.number().int().min(0).optional(),
+  endSec: z.number().int().min(0).optional(),
+  startPage: z.number().int().min(1).optional(),
+  endPage: z.number().int().min(1).optional(),
 });
 
 export type HabitInput = z.infer<typeof habitSchema>;

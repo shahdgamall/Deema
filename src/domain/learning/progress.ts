@@ -52,12 +52,51 @@ export function videoWindow(unit: LearningUnit): { start: number; end: number } 
   return { start: Math.max(0, start), end: Math.max(start, end) };
 }
 
+/** Resume cursor inside a video window (clamped). Defaults to the start. */
+export function cursorSecOf(unit: LearningUnit): number {
+  const { start, end } = videoWindow(unit);
+  const c = unit.progressSec ?? start;
+  return Math.min(end, Math.max(start, c));
+}
+
+/** Resume cursor: last fully-read page (defaults to just before the start). */
+export function cursorPageOf(unit: LearningUnit): number {
+  const start = (unit.startPage ?? 1) - 1;
+  const end = unit.endPage ?? start;
+  const c = unit.progressPage ?? start;
+  return Math.min(end, Math.max(start, c));
+}
+
+/**
+ * Record "stopped at" on a unit: sets the resume cursor (and clears it
+ * when the stop point reaches the end). Pure — the store applies it.
+ */
+export function withStoppedPosition(
+  unit: LearningUnit,
+  stopped: { sec?: number; page?: number },
+): LearningUnit {
+  if (stopped.sec != null && unit.kind === "video") {
+    const { end } = videoWindow(unit);
+    const at = Math.max(0, stopped.sec);
+    return { ...unit, progressSec: at >= end ? undefined : at };
+  }
+  if (stopped.page != null && unit.kind !== "video") {
+    const end = unit.endPage ?? Number.POSITIVE_INFINITY;
+    const at = Math.max(1, Math.floor(stopped.page));
+    return { ...unit, progressPage: at >= end ? undefined : at };
+  }
+  return unit;
+}
+
 export function sliceRangeLabel(unit: LearningUnit, from: number, to: number): string {
   // Slash separators only: dots/colons inside numbers must never read as separators.
   if (unit.kind === "video") {
     return `${unit.title} / ${formatClock(from)} / ${formatClock(to)}`;
   }
-  return `${unit.title} / ${Math.round(from)} / ${Math.round(to)}`;
+  // Pages are inclusive: the last slice ends exactly on endPage, never past it.
+  const end = unit.endPage ?? Math.round(to);
+  const toLabel = to >= end - 1e-9 ? end : Math.floor(to);
+  return `${unit.title} / ${Math.floor(from) + 1} / ${toLabel}`;
 }
 
 export type ResourceProgressKind = "pages" | "videos" | "units";

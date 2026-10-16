@@ -153,6 +153,11 @@ export interface LearningUnit {
   endSec?: number;
   /** Full video length in seconds (slices use startSec/endSec). */
   durationSec?: number;
+  /** Direct link (e.g. watch URL) for instant opening. */
+  url?: string;
+  /** Resume cursor from a previous partial session (sec or page). */
+  progressSec?: number;
+  progressPage?: number;
   estMin: number;
   completedAt?: number;
   createdAt: number;
@@ -169,6 +174,11 @@ export interface LearningTask {
   plannedMin: number;
   plannedRange?: string;
   actualRange?: string;
+  /** Content slice for this task (first-to-last slice bounds). */
+  startSec?: number;
+  endSec?: number;
+  startPage?: number;
+  endPage?: number;
   /** Local date key YYYY-MM-DD the task is scheduled for. */
   scheduledDate: string;
   createdAt: number;

@@ -1,6 +1,8 @@
 import { addDaysToKey } from "../dates";
 import { isStudyDay } from "./projects";
 import {
+  cursorPageOf,
+  cursorSecOf,
   factorFor,
   paceMinPerPage,
   pagesOf,
@@ -115,33 +117,39 @@ export function generateSchedule(input: ScheduleInput): ProposedDayTask[] {
     factor: number;
     pace: number;
   }
-  const queue: Work[] = ordered.map((unit) => {
+
+  /** Study minutes still needed to finish a work item. */
+  const needOf = (w: Work): number =>
+    w.mode === "video" ? (w.leftSec / 60) * w.factor : w.mode === "pages" ? w.leftPages * w.pace : w.leftMin;
+
+  const queue: Work[] = ordered.flatMap((unit) => {
     const resource = byRes.get(unit.resourceId);
     const { start, end } = videoWindow(unit);
     const pages = pagesOf(unit);
     const isVideo = unit.kind === "video" && end > start;
     const isPages = !isVideo && pages > 0 && unit.kind !== "video";
-    return {
+    // Resume where a previous partial session stopped, never from zero.
+    const cursorSec = cursorSecOf(unit);
+    const cursorPage = cursorPageOf(unit);
+    const w: Work = {
       unit,
       mode: isVideo ? "video" : isPages ? "pages" : "time",
       leftMin: studyMinForUnit(unit, resource),
-      leftSec: end - start,
-      cursorSec: start,
-      leftPages: pages,
-      cursorPage: unit.startPage ?? 0,
+      leftSec: Math.max(0, end - cursorSec),
+      cursorSec,
+      leftPages: Math.max(0, (unit.endPage ?? cursorPage) - cursorPage),
+      cursorPage,
       factor: factorFor(resource),
       pace: paceMinPerPage(unit, resource),
     };
+    // Skip fully-consumed items (e.g. cursor already at the end).
+    return needOf(w) > 0 ? [w] : [];
   });
 
   const out: ProposedDayTask[] = [];
   let cur = fromDate;
   // Day buckets: date -> resourceId -> allocations.
   const buckets = new Map<string, Map<string, { unitIds: string[]; min: number; slices: PlanSlice[] }>>();
-
-  /** Study minutes still needed to finish the head item. */
-  const needOf = (w: Work): number =>
-    w.mode === "video" ? (w.leftSec / 60) * w.factor : w.mode === "pages" ? w.leftPages * w.pace : w.leftMin;
 
   /** Consume `take` study minutes of the head item, recording its slice. */
   const consume = (w: Work, take: number, slices: PlanSlice[]): void => {

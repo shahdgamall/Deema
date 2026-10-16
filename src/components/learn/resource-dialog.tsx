@@ -82,7 +82,7 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
     }
   };
 
-  const createUnits = (resourceId: string, items: { title: string; durationSec?: number }[], fallbackEach: number, baseOrder: number) => {
+  const createUnits = (resourceId: string, items: { title: string; url?: string; durationSec?: number }[], fallbackEach: number, baseOrder: number) => {
     items.forEach((v, i) => {
       addLearningUnit(projectId, resourceId, {
         title: v.title.slice(0, 140),
@@ -91,6 +91,7 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
         startSec: 0,
         endSec: v.durationSec,
         durationSec: v.durationSec,
+        url: v.url,
         estMin: videoEstMin(v.durationSec, fallbackEach, factorNum),
       });
     });
@@ -154,7 +155,7 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
       const resource = addLearningResource(projectId, parsed.data);
       createUnits(
         resource.id,
-        lines.map((l) => ({ title: l.title ?? resolved.get(l.videoId) ?? l.videoId, durationSec: l.durationSec })),
+        lines.map((l) => ({ title: l.title ?? resolved.get(l.videoId) ?? l.videoId, url: l.url, durationSec: l.durationSec })),
         Number(perVideo) || 20,
         0,
       );

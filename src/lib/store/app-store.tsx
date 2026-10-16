@@ -14,6 +14,7 @@ import { uid } from "@/lib/utils";
 import { todayKey } from "@/domain/dates";
 import { ensureAzkarSeeded } from "@/domain/azkar";
 import { ensureKahfSeeded } from "@/domain/kahf";
+import { withStoppedPosition } from "@/domain/learning/progress";
 import { ensureZikrSeeded, resetZikr, selectZikr, tapZikr } from "@/domain/zikr";
 import { nextModeAfter } from "@/domain/timers";
 import { defaultAppState } from "@/domain/types";
@@ -69,11 +70,11 @@ interface AppStore extends AppState {
   updateLearningUnit: (id: string, patch: Partial<LearningUnit>) => void;
   deleteLearningUnit: (id: string) => void;
   toggleLearningUnitComplete: (id: string) => void;
-  createLearningTask: (opts: { title: string; projectId: string; resourceId: string; unitIds: string[]; plannedMin: number; scheduledDate: string; plannedRange?: string }) => LearningTask;
+  createLearningTask: (opts: { title: string; projectId: string; resourceId: string; unitIds: string[]; plannedMin: number; scheduledDate: string; plannedRange?: string; startSec?: number; endSec?: number; startPage?: number; endPage?: number }) => LearningTask;
   updateLearningTask: (id: string, patch: Partial<LearningTask>) => void;
   deleteLearningTask: (id: string) => void;
   rescheduleLearningTask: (id: string, scheduledDate: string) => void;
-  recordLearningProgress: (id: string, progress: { actualRange?: string; completedUnitIds?: string[]; positionPage?: number; positionSec?: number }) => void;
+  recordLearningProgress: (id: string, progress: { actualRange?: string; completedUnitIds?: string[]; positionPage?: number; positionSec?: number; stoppedSec?: number; stoppedPage?: number }) => void;
   attachLearningToTimer: (timerId: string, ctx: { learningTaskId?: string; projectId?: string; resourceId?: string }) => void;
   updateSessionLearning: (sessionId: string, patch: { rangeAfter?: string; note?: string; unitId?: string; resourceId?: string; projectId?: string; learningTaskId?: string }) => void;
   // habits
@@ -566,6 +567,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
           startSec: input.startSec,
           endSec: input.endSec,
           durationSec: input.durationSec,
+          url: input.url || undefined,
+          progressSec: input.progressSec,
+          progressPage: input.progressPage,
           estMin: input.estMin,
           createdAt: now(),
           updatedAt: now(),
@@ -630,6 +634,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           unitIds: [...opts.unitIds],
           plannedMin: opts.plannedMin,
           plannedRange: opts.plannedRange,
+          startSec: opts.startSec,
+          endSec: opts.endSec,
+          startPage: opts.startPage,
+          endPage: opts.endPage,
           scheduledDate: opts.scheduledDate,
           createdAt: now(),
           updatedAt: now(),
@@ -669,6 +677,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
           if (!lt) return s;
           const tnow = now();
           const completed = new Set(progress.completedUnitIds ?? []);
+          // "Stopped at" lands on the first unfinished unit: tomorrow resumes there.
+          const stopTarget = s.learningUnits.find(
+            (u) => lt.unitIds.includes(u.id) && !completed.has(u.id) && u.completedAt == null,
+          );
+          const stoppedUnit = stopTarget
+            ? (progress.stoppedSec != null || progress.stoppedPage != null
+                ? withStoppedPosition(stopTarget, { sec: progress.stoppedSec, page: progress.stoppedPage })
+                : stopTarget)
+            : undefined;
           return {
             ...s,
             learningTasks: s.learningTasks.map((x) =>
@@ -676,9 +693,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 ? { ...x, actualRange: progress.actualRange ?? x.actualRange, updatedAt: tnow }
                 : x,
             ),
-            learningUnits: s.learningUnits.map((u) =>
-              completed.has(u.id) && !u.completedAt ? { ...u, completedAt: tnow, updatedAt: tnow } : u,
-            ),
+            learningUnits: s.learningUnits.map((u) => {
+              if (completed.has(u.id) && !u.completedAt) return { ...u, completedAt: tnow, updatedAt: tnow };
+              if (stoppedUnit && u.id === stoppedUnit.id) return { ...stoppedUnit, updatedAt: tnow };
+              return u;
+            }),
             learningResources:
               progress.positionPage != null || progress.positionSec != null
                 ? s.learningResources.map((r) =>

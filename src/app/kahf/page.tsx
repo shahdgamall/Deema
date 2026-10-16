@@ -49,6 +49,10 @@ export default function KahfPage() {
   const [surah, setSurah] = useState<KahfSurah | null>(null);
   const [stale, setStale] = useState(false);
   const [showTop, setShowTop] = useState(false);
+  // Like quran.com's reader: never paint Uthmani text before its webfont
+  // is confirmed loaded — fallback-face shaping is exactly the class of
+  // glitch that reads as "wrong diacritics". Loader covers the wait.
+  const [fontReady, setFontReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -89,6 +93,34 @@ export default function KahfPage() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    let timer = 0;
+    const done = () => {
+      if (!cancelled) {
+        if (timer) window.clearTimeout(timer);
+        setFontReady(true);
+      }
+    };
+    try {
+      const load = document.fonts?.load?.('21px "Mushaf Hafs"', "بِسْمِ ٱللَّهِ");
+      if (!load) {
+        done();
+        return () => {
+          cancelled = true;
+        };
+      }
+      timer = window.setTimeout(done, 3500);
+      load.then(done, done);
+    } catch {
+      done();
+    }
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 600);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -113,7 +145,7 @@ export default function KahfPage() {
         )}
       </div>
 
-      {phase === "loading" && (
+      {(phase === "loading" || (phase === "ready" && !fontReady)) && (
         <div className="flex justify-center py-16">
           <DeemaLoader />
         </div>
@@ -131,7 +163,7 @@ export default function KahfPage() {
         />
       )}
 
-      {phase === "ready" && surah && (
+      {phase === "ready" && fontReady && surah && (
         <>
           {habitDoneToday ? (
             <Card className="border-primary">

@@ -221,7 +221,7 @@ h1, h2, .font-display {
   font-family: "Mushaf Hafs";
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: block;
   src: url("/fonts/uthmanic-hafs-v22.ttf") format("truetype");
 }
 .font-mushaf {

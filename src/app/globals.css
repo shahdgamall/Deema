@@ -214,10 +214,18 @@ h1, h2, .font-display {
   letter-spacing: 0;
 }
 
-/* Mushaf body: Scheherazade New stacks maddud/sukun and all harakat
-   consistently at reading sizes (loaded by the kahf page). */
+/* Mushaf body: Madinah Hafs Uthmani (self-hosted KFGQPC V22) for exact
+   maddud/sukun stacking at reading sizes; SIL Naskh faces as fallback.
+   (loaded by the kahf page). */
+@font-face {
+  font-family: "Mushaf Hafs";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/uthmanic-hafs-v22.ttf") format("truetype");
+}
 .font-mushaf {
-  font-family: "Scheherazade New", "Amiri Quran", "Amiri", serif;
+  font-family: "Mushaf Hafs", "Scheherazade New", "Amiri Quran", "Amiri", serif;
 }
 
 /*
@@ -225,7 +233,7 @@ h1, h2, .font-display {
  * on near-black text. The sheet itself stays on theme surfaces.
  */
 .mushaf-title {
-  font-family: "Scheherazade New", "Amiri Quran", "Amiri", serif;
+  font-family: "Mushaf Hafs", "Scheherazade New", "Amiri Quran", "Amiri", serif;
   color: #9e1b1b;
 }
 .mushaf-rule {

@@ -1,30 +1,57 @@
 import { describe, expect, it } from "vitest";
-import { KAHF_HABIT_ID, ensureKahfSeeded, parseKahfPayload } from "./kahf";
+import { KAHF_HABIT_ID, ensureKahfSeeded, groupVersesByPage, parseKahfPayload } from "./kahf";
 import { defaultAppState } from "./types";
 
 describe("kahf payload", () => {
-  it("parses Uthmani verses in surah order", () => {
-    const verses = parseKahfPayload({
+  it("parses Uthmani verses in surah order with mushaf pages", () => {
+    const { bismillah, verses } = parseKahfPayload({
       data: {
         ayahs: [
-          { number: 2142, text: "  الثانية  ", numberInSurah: 2 },
-          { number: 2141, text: "الأولى", numberInSurah: 1 },
+          { number: 2142, text: "  الثانية  ", numberInSurah: 2, page: 293 },
+          { number: 2141, text: "الأولى", numberInSurah: 1, page: 293 },
           { number: 2143, text: "   ", numberInSurah: 3 },
           { number: 2144, text: 42, numberInSurah: 4 },
         ],
       },
     });
+    expect(bismillah).toBeNull();
     expect(verses).toEqual([
-      { number: 1, text: "الأولى" },
-      { number: 2, text: "الثانية" },
+      { number: 1, text: "الأولى", page: 293 },
+      { number: 2, text: "الثانية", page: 293 },
     ]);
   });
 
-  it("returns [] for malformed payloads", () => {
-    expect(parseKahfPayload(null)).toEqual([]);
-    expect(parseKahfPayload({})).toEqual([]);
-    expect(parseKahfPayload({ data: {} })).toEqual([]);
-    expect(parseKahfPayload({ data: { ayahs: "nope" } })).toEqual([]);
+  it("lifts the Bismillah out of verse 1 for the heading", () => {
+    const { bismillah, verses } = parseKahfPayload({
+      data: {
+        ayahs: [
+          { number: 2141, text: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ٱلْحَمْدُ لِلَّهِ", numberInSurah: 1, page: 293 },
+          { number: 2142, text: "الثانية", numberInSurah: 2, page: 293 },
+        ],
+      },
+    });
+    expect(bismillah).toBe("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ");
+    expect(verses[0]).toEqual({ number: 1, text: "ٱلْحَمْدُ لِلَّهِ", page: 293 });
+  });
+
+  it("groups verses into mushaf pages in order", () => {
+    const groups = groupVersesByPage([
+      { number: 1, text: "a", page: 293 },
+      { number: 2, text: "b", page: 293 },
+      { number: 3, text: "c", page: 294 },
+    ]);
+    expect(groups).toEqual([
+      { page: 293, verses: [{ number: 1, text: "a", page: 293 }, { number: 2, text: "b", page: 293 }] },
+      { page: 294, verses: [{ number: 3, text: "c", page: 294 }] },
+    ]);
+    expect(groupVersesByPage([])).toEqual([]);
+  });
+
+  it("returns empty for malformed payloads", () => {
+    expect(parseKahfPayload(null)).toEqual({ bismillah: null, verses: [] });
+    expect(parseKahfPayload({})).toEqual({ bismillah: null, verses: [] });
+    expect(parseKahfPayload({ data: {} })).toEqual({ bismillah: null, verses: [] });
+    expect(parseKahfPayload({ data: { ayahs: "nope" } })).toEqual({ bismillah: null, verses: [] });
   });
 });
 

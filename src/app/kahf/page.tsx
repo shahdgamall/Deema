@@ -3,33 +3,39 @@
 import "@fontsource/amiri-quran";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { todayKey } from "@/domain/dates";
-import { KAHF_HABIT_ID, kahfCacheKey, parseKahfPayload, type KahfVerse } from "@/domain/kahf";
+import { KAHF_HABIT_ID, groupVersesByPage, kahfCacheKey, parseKahfPayload, type KahfSurah } from "@/domain/kahf";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DeemaLoader } from "@/components/ui/deema-loader";
+import { cn } from "@/lib/utils";
 
 const ENDPOINT = "https://api.alquran.cloud/v1/surah/18/quran-uthmani";
 
-function loadCached(): KahfVerse[] {
+function loadCached(): KahfSurah | null {
   try {
     const raw = window.localStorage.getItem(kahfCacheKey());
-    if (!raw) return [];
-    const data = JSON.parse(raw) as KahfVerse[];
-    return Array.isArray(data) ? data.filter((v) => typeof v?.number === "number" && typeof v?.text === "string") : [];
+    if (!raw) return null;
+    const data = JSON.parse(raw) as Partial<KahfSurah>;
+    if (!data || !Array.isArray(data.verses) || data.verses.length === 0) return null;
+    return {
+      bismillah: typeof data.bismillah === "string" ? data.bismillah : null,
+      verses: data.verses.filter((v) => typeof v?.number === "number" && typeof v?.text === "string"),
+    };
   } catch {
-    return [];
+    return null;
   }
 }
 
 type Phase = "loading" | "error" | "ready";
 
 /**
- * Pure mushaf reader: the fixed Friday habit opens the full surah text.
+ * Pure mushaf reader: the fixed Friday habit opens the surah page by
+ * printed mushaf page (293–304), Bismillah as the opening heading.
  * No counters, no progress tracking — read, and mark the habit done
  * explicitly when finished.
  */
@@ -42,8 +48,9 @@ export default function KahfPage() {
     ?? habits.find((h) => h.readerKind === "kahf" || h.id === KAHF_HABIT_ID);
 
   const [phase, setPhase] = useState<Phase>("loading");
-  const [verses, setVerses] = useState<KahfVerse[]>([]);
+  const [surah, setSurah] = useState<KahfSurah | null>(null);
   const [stale, setStale] = useState(false);
+  const [pageIdx, setPageIdx] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,23 +63,25 @@ export default function KahfPage() {
       })
       .then((json) => {
         if (cancelled) return;
-        const list = parseKahfPayload(json);
-        if (list.length === 0) throw new Error("empty");
+        const parsed = parseKahfPayload(json);
+        if (parsed.verses.length === 0) throw new Error("empty");
         try {
-          window.localStorage.setItem(kahfCacheKey(), JSON.stringify(list));
+          window.localStorage.setItem(kahfCacheKey(), JSON.stringify(parsed));
         } catch {
           // storage full/blocked — reading still works for this visit
         }
-        setVerses(list);
+        setSurah(parsed);
         setStale(false);
+        setPageIdx(0);
         setPhase("ready");
       })
       .catch(() => {
         if (cancelled) return;
         const cached = loadCached();
-        if (cached.length > 0) {
-          setVerses(cached);
+        if (cached) {
+          setSurah(cached);
           setStale(true);
+          setPageIdx(0);
           setPhase("ready");
         } else {
           setPhase("error");
@@ -87,6 +96,21 @@ export default function KahfPage() {
     (c) => c.habitId === habit.id && c.localDate === today && c.status === "completed",
   );
 
+  const pages = surah ? groupVersesByPage(surah.verses) : [];
+  const page = pages[Math.min(pageIdx, Math.max(0, pages.length - 1))];
+  const atFirst = pageIdx <= 0;
+  const atLast = pageIdx >= pages.length - 1;
+  const go = (dir: 1 | -1) => setPageIdx((i) => Math.min(Math.max(0, pages.length - 1), Math.max(0, i + dir)));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") go(1);
+      if (e.key === "ArrowRight") go(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <div className="flex items-center gap-2">
@@ -94,9 +118,9 @@ export default function KahfPage() {
           <ArrowLeft size={20} className="rtl:rotate-180" />
         </Link>
         <h2 className="font-display text-2xl font-black">{t.kahf.title}</h2>
-        {phase === "ready" && (
+        {phase === "ready" && surah && (
           <span className="ms-auto text-xs font-bold tabular-nums text-muted-foreground">
-            {num(verses.length)} {t.kahf.verses}
+            {num(surah.verses.length)} {t.kahf.verses}
           </span>
         )}
       </div>
@@ -119,7 +143,7 @@ export default function KahfPage() {
         />
       )}
 
-      {phase === "ready" && (
+      {phase === "ready" && surah && page && (
         <>
           {habitDoneToday ? (
             <Card className="border-primary">
@@ -140,10 +164,29 @@ export default function KahfPage() {
               </div>
             )
           )}
-          <Card>
-            <CardContent className="pt-6">
-              <p dir="rtl" lang="ar" className="font-mushaf text-justify text-[21px] leading-[2.8]">
-                {verses.map((v) => (
+
+          {/* page navigation: right = previous, left = next (RTL book) */}
+          <div className="flex items-center justify-between gap-2">
+            <Button variant="outline" size="icon" onClick={() => go(-1)} disabled={atFirst} aria-label={t.kahf.prev}>
+              <ChevronRight size={18} />
+            </Button>
+            <p className="text-xs font-bold tabular-nums text-muted-foreground">
+              {page.page != null ? `${t.kahf.page} ${num(page.page)} · ` : ""}{num(pageIdx + 1)} / {num(pages.length)}
+            </p>
+            <Button variant="outline" size="icon" onClick={() => go(1)} disabled={atLast} aria-label={t.kahf.next}>
+              <ChevronLeft size={18} />
+            </Button>
+          </div>
+
+          <Card className="shadow-md">
+            <CardContent className="flex min-h-[50dvh] flex-col pt-6">
+              {pageIdx === 0 && surah.bismillah && (
+                <p dir="rtl" lang="ar" className="font-mushaf mb-4 text-center text-[24px] leading-[2.2]">
+                  {surah.bismillah}
+                </p>
+              )}
+              <p dir="rtl" lang="ar" className={cn("font-mushaf flex-1 text-justify text-[21px] leading-[2.8]")}>
+                {page.verses.map((v) => (
                   <span key={v.number} dir="auto">
                     {v.text}{" "}
                     <span className="whitespace-nowrap" style={{ unicodeBidi: "isolate" }} aria-hidden>
@@ -152,11 +195,25 @@ export default function KahfPage() {
                   </span>
                 ))}
               </p>
+              {page.page != null && (
+                <p className="mt-4 border-t pt-2 text-center text-xs font-bold tabular-nums text-muted-foreground">
+                  {num(page.page)}
+                </p>
+              )}
             </CardContent>
           </Card>
-          <p className="pb-4 text-center text-[11px] text-muted-foreground">
-            {stale ? t.kahf.offlineNote : t.kahf.sourceNote}
-          </p>
+
+          <div className="flex items-center justify-between gap-2 pb-4">
+            <Button variant="outline" size="icon" onClick={() => go(-1)} disabled={atFirst} aria-label={t.kahf.prev}>
+              <ChevronRight size={18} />
+            </Button>
+            <p className="text-[11px] text-muted-foreground">
+              {stale ? t.kahf.offlineNote : t.kahf.sourceNote}
+            </p>
+            <Button variant="outline" size="icon" onClick={() => go(1)} disabled={atLast} aria-label={t.kahf.next}>
+              <ChevronLeft size={18} />
+            </Button>
+          </div>
         </>
       )}
     </div>

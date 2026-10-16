@@ -9,25 +9,65 @@ export const KAHF_FRIDAY: Habit["activeDays"] = [5];
 export interface KahfVerse {
   number: number;
   text: string;
+  /** Printed mushaf page (293–304 for this surah), when provided. */
+  page: number | null;
 }
 
-export function parseKahfPayload(json: unknown): KahfVerse[] {
-  if (typeof json !== "object" || json === null) return [];
+export interface KahfSurah {
+  /** Bismillah lifted out of verse 1 for the opening heading. */
+  bismillah: string | null;
+  verses: KahfVerse[];
+}
+
+export function parseKahfPayload(json: unknown): KahfSurah {
+  const empty: KahfSurah = { bismillah: null, verses: [] };
+  if (typeof json !== "object" || json === null) return empty;
   const data = (json as { data?: unknown }).data;
-  if (typeof data !== "object" || data === null) return [];
+  if (typeof data !== "object" || data === null) return empty;
   const ayahs = (data as { ayahs?: unknown }).ayahs;
-  if (!Array.isArray(ayahs)) return [];
-  return ayahs
+  if (!Array.isArray(ayahs)) return empty;
+  const verses = ayahs
     .filter(
-      (a): a is { text: string; numberInSurah: number } =>
+      (a): a is { text: string; numberInSurah: number; page?: unknown } =>
         typeof a === "object" &&
         a !== null &&
         typeof (a as { text?: unknown }).text === "string" &&
         typeof (a as { numberInSurah?: unknown }).numberInSurah === "number",
     )
-    .map((a) => ({ number: a.numberInSurah, text: a.text.trim() }))
+    .map((a) => ({
+      number: a.numberInSurah,
+      text: (a.text as string).trim(),
+      page: typeof a.page === "number" ? a.page : null,
+    }))
     .filter((a) => a.text.length > 0)
     .sort((a, b) => a.number - b.number);
+  if (verses.length === 0) return empty;
+  // The edition bakes the Bismillah into verse 1 — lift it out so it can
+  // stand alone as the opening heading, exactly as printed.
+  let bismillah: string | null = null;
+  const first = verses[0]!;
+  if (first.number === 1) {
+    // Diacritic-insensitive: combining order varies by source.
+    const bare = (s: string) => s.replace(/[ً-ٰٟ]/g, "");
+    const parts = first.text.split(/\s+/);
+    const rest = parts.slice(4).join(" ");
+    if (bare(parts[0] ?? "").startsWith("بسم") && rest.length > 0) {
+      bismillah = parts.slice(0, 4).join(" ");
+      first.text = rest;
+    }
+  }
+  return { bismillah, verses };
+}
+
+/** Group verses into mushaf pages (falls back to one page when unpaged). */
+export function groupVersesByPage(verses: KahfVerse[]): { page: number | null; verses: KahfVerse[] }[] {
+  const groups: { page: number | null; verses: KahfVerse[] }[] = [];
+  for (const v of verses) {
+    const last = groups[groups.length - 1];
+    if (last && last.page === v.page) last.verses.push(v);
+    else groups.push({ page: v.page, verses: [v] });
+  }
+  return groups;
 }
 
 /** localStorage key for the cached surah text (shared across days). */

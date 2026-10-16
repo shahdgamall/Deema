@@ -271,6 +271,7 @@ export const ar: Dict = {
     light: "فاتح",
     dark: "داكن",
     system: "النظام",
+    playful: "مرحة",
     language: "اللغة",
     arabic: "العربية",
     english: "English",

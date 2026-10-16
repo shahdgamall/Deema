@@ -225,7 +225,7 @@ export interface Quote {
   category?: string;
 }
 
-export type ThemePreference = "light" | "dark" | "system";
+export type ThemePreference = "light" | "dark" | "system" | "playful";
 
 export type Locale = "ar" | "en";
 

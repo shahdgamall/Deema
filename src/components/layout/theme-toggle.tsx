@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun, Monitor } from "lucide-react";
+import { Moon, Sparkles, Sun, Monitor } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { useT } from "@/i18n";
@@ -16,11 +16,11 @@ export function ThemeToggle() {
   if (!mounted) return <Button variant="ghost" size="icon" aria-label="Toggle theme" disabled><Sun size={18} /></Button>;
 
   const cycle = () => {
-    setTheme(theme === "light" ? "dark" : theme === "dark" ? "system" : "light");
+    setTheme(theme === "light" ? "playful" : theme === "playful" ? "dark" : theme === "dark" ? "system" : "light");
   };
   return (
     <Button variant="ghost" size="icon" onClick={cycle} aria-label={`${t.header.toggleTheme}: ${theme}. ${t.header.switchTo}`}>
-      {theme === "dark" ? <Moon size={18} /> : theme === "light" ? <Sun size={18} /> : <Monitor size={18} />}
+      {theme === "dark" ? <Moon size={18} /> : theme === "light" ? <Sun size={18} /> : theme === "playful" ? <Sparkles size={18} /> : <Monitor size={18} />}
     </Button>
   );
 }

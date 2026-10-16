@@ -36,6 +36,8 @@
  * tone is a near-black warm brown, dusty #2A1A0E dominates surfaces.
  * Roles: red = primary/actions/streak; blue = accent fills + focus ring
  * in dark; tan = secondary surfaces.
+ * Playful reuses the same palette (paper cards on cream, exact red
+ * primary) plus a near-black sidebar rail scoped via `aside`.
  */
 :root {
   --background: #f5efe1;
@@ -92,6 +94,76 @@
   --heat-2: color-mix(in srgb, #2a1a0e 30%, #e5d3af);
   --heat-3: color-mix(in srgb, #aec4d4 55%, #2a1a0e);
   --heat-4: #aec4d4;
+}
+
+/*
+ * Playful theme — same Deema palette, dashboard-play energy: warm paper
+ * cards floating on cream, chunky radius, near-black sidebar rail.
+ * Primary stays the exact light-theme red; tan/blue play the pastel
+ * accents. Sidebar-only overrides re-scope the shared tokens, so no
+ * component code branches on theme.
+ */
+.playful {
+  --background: #f5efe1;
+  --foreground: #431318;
+  --card: #fdf8ec;
+  --card-foreground: #431318;
+  --popover: #fdf8ec;
+  --popover-foreground: #431318;
+  --primary: #790d16;
+  --primary-foreground: #f5efe1;
+  --secondary: color-mix(in srgb, #e5d3af 60%, #fdf8ec);
+  --secondary-foreground: #431318;
+  --muted: color-mix(in srgb, #e5d3af 35%, #fdf8ec);
+  --muted-foreground: color-mix(in srgb, #790d16 58%, #fdf8ec);
+  --accent: #aec4d4;
+  --accent-foreground: #1e2a33;
+  --destructive: #790d16;
+  --destructive-foreground: #f5efe1;
+  --border: color-mix(in srgb, #790d16 16%, transparent);
+  --input: color-mix(in srgb, #790d16 30%, transparent);
+  --ring: #790d16;
+  --radius: 1.25rem;
+  /* heatmap (playful): paper → tan → exact red, like light */
+  --heat-0: #fdf8ec;
+  --heat-1: color-mix(in srgb, #e5d3af 45%, #fdf8ec);
+  --heat-2: #e5d3af;
+  --heat-3: color-mix(in srgb, #790d16 55%, #e5d3af);
+  --heat-4: #790d16;
+}
+
+/* Playful black sidebar rail (desktop) — tokens re-scoped to the rail. */
+.playful aside {
+  --card: #171013;
+  --card-foreground: #f5efe1;
+  --popover: #241a1d;
+  --popover-foreground: #f5efe1;
+  --primary: #790d16;
+  --primary-foreground: #f5efe1;
+  --secondary: #262024;
+  --secondary-foreground: #f5efe1;
+  --muted: #262024;
+  --muted-foreground: color-mix(in srgb, #f5efe1 62%, #171013);
+  --border: color-mix(in srgb, #f5efe1 14%, transparent);
+  --input: color-mix(in srgb, #f5efe1 26%, transparent);
+  --ring: #e5d3af;
+}
+.playful aside .logo-light-img {
+  display: none;
+}
+.playful aside .logo-dark-img {
+  display: inline;
+}
+
+/* Playful chunk: soften the hardcoded card/button radii under this theme. */
+.playful .rounded-2xl {
+  border-radius: 1.5rem;
+}
+.playful .rounded-xl {
+  border-radius: 1.1rem;
+}
+.playful .rounded-lg {
+  border-radius: 0.9rem;
 }
 
 * {

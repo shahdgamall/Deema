@@ -270,6 +270,7 @@ export const en = {
     light: "Light",
     dark: "Dark",
     system: "System",
+    playful: "Playful",
     language: "Language",
     arabic: "العربية",
     english: "English",

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Download, Monitor, Moon, Sun, Trash2, Upload } from "lucide-react";
+import { Download, Monitor, Moon, Sparkles, Sun, Trash2, Upload } from "lucide-react";
 import { preferencesSchema } from "@/domain/schemas";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
@@ -105,9 +105,10 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader><CardTitle>{t.settings.appearance}</CardTitle></CardHeader>
-        <CardContent className="flex gap-2">
+        <CardContent className="flex flex-wrap gap-2">
           {([
             ["light", t.settings.light, Sun],
+            ["playful", t.settings.playful, Sparkles],
             ["dark", t.settings.dark, Moon],
             ["system", t.settings.system, Monitor],
           ] as const).map(([v, label, Icon]) => (

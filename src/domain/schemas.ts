@@ -42,7 +42,7 @@ export const noteSchema = z.object({
 });
 
 export const preferencesSchema = z.object({
-  theme: z.enum(["light", "dark", "system"]),
+  theme: z.enum(["light", "dark", "system", "playful"]),
   locale: z.enum(["ar", "en"]),
   digits: z.enum(["latn", "arab"]),
   sidebarCollapsed: z.boolean(),

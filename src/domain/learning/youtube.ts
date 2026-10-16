@@ -4,6 +4,8 @@ export interface PlaylistVideo {
   videoId: string;
   title: string;
   url: string;
+  /** Playback length in seconds (page scrape only; RSS has none). */
+  durationSec?: number;
 }
 
 /** Extract a playlist ID (?list=) or video ID from common YouTube URL shapes. */
@@ -52,4 +54,176 @@ export function parsePlaylistRss(xml: string): { title: string; videos: Playlist
     if (videoId) videos.push({ videoId, title: title || videoId, url: `https://www.youtube.com/watch?v=${videoId}` });
   }
   return { title: feedTitle, videos };
+}
+
+/** "12:34" / "1:02:03" → seconds. Null when unparseable. */
+export function parseLengthText(s: string): number | null {
+  const parts = s.trim().split(":").map((p) => Number(p));
+  if (parts.length < 2 || parts.length > 3 || parts.some((n) => !Number.isFinite(n) || n < 0)) return null;
+  if (parts.length === 2) return parts[0]! * 60 + parts[1]!;
+  return parts[0]! * 3600 + parts[1]! * 60 + parts[2]!;
+}
+
+/** mm:ss / h:mm:ss display for a second count. */
+export function formatClock(totalSec: number): string {
+  const s = Math.max(0, Math.floor(totalSec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  const mm = h > 0 ? String(m).padStart(2, "0") : String(m);
+  return `${h > 0 ? `${h}:` : ""}${mm}:${String(r).padStart(2, "0")}`;
+}
+
+/** Parse "mm:ss" / "h:mm:ss" / plain minutes → seconds. Null when unparseable. */
+export function parseDurationInput(s: string): number | null {
+  const t = s.trim();
+  if (!t) return null;
+  if (t.includes(":")) return parseLengthText(t);
+  const mins = Number(t);
+  if (!Number.isFinite(mins) || mins <= 0) return null;
+  return Math.round(mins * 60);
+}
+
+/**
+ * Extract the balanced `ytInitialData = {...}` JSON from a YouTube page.
+ * A brace scanner (string-aware) is used instead of a lazy regex so nested
+ * `};` sequences can't cut the payload short.
+ */
+export function extractInitialData(html: string): unknown | null {
+  const key = "var ytInitialData = ";
+  const start = html.indexOf(key);
+  if (start < 0) return null;
+  let i = start + key.length;
+  while (i < html.length && /\s/.test(html[i]!)) i++;
+  if (html[i] !== "{") return null;
+  let depth = 0;
+  let inStr: string | null = null;
+  let esc = false;
+  for (let j = i; j < html.length; j++) {
+    const c = html[j]!;
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === "\\") esc = true;
+      else if (c === inStr) inStr = null;
+    } else if (c === '"' || c === "'") {
+      inStr = c;
+    } else if (c === "{") {
+      depth++;
+    } else if (c === "}") {
+      depth--;
+      if (depth === 0) {
+        try {
+          return JSON.parse(html.slice(i, j + 1));
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+interface VideoRenderer {
+  videoId?: string;
+  title?: { runs?: { text?: string }[] };
+  lengthText?: { simpleText?: string };
+  lengthSeconds?: string;
+}
+
+function rendererToVideo(r: VideoRenderer): PlaylistVideo | null {
+  if (!r.videoId || !/^[\w-]{11}$/.test(r.videoId)) return null;
+  const title = r.title?.runs?.map((x) => x.text ?? "").join("") || r.videoId;
+  const rawLen = r.lengthText?.simpleText ?? r.lengthSeconds ?? "";
+  const durationSec = rawLen !== "" ? (/^\d+$/.test(rawLen) ? Number(rawLen) : parseLengthText(rawLen)) ?? undefined : undefined;
+  return {
+    videoId: r.videoId,
+    title,
+    url: `https://www.youtube.com/watch?v=${r.videoId}`,
+    ...(durationSec != null ? { durationSec } : {}),
+  };
+}
+
+/**
+ * Walk `ytInitialData` for playlist/watch-page video renderers.
+ * Handles playlistVideoListRenderer (playlist page), richGridRenderer and
+ * plain videoRenderer lists; dedupes by videoId, order preserved.
+ */
+export function extractPlaylistFromData(data: unknown): { title: string; videos: PlaylistVideo[] } {
+  const videos: PlaylistVideo[] = [];
+  const seen = new Set<string>();
+  let title = "";
+  const push = (r: VideoRenderer) => {
+    const v = rendererToVideo(r);
+    if (v && !seen.has(v.videoId)) {
+      seen.add(v.videoId);
+      videos.push(v);
+    }
+  };
+  const walk = (node: unknown, depth: number) => {
+    if (node == null || depth > 40) return;
+    if (Array.isArray(node)) {
+      for (const x of node) walk(x, depth + 1);
+      return;
+    }
+    if (typeof node !== "object") return;
+    const o = node as Record<string, unknown>;
+    const plr = o.playlistVideoRenderer as VideoRenderer | undefined;
+    if (plr?.videoId) push(plr);
+    const vr = o.videoRenderer as VideoRenderer | undefined;
+    if (vr?.videoId) push(vr);
+    const gvr = o.gridVideoRenderer as VideoRenderer | undefined;
+    if (gvr?.videoId) push(gvr);
+    if (!title) {
+      const header = o.playlistHeaderRenderer as { title?: { simpleText?: string; runs?: { text?: string }[] } } | undefined;
+      if (header?.title) {
+        title = header.title.simpleText ?? header.title.runs?.map((x) => x.text ?? "").join("") ?? "";
+      }
+    }
+    for (const v of Object.values(o)) walk(v, depth + 1);
+  };
+  walk(data, 0);
+  return { title, videos };
+}
+
+/** Playlist title + videos straight from page HTML (null when unusable). */
+export function extractPlaylistFromHtml(html: string): { title: string; videos: PlaylistVideo[] } | null {
+  const data = extractInitialData(html);
+  if (!data) return null;
+  const out = extractPlaylistFromData(data);
+  return out.videos.length > 0 ? out : null;
+}
+
+export interface BulkLine {
+  videoId: string;
+  url: string;
+  title?: string;
+  durationSec?: number;
+}
+
+/**
+ * Parse a bulk-paste textarea: one video per line,
+ * `URL | optional title | optional duration (mm:ss or minutes)`.
+ * Lines without a recognizable video link are reported, never guessed.
+ */
+export function parseBulkLines(text: string): { lines: BulkLine[]; bad: string[] } {
+  const lines: BulkLine[] = [];
+  const bad: string[] = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    const [urlPart = "", titlePart = "", durPart = ""] = line.split("|").map((p) => p.trim());
+    const { videoId } = parseYouTubeUrl(urlPart);
+    if (!videoId) {
+      bad.push(line);
+      continue;
+    }
+    const durationSec = durPart ? (parseDurationInput(durPart) ?? undefined) : undefined;
+    lines.push({
+      videoId,
+      url: `https://www.youtube.com/watch?v=${videoId}`,
+      ...(titlePart ? { title: titlePart } : {}),
+      ...(durationSec != null ? { durationSec } : {}),
+    });
+  }
+  return { lines, bad };
 }

@@ -75,6 +75,8 @@ export const learningResourceSchema = z.object({
   totalPages: z.number().int().min(1).max(100000).optional(),
   totalVideos: z.number().int().min(1).max(5000).optional(),
   playbackSec: z.number().int().min(0).max(10 * 3600 * 1000).optional(),
+  studyFactor: z.number().min(1).max(3).optional(),
+  minPerPage: z.number().min(0.25).max(30).optional(),
   studyEstimateMin: z.number().int().min(1).max(100000),
 });
 
@@ -86,6 +88,7 @@ export const learningUnitSchema = z.object({
   endPage: z.number().int().min(1).max(100000).optional(),
   startSec: z.number().int().min(0).optional(),
   endSec: z.number().int().min(0).optional(),
+  durationSec: z.number().int().min(1).max(12 * 3600).optional(),
   estMin: z.number().int().min(1).max(24 * 60),
 });
 

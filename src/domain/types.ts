@@ -118,6 +118,10 @@ export interface LearningResource {
   totalVideos?: number;
   /** Known playback length in seconds (YouTube), where available. */
   playbackSec?: number;
+  /** Study-time multiplier over raw video length (pauses, notes). Default 1.5. */
+  studyFactor?: number;
+  /** Minutes per page for books (overrides the derived pace). */
+  minPerPage?: number;
   /** Estimated study minutes for the whole resource (includes notes/pauses). */
   studyEstimateMin: number;
   status: LearningResourceStatus;
@@ -140,6 +144,8 @@ export interface LearningUnit {
   endPage?: number;
   startSec?: number;
   endSec?: number;
+  /** Full video length in seconds (slices use startSec/endSec). */
+  durationSec?: number;
   estMin: number;
   completedAt?: number;
   createdAt: number;

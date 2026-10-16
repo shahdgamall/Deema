@@ -4,7 +4,7 @@ import { projectProgressSummary, resourceProgress, suggestEstimateCorrection } f
 import { generateSchedule, proposeReschedule } from "./scheduler";
 import { learningTotals, plannedVsActual, studyInsights } from "./analytics";
 import { cooldownElapsed, pickEncouragement } from "./encouragement";
-import { parsePlaylistRss, parseYouTubeUrl } from "./youtube";
+import { extractInitialData, extractPlaylistFromData, extractPlaylistFromHtml, formatClock, parseBulkLines, parseDurationInput, parseLengthText, parsePlaylistRss, parseYouTubeUrl } from "./youtube";
 import type { LearningProject, LearningResource, LearningUnit } from "../types";
 
 function project(over: Partial<LearningProject> = {}): LearningProject {
@@ -186,5 +186,65 @@ describe("youtube helpers", () => {
     const { title, videos } = parsePlaylistRss(xml);
     expect(title).toBe("My & Playlist");
     expect(videos).toEqual([{ videoId: "abc12345678", title: "Lesson 1", url: "https://www.youtube.com/watch?v=abc12345678" }]);
+  });
+
+  it("parses and formats video lengths", () => {
+    expect(parseLengthText("12:34")).toBe(754);
+    expect(parseLengthText("1:02:03")).toBe(3723);
+    expect(parseLengthText("nonsense")).toBeNull();
+    expect(parseLengthText("5")).toBeNull();
+    expect(formatClock(754)).toBe("12:34");
+    expect(formatClock(3723)).toBe("1:02:03");
+    expect(parseDurationInput("12:34")).toBe(754);
+    expect(parseDurationInput("20")).toBe(1200);
+    expect(parseDurationInput("0")).toBeNull();
+  });
+
+  it("extracts videos from page data with durations, deduped in order", () => {
+    const data = {
+      header: { playlistHeaderRenderer: { title: { simpleText: "Creed" } } },
+      contents: {
+        a: [{ playlistVideoRenderer: { videoId: "abc12345678", title: { runs: [{ text: "One" }] }, lengthText: { simpleText: "12:34" } } }],
+        b: [
+          { playlistVideoRenderer: { videoId: "abc12345678", title: { runs: [{ text: "One dup" }] }, lengthText: { simpleText: "12:34" } } },
+          { videoRenderer: { videoId: "def12345678", title: { runs: [{ text: "Two" }, { text: "!" }] }, lengthSeconds: "65" } },
+          { videoRenderer: { title: { runs: [{ text: "No id" }] } } },
+        ],
+      },
+    };
+    const { title, videos } = extractPlaylistFromData(data);
+    expect(title).toBe("Creed");
+    expect(videos).toEqual([
+      { videoId: "abc12345678", title: "One", url: "https://www.youtube.com/watch?v=abc12345678", durationSec: 754 },
+      { videoId: "def12345678", title: "Two!", url: "https://www.youtube.com/watch?v=def12345678", durationSec: 65 },
+    ]);
+  });
+
+  it("pulls the balanced initial-data JSON out of page HTML", () => {
+    const payload = { x: { y: ["};", { z: 1 }] } };
+    const html = `<html><script>var ytInitialData = ${JSON.stringify(payload)};</script><script>var other = {"a":"};"}</script></html>`;
+    expect(extractPlaylistFromHtml("<html></html>")).toBeNull();
+    // no videos inside → null (never invent entries)
+    expect(extractPlaylistFromHtml(html)).toBeNull();
+    // brace scanner survives nested }; sequences inside strings
+    expect(extractInitialData(html)).toEqual(payload);
+    const withVideo = `<html><script>var ytInitialData = ${JSON.stringify({
+      contents: [{ playlistVideoRenderer: { videoId: "abc12345678", title: { runs: [{ text: "T" }] }, lengthText: { simpleText: "3:05" } } }],
+    })};</script></html>`;
+    expect(extractPlaylistFromHtml(withVideo)?.videos).toEqual([
+      { videoId: "abc12345678", title: "T", url: "https://www.youtube.com/watch?v=abc12345678", durationSec: 185 },
+    ]);
+  });
+
+  it("parses bulk paste lines and reports bad ones", () => {
+    const { lines, bad } = parseBulkLines(
+      "https://www.youtube.com/watch?v=abc12345678 | Intro | 12:34\nhttps://youtu.be/def12345678\njust some words\nhttps://www.youtube.com/watch?v=abc12345678 | Dup | 5",
+    );
+    expect(bad).toEqual(["just some words"]);
+    expect(lines).toEqual([
+      { videoId: "abc12345678", url: "https://www.youtube.com/watch?v=abc12345678", title: "Intro", durationSec: 754 },
+      { videoId: "def12345678", url: "https://www.youtube.com/watch?v=def12345678" },
+      { videoId: "abc12345678", url: "https://www.youtube.com/watch?v=abc12345678", title: "Dup", durationSec: 300 },
+    ]);
   });
 });

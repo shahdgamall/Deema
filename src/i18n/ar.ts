@@ -456,6 +456,7 @@ export const ar: Dict = {
     ytBulkBad: "أسطر متجاوَزة (دون رابط فيديو)",
     ytBulkTitles: "جلب العناوين",
     ytMinPerPage: "دقائق لكل صفحة",
+    unitDurLabel: "مدة الفيديو (mm:ss)",
     pdfUpload: "رفع PDF",
     pdfReading: "جارٍ قراءة PDF…",
     pdfError: "تعذر قراءة الملف. أضف الفصول يدويًا.",

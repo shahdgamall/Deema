@@ -455,6 +455,7 @@ export const en = {
     ytBulkBad: "lines skipped (no video link)",
     ytBulkTitles: "Fetch titles",
     ytMinPerPage: "Minutes per page",
+    unitDurLabel: "Video length (mm:ss)",
     pdfUpload: "Upload PDF",
     pdfReading: "Reading PDF…",
     pdfError: "Couldn't read this PDF. Add chapters manually instead.",

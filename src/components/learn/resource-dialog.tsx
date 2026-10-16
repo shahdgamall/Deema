@@ -3,26 +3,35 @@
 import { useState } from "react";
 import { learningResourceSchema } from "@/domain/schemas";
 import type { LearningResourceType } from "@/domain/types";
-import type { PlaylistVideo } from "@/domain/learning/youtube";
+import { formatClock, parseBulkLines, type PlaylistVideo } from "@/domain/learning/youtube";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
 import { firstFormError } from "@/i18n/validation";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/empty-state";
-import { Input, Label } from "@/components/ui/input";
+import { Input, Label, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 
 interface Preview {
   title: string;
   videos: PlaylistVideo[];
+  source?: string;
+}
+
+const STUDY_FACTOR = 1.5;
+
+/** Study minutes for a video: real length × note-taking factor, min 1. */
+function videoEstMin(durationSec: number | undefined, fallback: number, factor: number): number {
+  if (durationSec != null && durationSec > 0) return Math.max(1, Math.ceil((durationSec / 60) * factor));
+  return Math.max(1, fallback);
 }
 
 /**
  * Mounted fresh on every open, so initial useState values act as the reset.
- * Playlist import uses the free public feed (recent videos, no durations) —
- * per-video study estimates stay user-adjustable, the rest can be added
- * manually. Failures always offer the manual path, never fake metadata.
+ * Playlist fetch tries the fast feed first, then the full page (with real
+ * durations). When fetching fails, bulk paste keeps every video one line
+ * away — never video-by-video dialogs, never fabricated metadata.
  */
 export function ResourceDialog({ open, onClose, projectId }: { open: boolean; onClose: () => void; projectId: string }) {
   const { addLearningResource, addLearningUnit } = useApp();
@@ -32,12 +41,20 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
   const [url, setUrl] = useState("");
   const [est, setEst] = useState("60");
   const [perVideo, setPerVideo] = useState("20");
+  const [factor, setFactor] = useState("1.5");
+  const [minPerPage, setMinPerPage] = useState("2");
   const [preview, setPreview] = useState<Preview | null>(null);
   const [fetching, setFetching] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [bulk, setBulk] = useState("");
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkMsg, setBulkMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const isPlaylist = type === "youtube_playlist";
+  const isVideo = type === "youtube_video" || isPlaylist;
+  const isBook = type === "pdf" || type === "manual";
+  const factorNum = Math.min(3, Math.max(1, Number(factor) || STUDY_FACTOR));
 
   const fetchPlaylist = async () => {
     setFetching(true);
@@ -51,11 +68,11 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
         return;
       }
       if (data.kind === "video") {
-        setTitle((prev) => prev || data.videoId);
+        setTitle((prev) => prev || data.title || data.videoId);
         setFetchError(null);
         return;
       }
-      setPreview({ title: data.title ?? "", videos: data.videos ?? [] });
+      setPreview({ title: data.title ?? "", videos: data.videos ?? [], source: data.source });
       if (data.videos?.length === 0) setFetchError(t.learn.ytEmpty);
       setTitle((prev) => prev || data.title || "");
     } catch {
@@ -65,30 +82,93 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
     }
   };
 
-  const submit = () => {
-    if (isPlaylist && preview && preview.videos.length > 0) {
+  const createUnits = (resourceId: string, items: { title: string; durationSec?: number }[], fallbackEach: number, baseOrder: number) => {
+    items.forEach((v, i) => {
+      addLearningUnit(projectId, resourceId, {
+        title: v.title.slice(0, 140),
+        kind: "video",
+        order: baseOrder + i,
+        startSec: 0,
+        endSec: v.durationSec,
+        durationSec: v.durationSec,
+        estMin: videoEstMin(v.durationSec, fallbackEach, factorNum),
+      });
+    });
+  };
+
+  const submitPreview = () => {
+    if (!preview || preview.videos.length === 0) return;
+    const each = Math.max(1, Number(perVideo) || 20);
+    const parsed = learningResourceSchema.safeParse({
+      type,
+      title: title || preview.title || url,
+      url: url || undefined,
+      totalVideos: preview.videos.length,
+      studyEstimateMin: preview.videos.reduce((a, v) => a + videoEstMin(v.durationSec, each, factorNum), 0),
+      studyFactor: factorNum,
+    });
+    if (!parsed.success) {
+      setError(firstFormError(parsed.error.issues, t, { title: t.learn.titleLabel }));
+      return;
+    }
+    const resource = addLearningResource(projectId, parsed.data);
+    createUnits(resource.id, preview.videos, each, 0);
+    onClose();
+  };
+
+  const submitBulk = async () => {
+    const { lines, bad } = parseBulkLines(bulk);
+    if (lines.length === 0) {
+      setBulkMsg(bad.length > 0 ? `${num(bad.length)} ${t.learn.ytBulkBad}` : null);
+      return;
+    }
+    setBulkBusy(true);
+    try {
+      // Resolve titles only for lines that lack one.
+      const missing = [...new Set(lines.filter((l) => !l.title).map((l) => l.url))];
+      const resolved = new Map<string, string>();
+      if (missing.length > 0) {
+        const res = await fetch("/api/youtube", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ urls: missing }),
+        });
+        const data = await res.json();
+        for (const item of data.items ?? []) {
+          if (item.videoId && item.title) resolved.set(item.videoId, item.title);
+        }
+      }
+      const name = title || (isPlaylist ? url : "") || "YouTube";
       const parsed = learningResourceSchema.safeParse({
-        type,
-        title: title || preview.title || url,
+        type: isPlaylist ? "youtube_playlist" : "youtube_video",
+        title: name.slice(0, 140),
         url: url || undefined,
-        totalVideos: preview.videos.length,
-        studyEstimateMin: Math.max(1, Number(perVideo) || 20) * preview.videos.length,
+        totalVideos: lines.length,
+        studyEstimateMin: Math.max(lines.length, lines.reduce((a, l) => a + videoEstMin(l.durationSec, Number(perVideo) || 20, factorNum), 0)),
+        studyFactor: factorNum,
       });
       if (!parsed.success) {
         setError(firstFormError(parsed.error.issues, t, { title: t.learn.titleLabel }));
         return;
       }
       const resource = addLearningResource(projectId, parsed.data);
-      const each = Math.max(1, Number(perVideo) || 20);
-      preview.videos.forEach((v, i) => {
-        addLearningUnit(projectId, resource.id, {
-          title: v.title,
-          kind: "video",
-          order: i,
-          estMin: each,
-        });
-      });
+      createUnits(
+        resource.id,
+        lines.map((l) => ({ title: l.title ?? resolved.get(l.videoId) ?? l.videoId, durationSec: l.durationSec })),
+        Number(perVideo) || 20,
+        0,
+      );
+      const done = `${num(lines.length)} ${t.learn.ytBulkAdded}`;
+      setBulkMsg(bad.length > 0 ? `${done} · ${num(bad.length)} ${t.learn.ytBulkBad}` : done);
       onClose();
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  const submit = () => {
+    if (isPlaylist && preview && preview.videos.length > 0) {
+      submitPreview();
       return;
     }
     const parsed = learningResourceSchema.safeParse({
@@ -96,6 +176,8 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
       title,
       url: url || undefined,
       studyEstimateMin: Number(est),
+      ...(isVideo ? { studyFactor: factorNum } : {}),
+      ...(isBook ? { minPerPage: Math.min(30, Math.max(0.25, Number(minPerPage) || 2)) } : {}),
     });
     if (!parsed.success) {
       setError(firstFormError(parsed.error.issues, t, { title: t.learn.titleLabel }));
@@ -115,7 +197,7 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
           <Label>{t.learn.typeLabel}</Label>
           <Select
             value={type}
-            onChange={(v) => { setType(v as LearningResourceType); setPreview(null); setFetchError(null); }}
+            onChange={(v) => { setType(v as LearningResourceType); setPreview(null); setFetchError(null); setBulkMsg(null); }}
             label={t.learn.typeLabel}
             options={[
               { value: "pdf", label: t.learn.tyPdf },
@@ -142,15 +224,44 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
             <p className="text-xs font-bold" dir="auto">
               {preview.title} · {num(preview.videos.length)} {t.learn.ytVideos}
             </p>
-            <p className="text-[11px] text-muted-foreground">{t.learn.ytLimitedNote}</p>
+            <p className="text-[11px] text-muted-foreground">
+              {preview.source === "page" ? t.learn.ytFullNote : t.learn.ytLimitedNote}
+            </p>
             <ul className="max-h-36 overflow-y-auto text-xs">
-              {preview.videos.slice(0, 15).map((v) => (
-                <li key={v.videoId} className="truncate py-0.5" dir="auto">· {v.title}</li>
+              {preview.videos.slice(0, 50).map((v) => (
+                <li key={v.videoId} className="flex items-baseline justify-between gap-2 py-0.5" dir="auto">
+                  <span className="min-w-0 flex-1 truncate">· {v.title}</span>
+                  {v.durationSec != null && (
+                    <span className="shrink-0 tabular-nums text-muted-foreground" dir="ltr">{formatClock(v.durationSec)}</span>
+                  )}
+                </li>
               ))}
             </ul>
-            <div>
-              <Label htmlFor="lres-pervideo">{t.learn.ytEstPerVideo}</Label>
-              <Input id="lres-pervideo" type="number" min={1} value={perVideo} onChange={(e) => setPerVideo(e.target.value)} className="max-w-28" />
+            {preview.videos.some((v) => v.durationSec == null) && (
+              <div>
+                <Label htmlFor="lres-pervideo">{t.learn.ytEstPerVideo}</Label>
+                <Input id="lres-pervideo" type="number" min={1} value={perVideo} onChange={(e) => setPerVideo(e.target.value)} className="max-w-28" />
+              </div>
+            )}
+          </div>
+        )}
+        {isVideo && (
+          <div className="flex flex-col gap-1 rounded-lg border p-2">
+            <Label htmlFor="lres-bulk">{t.learn.ytBulkLabel}</Label>
+            <Textarea
+              id="lres-bulk"
+              value={bulk}
+              onChange={(e) => setBulk(e.target.value)}
+              placeholder={t.learn.ytBulkPh}
+              rows={3}
+              dir="ltr"
+              className="text-xs"
+            />
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={submitBulk} disabled={bulkBusy || !bulk.trim()}>
+                {t.learn.ytBulkAdd}
+              </Button>
+              {bulkMsg && <span className="text-[11px] text-muted-foreground" role="status">{bulkMsg}</span>}
             </div>
           </div>
         )}
@@ -158,7 +269,25 @@ export function ResourceDialog({ open, onClose, projectId }: { open: boolean; on
           <Label htmlFor="lres-title">{t.learn.titleLabel}</Label>
           <Input id="lres-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t.learn.resourceTitlePh} autoFocus />
         </div>
-        {!isPlaylist && (
+        {isVideo && (
+          <div>
+            <Label htmlFor="lres-factor">{t.learn.ytFactor}</Label>
+            <Input id="lres-factor" type="number" min={1} max={3} step={0.25} value={factor} onChange={(e) => setFactor(e.target.value)} className="max-w-28" dir="ltr" />
+          </div>
+        )}
+        {isBook && (
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="lres-est">{t.learn.estLabel}</Label>
+              <Input id="lres-est" type="number" min={1} value={est} onChange={(e) => setEst(e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="lres-mpp">{t.learn.ytMinPerPage}</Label>
+              <Input id="lres-mpp" type="number" min={0.25} max={30} step={0.25} value={minPerPage} onChange={(e) => setMinPerPage(e.target.value)} dir="ltr" />
+            </div>
+          </div>
+        )}
+        {!isVideo && !isBook && (
           <div>
             <Label htmlFor="lres-est">{t.learn.estLabel}</Label>
             <Input id="lres-est" type="number" min={1} value={est} onChange={(e) => setEst(e.target.value)} />

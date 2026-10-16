@@ -173,7 +173,7 @@ export default function KahfPage() {
                   <span key={v.number} dir="auto">
                     {v.text}{" "}
                     <span className="ayah-mark whitespace-nowrap" style={{ unicodeBidi: "isolate" }} aria-hidden>
-                      ﴿{num(v.number)}﴾
+                      ۝{num(v.number)}
                     </span>{" "}
                   </span>
                 ))}

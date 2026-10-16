@@ -229,30 +229,62 @@ h1, h2, .font-display {
 }
 
 /*
- * Printed mushaf accents: red surah title, ornaments and ayah markers
- * on near-black text. The sheet itself stays on theme surfaces.
+ * Mushaf reader — same font + page feel as the reference Madinah mushaf,
+ * theme-aware (cream paper in light, warm black in dark). The look comes
+ * from the Uthmani face, justified flow and ornate ayah rosettes —
+ * not from a forced dark background.
  */
+.mushaf-sheet {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 0 0 4px var(--card),
+    inset 0 0 0 5px var(--border);
+}
 .mushaf-title {
   font-family: "Mushaf Hafs", "Scheherazade New", "Amiri Quran", "Amiri", serif;
-  color: #9e1b1b;
+  color: var(--card-foreground);
 }
 .mushaf-rule {
-  color: #9e1b1b;
+  color: var(--muted-foreground);
 }
+/* Continuous justified Uthmani flow: verses run inline, last line centered,
+   exactly like the printed page. Size/leading match the reference at
+   reading width; keep diacritic stacks from colliding. */
+.mushaf-body {
+  font-family: "Mushaf Hafs", "Scheherazade New", "Amiri Quran", "Amiri", serif;
+  font-size: 29px;
+  line-height: 2.55;
+  text-align: justify;
+  text-align-last: center;
+  text-justify: inter-word;
+  word-spacing: 0.01em;
+  font-kerning: none;
+  text-rendering: optimizeLegibility;
+}
+/* Ornate oval ayah rosette around the (localized) digits — the printed
+   medallion is an outlined oval, not a filled pill. Digits stay in the
+   Mushaf face so Eastern-Arabic numerals match the surrounding text. */
 .ayah-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.9em;
-  height: 1.9em;
-  padding: 0 0.3em;
-  border: 1.5px solid currentColor;
-  border-radius: 9999px;
-  color: #9e1b1b;
+  min-width: 2.1em;
+  height: 2.1em;
+  padding: 0 0.5em;
+  margin-inline: 0.15em;
+  border: 1.2px solid currentColor;
+  border-radius: 55% 50% 55% 50% / 58% 52% 58% 52%;
+  opacity: 0.92;
+  font-family: "Mushaf Hafs", "Scheherazade New", "Amiri Quran", "Amiri", serif;
   font-size: 0.62em;
   line-height: 1;
   white-space: nowrap;
   vertical-align: middle;
+}
+.mushaf-page-foot {
+  color: var(--muted-foreground);
 }
 
 html[lang="ar"] body {

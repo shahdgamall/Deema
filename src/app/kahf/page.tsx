@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUp, Check } from "lucide-react";
 import { todayKey } from "@/domain/dates";
-import { KAHF_HABIT_ID, kahfCacheKey, parseKahfPayload, type KahfSurah } from "@/domain/kahf";
+import { KAHF_HABIT_ID, groupVersesByPage, kahfCacheKey, parseKahfPayload, type KahfSurah } from "@/domain/kahf";
 import { useApp } from "@/lib/store/app-store";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
@@ -185,36 +185,45 @@ export default function KahfPage() {
             )
           )}
 
-          <Card>
-            <CardContent className="pt-6">
-              <div className="mb-4">
-                <p dir="rtl" lang="ar" className="mushaf-title text-center text-[26px] font-bold leading-[2]">
-                  {t.kahf.title}
+          <div className="flex flex-col gap-6">
+            {groupVersesByPage(surah.verses).map((page, i) => (
+              <section key={page.page ?? `unpaged-${i}`} aria-label={page.page != null ? `Page ${page.page}` : undefined} className="mushaf-sheet rounded-xl px-5 py-8 sm:px-8">
+                {i === 0 && (
+                  <div className="mb-4">
+                    <p dir="rtl" lang="ar" className="mushaf-title text-center text-[30px] font-bold leading-[2]">
+                      {t.kahf.title}
+                    </p>
+                    {surah.bismillah && (
+                      <p dir="rtl" lang="ar" className="mushaf-body mt-1 text-center text-[26px] leading-[2.2]">
+                        {surah.bismillah}
+                      </p>
+                    )}
+                    <p dir="rtl" lang="ar" aria-hidden className="mushaf-rule mt-1 text-center text-sm tracking-[0.5em]">
+                      ❖ ❖ ❖
+                    </p>
+                  </div>
+                )}
+                <p dir="rtl" lang="ar" className="mushaf-body">
+                  {page.verses.map((v) => (
+                    <span key={v.number} dir="auto">
+                      {v.text}{" "}
+                      <span className="ayah-mark" style={{ unicodeBidi: "isolate" }}>
+                        {num(v.number)}
+                      </span>{" "}
+                    </span>
+                  ))}
                 </p>
-                {surah.bismillah && (
-                  <p dir="rtl" lang="ar" className="font-mushaf mt-1 text-center text-[24px] leading-[2.2]">
-                    {surah.bismillah}
+                {page.page != null && (
+                  <p className="mushaf-page-foot mt-6 text-center text-[11px] tabular-nums">
+                    {num(page.page)}
                   </p>
                 )}
-                <p dir="rtl" lang="ar" aria-hidden className="mushaf-rule mt-1 text-center text-sm tracking-[0.5em]">
-                  ❖ ❖ ❖
-                </p>
-              </div>
-              <p dir="rtl" lang="ar" className="font-mushaf text-justify text-[24px] leading-[2.9]">
-                {surah.verses.map((v) => (
-                  <span key={v.number} dir="auto">
-                    {v.text}{" "}
-                    <span className="ayah-mark" style={{ unicodeBidi: "isolate" }}>
-                      {num(v.number)}
-                    </span>{" "}
-                  </span>
-                ))}
-              </p>
-              <p className="mt-4 border-t pt-2 text-center text-[11px] text-muted-foreground">
-                {stale ? t.kahf.offlineNote : t.kahf.sourceNote}
-              </p>
-            </CardContent>
-          </Card>
+              </section>
+            ))}
+            <p className="text-center text-[11px] text-muted-foreground">
+              {stale ? t.kahf.offlineNote : t.kahf.sourceNote}
+            </p>
+          </div>
         </>
       )}
 
